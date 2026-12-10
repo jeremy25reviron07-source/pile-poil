@@ -392,40 +392,86 @@ function noelCard(id, x, y, w, h, title, sub, ic, col) {
   txt(title, x + 112, y + h / 2 - 4, '#fff', 30, 900); txt(sub, x + 112, y + h / 2 + 32, 'rgba(220,230,255,.85)', 20, 700); icon('chev', x + w - 40, y + h / 2, 34, 'rgba(255,255,255,.7)');
   G.buttons.push({ id, x, y, w, h });
 }
+// décor de l'accueil : Rouen sous la neige (dessiné une fois), animé par-dessus
+function noelMapBg() {
+  if (!NOEL.bg) { NOEL.bg = mk(); onCanvas(NOEL.bg, () => { const sd = seed; noelBackdrop(noelTheme(1), { n: 1 }); seed = sd; }); }
+  c.drawImage(NOEL.bg, 0, 0); noelAnim({}); noelSnow(window.LOWFX ? 60 : 120, G.t, .7);
+  fillR(0, 0, W, H, lg(0, 0, 0, H, [[0, 'rgba(4,8,30,.55)'], [.35, 'rgba(4,8,30,.25)'], [.75, 'rgba(4,8,30,.55)'], [1, 'rgba(4,8,30,.85)']]));
+  // guirlande en haut de l'écran
+  noelGarland(-20, 8, W / 2, 26, 22, 22, G.t, 0); noelGarland(W / 2, 26, W + 20, 8, 22, 22, G.t, 2);
+}
+function noelSparkle(x, y, r, t) { const a = .5 + .5 * Math.sin(t); c.save(); c.globalAlpha = a; c.strokeStyle = '#fff6c8'; c.lineWidth = 2; ln(x - r, y, x + r, y, '#fff6c8', 2); ln(x, y - r, x, y + r, '#fff6c8', 2); c.restore(); }
+function noelDoor(k, x, y, w, h, t) {   // une case du calendrier : un cadeau emballé
+  const S = noelSave(), st = S.lvl[k] || 0, un = noelUnlocked(k), cur = k === noelNext() && un && !st, fin = k === 15, o = noelOpenAt(k), hv = hov(x, y, w, h);
+  const col = !un ? (k % 2 ? ['#5a2030', '#33121c'] : ['#1d4636', '#10281f']) : fin ? ['#7a1830', '#3a0818'] : k % 2 ? ['#d8343a', '#8e1426'] : ['#1f9a56', '#0c5a30'];
+  c.save();
+  if (cur) withShadow('rgba(255,212,71,.9)', 40 + 14 * Math.sin(t * 3), 0, 0, () => { rr(x, y, w, h, 20); c.fillStyle = '#ffd447'; c.fill(); });
+  rr(x, y, w, h, 20); c.fillStyle = st ? lg(x, y, x, y + h, [[0, '#123a2c'], [1, '#0a2219']]) : lg(x, y, x, y + h, [[0, col[0]], [1, col[1]]]); c.fill();
+  if (!st) { fillR(x + w / 2 - 9, y, 18, h, un ? '#ffd447' : '#8a7a3c'); fillR(x, y + 54, w, 14, un ? '#ffd447' : '#8a7a3c');   // ruban
+    c.fillStyle = un ? '#ffd447' : '#8a7a3c'; c.beginPath(); c.ellipse(x + w / 2 - 18, y + 52, 18, 10, -.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + w / 2 + 18, y + 52, 18, 10, .5, 0, 7); c.fill(); ell(x + w / 2, y + 56, 8, 8, un ? '#e0a800' : '#6a5c2a'); }
+  rr(x, y, w, h, 20); c.strokeStyle = cur ? '#fff' : st ? '#3cf29b' : hv && un ? '#fff6c8' : 'rgba(255,255,255,.18)'; c.lineWidth = cur ? 4 : 2; c.stroke();
+  // numéro du jour
+  ell(x + 34, y + 30, 26, 22, 'rgba(0,0,0,.35)'); txt(fin ? '24' : String(+o.d.slice(8)), x + 34, y + 40, '#fff', 26, 900, 'center');
+  // bas de la case : nom du chantier ou cadenas
+  rr(x + 8, y + h - 66, w - 16, 58, 14); c.fillStyle = 'rgba(0,0,0,.42)'; c.fill();
+  if (un) { c.font = '800 15px Inter'; const words = tr(NOEL_C[k - 1].title).split(' '); const lines = []; let line = ''; for (const wd of words) { const tt = line ? line + ' ' + wd : wd; if (c.measureText(tt).width > w - 34 && line) { lines.push(line); line = wd; } else line = tt; } lines.push(line);
+    lines.slice(0, 2).forEach((l, i) => txt(l, x + w / 2, y + h - (lines.length > 1 ? 42 : 32) + i * 18, '#fff', 15, 800, 'center')); }
+  else { icon('lock', x + w / 2 - 50, y + h - 37, 22, 'rgba(255,255,255,.8)'); txt(fin ? 'Le 24 · 21 h' : `Le ${+o.d.slice(8)} déc.`, x + w / 2 + 14, y + h - 30, '#fff', 16, 800, 'center'); }
+  if (st) { for (let s = 0; s < 3; s++) withShadow(s < st ? 'rgba(255,212,71,.8)' : 'rgba(0,0,0,0)', 12, 0, 0, () => icon('star', x + w / 2 - 34 + s * 34, y + 58 + (s === 1 ? -8 : 0), 32, s < st ? '#ffd447' : 'rgba(255,255,255,.2)')); txt('OUVERT', x + w / 2, y + 104, '#3cf29b', 15, 900, 'center'); }
+  if (cur) { rr(x + w / 2 - 66, y - 14, 132, 28, 14); c.fillStyle = '#fff'; c.fill(); txt('AUJOURD\'HUI', x + w / 2, y + 6, '#c2272d', 15, 900, 'center'); for (let i = 0; i < 4; i++) noelSparkle(x + [12, w - 12, 20, w - 20][i], y + [12, 20, h - 80, h - 90][i], 7, t * 4 + i * 1.7); }
+  c.restore();
+  G.buttons.push({ id: 'noelLvl:' + k, x, y, w, h });
+}
+function noelCraneIcon(x, y, s, sk, lights) {   // petite grue avec la peinture donnée
+  const o = sk.col, k = sk.dark;
+  fillR(x - 4 * s, y - 70 * s, 10 * s, 70 * s, o); for (let i = 0; i < 6; i++) fillR(x - 4 * s, y - 66 * s + i * 11 * s, 10 * s, 4 * s, k);
+  fillR(x - 30 * s, y - 78 * s, 110 * s, 9 * s, o); for (let i = 0; i < 10; i++) fillR(x - 26 * s + i * 11 * s, y - 76 * s, 5 * s, 5 * s, k);
+  fillR(x - 34 * s, y - 72 * s, 14 * s, 14 * s, '#8a96b8'); ln(x + 1 * s, y - 92 * s, x + 76 * s, y - 78 * s, o, 2 * s); ln(x + 1 * s, y - 92 * s, x - 30 * s, y - 78 * s, o, 2 * s); fillR(x - 2 * s, y - 94 * s, 6 * s, 16 * s, o);
+  ln(x + 60 * s, y - 70 * s, x + 60 * s, y - 44 * s, '#c9d2dc', 1.5 * s); noelGift(x + 60 * s, y - 44 * s, 20 * s, 18 * s);
+  if (lights) { for (let i = 0; i < 8; i++) noelBulb(x - 22 * s + i * 13 * s, y - 70 * s, NOEL_LC[i % 5], 2.5 * s, G.t, i); withShadow('rgba(255,220,90,1)', 16, 0, 0, () => noelStar(x + 1 * s, y - 104 * s, 9 * s, '#ffd447')); }
+}
+function noelRewardShelf(x, y, w, h) {
+  const st = noelStars(); noelPanel(x, y, w, h);
+  txt('TES RÉCOMPENSES DE NOËL', x + 34, y + 44, '#ffd447', 22, 900); txt(`${st} / 45 ★`, x + w - 34, y + 44, '#ffd447', 24, 900, 'right');
+  // barre d'étoiles avec les 3 paliers
+  const bx = x + 34, bw = w - 68, by = y + 62; rr(bx, by, bw, 14, 7); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill(); if (st > 0) { rr(bx, by, Math.max(14, bw * Math.min(1, st / 45)), 14, 7); c.fillStyle = lg(bx, 0, bx + bw, 0, [[0, '#3cf29b'], [1, '#ffd447']]); c.fill(); }
+  const cw = (w - 68 - 40) / 3;
+  NOEL_REW.forEach((r, i) => {
+    const got = st >= r.st, cx = x + 34 + i * (cw + 20), cy = y + 92, ch = h - 112, mk2 = bx + bw * r.st / 45;
+    ell(mk2, by + 7, 9, 9, got ? '#3cf29b' : '#ffd447');
+    rr(cx, cy, cw, ch, 20); c.fillStyle = got ? 'rgba(60,242,155,.16)' : 'rgba(255,255,255,.06)'; c.fill(); rr(cx, cy, cw, ch, 20); c.strokeStyle = got ? '#3cf29b' : 'rgba(255,212,71,.35)'; c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(cx + 70, cy + ch / 2 + 6); withShadow(got ? 'rgba(60,242,155,.5)' : 'rgba(255,212,71,.35)', 24, 0, 0, () => ell(0, -4, 52, 52, 'rgba(255,255,255,.07)'));
+    if (r.id === 'sk_illuminee') noelCraneIcon(-28, 40, .78, SKINS.find(q => q.id === 'illuminee'), true);
+    else { const O = OUTFITS.find(q => q.id === r.id.slice(3)); person2(0, 44, .62, 1, { vest: O.vest, helm: O.helm, skin: '#e3ae86', pants: '#2b3a55', shirt: O.jacket }, {}); }
+    c.restore();
+    txt(r.name.replace(/[«»]/g, '').replace('  ', ' ').trim(), cx + 132, cy + 44, '#fff', 19, 900); txt(r.sub, cx + 132, cy + 72, 'rgba(220,230,255,.8)', 15, 700);
+    rr(cx + 132, cy + ch - 50, 110, 34, 17); c.fillStyle = got ? '#3cf29b' : 'rgba(0,0,0,.35)'; c.fill();
+    if (got) txt('✓ OBTENU', cx + 187, cy + ch - 27, '#06210f', 15, 900, 'center'); else { icon('star', cx + 154, cy + ch - 33, 18, '#ffd447'); txt(`${r.st}`, cx + 194, cy + ch - 27, '#fff', 18, 900, 'center'); }
+    if (!got) txt(`encore ${r.st - st} ★`, cx + 252, cy + ch - 28, 'rgba(255,214,120,.9)', 14, 800);
+  });
+}
 function drawNoelMap() {
-  noelScreenBg(); navBar('noelBack', 'NOËL'); const t = G.t, S = noelSave(), now = noelNow();
-  withShadow('rgba(255,212,71,.5)', 30, 0, 0, () => T('LE GRAND CHANTIER DE NOËL', 960, 196, '#ffd447', 68, 'center'));
-  const d = noelDaysLeft(); txt(`15 chantiers à Rouen · un nouveau chaque jour · fin ${d ? `dans ${d} jour${d > 1 ? 's' : ''}` : 'ce soir'}`, 960, 240, '#dbe4ff', 26, 800, 'center');
-  // calendrier : 5 x 3 cases (le 16e, secret, à part)
-  noelPanel(60, 280, 1120, 690); txt('LE CALENDRIER DES CHANTIERS', 100, 334, '#ffd447', 24, 900); txt(`${noelStars()} / 45 ★`, 1140, 334, '#ffd447', 26, 900, 'right');
-  for (let k = 1; k <= 15; k++) {
-    const i = k - 1, col = i % 5, row = Math.floor(i / 5), x = 96 + col * 214, y = 360 + row * 196, w = 196, h = 178, st = S.lvl[k] || 0, un = noelUnlocked(k), cur = k === noelNext() && un && !st, fin = k === 15, o = noelOpenAt(k);
-    rr(x, y, w, h, 22); c.fillStyle = cur ? lg(x, y, x + w, y + h, [[0, '#ffd447'], [1, '#ff9a3a']]) : st ? '#123a2c' : fin ? lg(x, y, x + w, y + h, [[0, '#6a1820'], [1, '#2b0c1e']]) : un ? 'rgba(30,50,110,.9)' : 'rgba(255,255,255,.05)'; c.fill();
-    rr(x, y, w, h, 22); c.strokeStyle = cur ? '#fff' : st ? '#3cf29b' : fin ? '#ff5a5f' : 'rgba(255,255,255,.12)'; c.lineWidth = cur ? 4 : 2; c.stroke();
-    if (cur) { const pr = (t % 1.6) / 1.6; rr(x - pr * 10, y - pr * 10, w + pr * 20, h + pr * 20, 26); c.strokeStyle = `rgba(255,212,71,${.6 * (1 - pr)})`; c.lineWidth = 4; c.stroke(); }
-    const tc = cur ? '#2a1000' : '#fff';
-    txt(fin ? '24' : String(+o.d.slice(8)), x + 20, y + 62, tc, 54, 900); txt('DÉC.', x + 22, y + 86, cur ? 'rgba(42,16,0,.7)' : 'rgba(255,255,255,.55)', 15, 900);
-    if (un) { c.font = '800 17px Inter'; const words = tr(NOEL_C[i].title).split(' '); let line = '', yy = y + 118; for (const wd of words) { const tt = line ? line + ' ' + wd : wd; if (c.measureText(tt).width > w - 34 && line) { txt(line, x + 20, yy, tc, 17, 800); line = wd; yy += 21; } else line = tt; } txt(line, x + 20, yy, tc, 17, 800); }
-    else { icon('lock', x + w - 40, y + 46, 28, 'rgba(255,255,255,.5)'); txt(fin ? 'Le 24 à 21 h' : 'Bientôt', x + 20, y + 124, 'rgba(255,255,255,.5)', 18, 800); }
-    if (st || un) for (let s = 0; s < 3; s++) icon('star', x + w - 82 + s * 26, y + h - 22, 22, s < st ? '#ffd447' : cur ? 'rgba(42,16,0,.25)' : 'rgba(255,255,255,.16)');
-    G.buttons.push({ id: 'noelLvl:' + k, x, y, w, h });
-  }
+  noelMapBg(); navBar('noelBack', 'NOËL'); const t = G.t, S = noelSave(), now = noelNow();
+  withShadow('rgba(255,190,60,.9)', 36, 0, 0, () => T('LE GRAND CHANTIER DE NOËL', 960, 168, '#ffd447', 66, 'center'));
+  noelStar(960 - 470, 146, 18, '#fff6c8'); noelStar(960 + 470, 146, 18, '#fff6c8');
+  const d = noelDaysLeft(); txt(`Rouen sous la neige · un nouveau chantier chaque jour · ${d ? `encore ${d} jour${d > 1 ? 's' : ''}` : 'dernier jour !'}`, 960, 212, '#fff', 24, 800, 'center');
+  // calendrier de l'Avent des chantiers
+  for (let k = 1; k <= 15; k++) { const i = k - 1, x = 70 + (i % 5) * 222, y = 252 + Math.floor(i / 5) * 186; noelDoor(k, x, y, 204, 168, t); }
+  noelRewardShelf(60, 812, 1120, 250);
   // colonne de droite
   const p = noelPct(), sv = NOEL.st;
-  noelCard('noelSapin', 1220, 280, 640, 130, 'Le sapin de la France', sv ? `${Math.round(p * 100)} % · ${Math.round(sv.tonnes).toLocaleString('fr-FR')} t posées ensemble` : 'Chaque tonne posée le fait grandir', 'tree', '#3cf29b');
-  { const bx = 1332, by = 394, bw = 470; rr(bx, by, bw, 12, 6); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill(); if (p > 0) { rr(bx, by, Math.max(12, bw * p), 12, 6); c.fillStyle = lg(bx, 0, bx + bw, 0, [[0, '#3cf29b'], [1, '#ffd447']]); c.fill(); } }
+  noelCard('noelSapin', 1220, 240, 640, 120, 'Le sapin de la France', sv ? `${Math.round(p * 100)} % · ${Math.round(sv.tonnes).toLocaleString('fr-FR')} t posées ensemble` : 'Chaque tonne posée le fait grandir', 'tree', '#3cf29b');
+  { const bx = 1332, by = 336, bw = 470; rr(bx, by, bw, 10, 5); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill(); if (p > 0) { rr(bx, by, Math.max(10, bw * p), 10, 5); c.fillStyle = lg(bx, 0, bx + bw, 0, [[0, '#3cf29b'], [1, '#ffd447']]); c.fill(); } }
   const vi = sv && S.ville ? (sv.villes || []).findIndex(v => v.v === S.ville) : -1;
-  noelCard('noelVilles', 1220, 426, 640, 130, 'La Coupe des villes', S.ville ? `${S.ville}${vi >= 0 ? ` · ${vi + 1}e sur ${sv.villes.length}` : ''}` : 'Choisis ta ville et fais-la gagner', 'podium', '#ffd447');
-  noelCard('noelGiftScr', 1220, 572, 640, 130, 'Offre un cadeau à un ami', sv ? `${sv.gifts_left} cadeau${sv.gifts_left > 1 ? 'x' : ''} à offrir aujourd'hui` : '3 cadeaux par jour à envoyer', 'gift', '#ff7a8a');
+  noelCard('noelVilles', 1220, 376, 640, 120, 'La Coupe des villes', S.ville ? `${S.ville}${vi >= 0 ? ` · ${vi + 1}e sur ${sv.villes.length}` : ''}` : 'Choisis ta ville et fais-la gagner', 'podium', '#ffd447');
+  noelCard('noelGiftScr', 1220, 512, 640, 120, 'Offre un cadeau à un ami', sv ? `${sv.gifts_left} cadeau${sv.gifts_left > 1 ? 'x' : ''} à offrir aujourd'hui` : '3 cadeaux par jour à envoyer', 'gift', '#ff7a8a');
   const wrapOk = now.d >= NOEL.wrapFrom || (NOEL_LOCAL && /[?&]noelall\b/.test(location.search));
-  if (wrapOk) noelCard('noelWrapScr', 1220, 718, 640, 130, 'Mon année de grutier', 'Ta carte 2026 à partager en story', 'user', '#9fd6ff');
-  else { noelPanel(1220, 718, 640, 130); rr(1244, 749, 68, 68, 20); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(); icon('lock', 1278, 783, 34, 'rgba(255,255,255,.5)'); txt('Mon année de grutier', 1332, 779, 'rgba(255,255,255,.7)', 30, 900); txt('Disponible le 20 décembre', 1332, 815, 'rgba(220,230,255,.6)', 20, 700); }
+  if (wrapOk) noelCard('noelWrapScr', 1220, 648, 640, 120, 'Mon année de grutier', 'Ta carte 2026 à partager en story', 'user', '#9fd6ff');
+  else { noelPanel(1220, 648, 640, 120); rr(1244, 674, 68, 68, 20); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(); icon('lock', 1278, 708, 34, 'rgba(255,255,255,.5)'); txt('Mon année de grutier', 1332, 704, 'rgba(255,255,255,.75)', 30, 900); txt('Disponible le 20 décembre', 1332, 740, 'rgba(220,230,255,.65)', 20, 700); }
   const k = noelNext(), done = S.lvl[k];
-  iconBtn('noelPlay', 1220, 870, 640, 100, 'play', done ? `REJOUER · CHANTIER ${k}` : `JOUER · CHANTIER ${k}`, PAL.gold[0], PAL.gold[1], '#2a1a00', 38);
-  // récompenses par étoiles (bandeau)
-  const st = noelStars(); txt('RÉCOMPENSES', 100, 1020, '#ffd447', 20, 900);
-  NOEL_REW.forEach((r, i) => { const got = st >= r.st, x = 250 + i * 310; rr(x, 994, 290, 40, 20); c.fillStyle = got ? 'rgba(60,242,155,.22)' : 'rgba(255,255,255,.07)'; c.fill(); txt(`${got ? '✓ ' : ''}${r.st}★ · ${r.name}`, x + 145, 1021, got ? '#3cf29b' : '#dbe4ff', 17, 800, 'center'); });
-  if (noelUnlocked(16)) { iconBtn('noelLvl:16', 1220, 990, 640, 60, 'star', `CHANTIER SECRET${S.lvl[16] ? ' · ' + '★'.repeat(S.lvl[16]) : ''}`, CARD.violet[0], CARD.violet[1], '#fff', 28); }
+  iconBtn('noelPlay', 1220, 800, 640, 110, 'play', done ? `REJOUER · CHANTIER ${k}` : `JOUER · CHANTIER ${k}`, PAL.gold[0], PAL.gold[1], '#2a1a00', 40);
+  if (noelUnlocked(16)) iconBtn('noelLvl:16', 1220, 950, 640, 90, 'star', `CHANTIER SECRET${S.lvl[16] ? ' · ' + '★'.repeat(S.lvl[16]) : ''}`, CARD.violet[0], CARD.violet[1], '#fff', 32);
+  else { rr(1220, 950, 640, 90, 45); c.fillStyle = 'rgba(10,18,48,.7)'; c.fill(); icon('lock', 1290, 995, 28, 'rgba(255,255,255,.6)'); txt('Chantier secret : quand le sapin atteint 75 %', 1560, 1004, 'rgba(255,255,255,.75)', 21, 800, 'center'); }
 }
 function drawNoelSapin() {
   noelScreenBg(); navBar('noelSub', 'LE SAPIN'); const sv = NOEL.st, p = noelPct(), t = G.t;
