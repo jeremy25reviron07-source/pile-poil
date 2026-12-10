@@ -14645,7 +14645,7 @@ function nmSkater(x, base, s, t, dir, col) {
 function nmBear(x, base, s) { c.save(); c.translate(x, base); c.scale(s, s); ell(0, -34, 52, 30, '#f2f5fa'); ell(44, -50, 22, 18, '#f2f5fa'); ell(36, -66, 6, 6, '#f2f5fa'); ell(60, -48, 4, 3, '#222'); ell(48, -54, 2.5, 2.5, '#222'); [-34, -12, 14, 32].forEach(lx => fillR(lx - 8, -14, 16, 14, '#e6ebf3')); c.restore(); }
 function nmRoofs(B, col) {   // les toits de Rouen à perte de vue, cheminées fumantes
   const ch = []; seed = 3131;
-  for (let row = 0; row < 3; row++) { const y0 = B - 260 + row * 110, cc = mixc(col, '#05081a', .5 - row * .2);
+  for (let row = 0; row < 3; row++) { const y0 = B - 260 + row * 110, cc = mixc(col, '#05081a', .45 - row * .2);
     for (let x = -60; x < W + 60;) { const w = 120 + rnd() * 120, h = 50 + rnd() * 60; c.fillStyle = cc; c.beginPath(); c.moveTo(x, y0 + 120); c.lineTo(x, y0 + 40); c.lineTo(x + w / 2, y0 + 40 - h); c.lineTo(x + w, y0 + 40); c.lineTo(x + w, y0 + 120); c.fill();
       c.fillStyle = 'rgba(240,246,255,.85)'; c.beginPath(); c.moveTo(x, y0 + 40); c.lineTo(x + w / 2, y0 + 40 - h); c.lineTo(x + w, y0 + 40); c.lineTo(x + w - 6, y0 + 46); c.lineTo(x + w / 2, y0 + 50 - h); c.lineTo(x + 6, y0 + 46); c.fill();
       if (rnd() < .7) { const cx = x + w * (.25 + rnd() * .5), cy = y0 + 40 - h * .55; fillR(cx - 10, cy - 34, 20, 40, mixc('#8a3a2a', '#05081a', .4 - row * .15)); fillR(cx - 13, cy - 38, 26, 7, '#eef4ff'); if (row === 2) ch.push([cx, cy - 40]); }
@@ -14654,7 +14654,8 @@ function nmRoofs(B, col) {   // les toits de Rouen à perte de vue, cheminées f
   return ch;
 }
 function nmFirework(x, y, t, col) { const u = t % 1; if (u > .85) return; const r = 30 + u * 120; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; ell(x + Math.cos(a) * r, y + Math.sin(a) * r + u * u * 40, 3, 3, noelA(col, 1 - u)); } }
-function nmCloudBank(y, col, n, s) { for (let i = 0; i < n; i++) cloud(i * (W / (n - 1)) - 60 + (i % 2) * 40, y + (i % 3) * 18, s, col, 'rgba(160,170,230,.5)'); }
+function nmCloud(x, y, s, col = 'rgba(255,255,255,.95)', shade = 'rgba(190,210,235,.6)') { [[0, 0, 1], [60, -25, .8], [120, -5, .9], [170, 10, .6], [-50, 12, .6]].forEach(([dx, dy, k]) => ell(x + dx * s, y + dy * s + 10 * s, 60 * k * s, 30 * k * s, shade)); [[0, 0, 1], [60, -25, .8], [120, -5, .9], [170, 10, .6], [-50, 12, .6]].forEach(([dx, dy, k]) => ell(x + dx * s, y + dy * s, 60 * k * s, 34 * k * s, col)); }
+function nmCloudBank(y, col, n, s) { for (let i = 0; i < n; i++) nmCloud(i * (W / (n - 1)) - 60 + (i % 2) * 40, y + (i % 3) * 18, s, col, 'rgba(160,170,230,.5)'); }
 function nmSnowGround(top = '#cfd9ef', bot = '#aebbd8') { fillR(0, GY - 46, W, 46, lg(0, GY - 46, 0, GY, [[0, top], [1, bot]])); fillR(0, GY - 52, W, 6, '#e8eefc'); }
 function nmSoil(top = '#4a3426', bot = '#1e140c', crust = '#eef4ff') { dirtGround(GY, top, bot, null); fillR(0, GY - 4, W, 14, crust); for (let x = 0; x < W; x += 30) ell(x + 15, GY + 8 + (x % 60 ? 2 : 6), 22, 9, crust); }
 
@@ -14675,10 +14676,10 @@ Object.assign(NM, {
     anim(t, B) { for (let k = 0; k < 3; k++) { c.save(); c.globalAlpha = .22 + .1 * Math.sin(t * .7 + k); c.fillStyle = ['#3cf29b', '#4db8ff', '#b06bff'][k]; c.beginPath(); c.moveTo(0, 120 + k * 40); for (let x = 0; x <= W; x += 40) c.lineTo(x, 120 + k * 40 + Math.sin(x * .004 + t * .6 + k) * 50); for (let x = W; x >= 0; x -= 40) c.lineTo(x, 220 + k * 40 + Math.sin(x * .005 + t * .5 + k) * 60); c.fill(); c.restore(); }
       for (let i = 0; i < 40; i++) { const x = (i * 211 + Math.sin(t * .8 + i) * 40) % W, y = B - 40 - (i * 37 % 300) + Math.cos(t + i) * 20; ell(x, y, 2.5, 2.5, `rgba(255,240,150,${.4 + .4 * Math.sin(t * 3 + i)})`); } } },
   toits: { sky: [[0, '#06102e'], [.7, '#24306a'], [1, '#6a6aa8']], draw(B) { nmStars(260, 500); nmMoon(1500, 220, 120, '#fff7d6', 'rgba(255,240,200,.8)');
-    NM.toits.ch = nmRoofs(B, '#2a3a7a'); nmSnowGround('#c9d3ec', '#9ea9c9'); nmSoil(); },
+    NM.toits.ch = nmRoofs(B, '#5a6ab8'); nmSnowGround('#c9d3ec', '#9ea9c9'); nmSoil(); },
     anim(t, B) { (NM.toits.ch || []).forEach(([x, y], i) => { for (let k = 0; k < 4; k++) { const u = ((t * .4 + k * .25 + i * .13) % 1); c.save(); c.globalAlpha = .45 * (1 - u); ell(x + Math.sin(u * 6 + i) * 14 + u * 30, y - u * 120, 10 + u * 24, 8 + u * 18, '#dfe6f5'); c.restore(); } });
       const u = (t % 18) / 18; if (u < .5) noelSleigh(-300 + u / .5 * (W + 600), 280 + Math.sin(u * 10) * 30, 1.2, t); } },
-  bonhommes: { sky: [[0, '#7aa8e6'], [.6, '#c6dcf6'], [1, '#ffe3ef']], draw(B) { for (let i = 0; i < 6; i++) cloud(180 + i * 330, 130 + (i % 2) * 60, 1.1, 'rgba(255,255,255,.9)'); hills(560, 40, '#e6eefc', .003, 1); hills(640, 30, '#d4e0f6', .005, 3);
+  bonhommes: { sky: [[0, '#7aa8e6'], [.6, '#c6dcf6'], [1, '#ffe3ef']], draw(B) { for (let i = 0; i < 6; i++) nmCloud(180 + i * 330, 130 + (i % 2) * 60, 1.1, 'rgba(255,255,255,.9)'); hills(560, 40, '#e6eefc', .003, 1); hills(640, 30, '#d4e0f6', .005, 3);
     seed = 61; for (let i = 0; i < 16; i++) { const x = 40 + i * 122 + rnd() * 30, s = .55 + rnd() * .5, y = B - 30 + rnd() * 30; noelSnowman(x, y - 130 * s, 100 * s, 130 * s); fillR(x - 30 * s, y - 130 * s + 34 * s, 60 * s, 8 * s, ['#d8343a', '#1f9a56', '#2a6fd8', '#ffd447'][i % 4]); }
     nmSnowGround('#f6f9ff', '#d6e0f2'); nmSoil('#6a6a7a', '#3a3a46', '#ffffff'); },
     anim(t, B) { for (let i = 0; i < 3; i++) { const x = ((t * 60 + i * 640) % (W + 200)) - 100; c.save(); c.translate(x, B - 10); ell(0, -16, 16, 16, '#fff'); ell(0, -40, 11, 11, '#fff'); fillR(-12, -34, 24, 5, '#d8343a'); c.restore(); } } },
@@ -14716,7 +14717,7 @@ Object.assign(NM, {
     fillR(1600, B - 300, 50, 300, '#e6ecf4'); for (let y = B - 300; y < B; y += 60) fillR(1600, y, 50, 30, '#d8343a'); fillR(1590, B - 330, 70, 30, '#3a4660'); nmSnowGround('#f2f5fa', '#d6dde8'); nmSoil('#6a7080', '#3a3e48', '#ffffff'); },
     anim(t, B) { c.save(); c.globalCompositeOperation = 'lighter'; const a = (t * 1.4) % 6.28; c.fillStyle = 'rgba(255,240,180,.25)'; c.beginPath(); c.moveTo(1625, B - 316); c.lineTo(1625 + Math.cos(a) * 900, B - 316 + Math.sin(a) * 120 - 60); c.lineTo(1625 + Math.cos(a) * 900, B - 316 + Math.sin(a) * 120 + 60); c.fill(); c.restore();
       for (let i = 0; i < 60; i++) { const x = ((i * 97 + t * 900) % (W + 200)) - 100, y = (i * 53 + t * 120) % H; ln(x, y, x - 40, y - 8, 'rgba(255,255,255,.5)', 2); } fillR(0, 0, W, H, 'rgba(230,236,246,.18)'); } },
-  bonbons: { sky: [[0, '#ff9ad5'], [.55, '#ffc4e4'], [1, '#fff0d0']], draw(B) { for (let i = 0; i < 5; i++) cloud(160 + i * 420, 140 + (i % 2) * 50, 1.2, 'rgba(255,255,255,.95)', 'rgba(255,190,230,.6)');
+  bonbons: { sky: [[0, '#ff9ad5'], [.55, '#ffc4e4'], [1, '#fff0d0']], draw(B) { for (let i = 0; i < 5; i++) nmCloud(160 + i * 420, 140 + (i % 2) * 50, 1.2, 'rgba(255,255,255,.95)', 'rgba(255,190,230,.6)');
     c.fillStyle = '#b06a32'; c.beginPath(); c.moveTo(0, B - 120); for (let x = 0; x <= W; x += 40) c.lineTo(x, B - 120 + Math.sin(x * .008) * 30); c.lineTo(W, B); c.lineTo(0, B); c.fill(); fillR(0, B - 140, W, 16, '#fff');
     seed = 20; for (let i = 0; i < 7; i++) nmGinger(40 + i * 270, B, 150, 130, 0); for (let i = 0; i < 12; i++) nmCane(100 + i * 160, B + 4, 120 + (i % 3) * 30, 0);
     for (let i = 0; i < 10; i++) { const x = 60 + i * 200, y = B - 230 - (i % 2) * 40; ln(x, B - 140, x, y, '#fff', 6); ell(x, y, 34, 34, ['#ff4d5e', '#3cf29b', '#ffd447', '#4db8ff', '#b06bff'][i % 5]); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); for (let a = 0; a < 12; a += .3) c.lineTo(x + Math.cos(a) * a * 2.6, y + Math.sin(a) * a * 2.6); c.stroke(); }
@@ -14751,7 +14752,7 @@ Object.assign(NM, {
     [[300, 470, 1], [1480, 420, .8]].forEach(([x, y, s]) => { c.fillStyle = '#8a6a9a'; c.beginPath(); c.moveTo(x - 160 * s, y); c.lineTo(x + 160 * s, y); c.lineTo(x + 40 * s, y + 140 * s); c.lineTo(x - 50 * s, y + 160 * s); c.fill(); fillR(x - 160 * s, y - 14, 320 * s, 16, '#eef4ff'); nmIgloo(x - 40 * s, y - 12, 50 * s); nmPine(x + 80 * s, y - 12, 110 * s, '#1f6a4a', true); });
     nmCloudBank(B - 40, 'rgba(255,255,255,.96)', 11, 1.3); fillR(0, B - 20, W, 60, '#f6f2ff');
     dirtGround(GY, '#e6e0fa', '#b6a8e6', null); fillR(0, GY - 4, W, 14, '#ffffff'); },
-    anim(t, B) { for (let i = 0; i < 4; i++) cloud(((t * 20 + i * 520) % (W + 400)) - 200, 250 + (i % 2) * 90, .9, 'rgba(255,255,255,.75)'); const u = (t % 16) / 16; if (u < .5) noelSleigh(W + 200 - u / .5 * (W + 600), 200 + Math.sin(u * 12) * 40, 1, t); } },
+    anim(t, B) { for (let i = 0; i < 4; i++) { const x = ((t * 20 + i * 520) % (W + 400)) - 200, y = 250 + (i % 2) * 90; [[0, 0, 60, 30], [55, -18, 48, 30], [105, 0, 55, 26], [-45, 8, 40, 22]].forEach(([dx, dy, rx, ry]) => ell(x + dx, y + dy, rx, ry, 'rgba(255,255,255,.7)')); } const u = (t % 16) / 16; if (u < .5) noelSleigh(W + 200 - u / .5 * (W + 600), 200 + Math.sin(u * 12) * 40, 1, t); } },
 });
 // quel monde pour quel chantier
 const NOEL_WORLD = ['parvis', 'marche', 'foret', 'toits', 'bonhommes', 'atelier', 'quais', 'patinoire', 'polenord', 'tempete', 'bonbons', 'glace', 'tresor', 'lanternes', 'minuit', 'nuages'];
