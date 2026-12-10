@@ -18,22 +18,22 @@ const noelAddDays = (d, k) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDa
 function noelDaysLeft() { const a = new Date(noelNow().d + 'T12:00:00Z'), b = new Date(NOEL.to + 'T12:00:00Z'); return Math.max(0, Math.round((b - a) / 864e5)); }
 // ---------- les 15 chantiers (+ le secret) ----------
 const NOEL_C = [
-  { n: 3,  load: 'gift',    title: 'Le grand sapin du parvis',     place: 'Parvis de la cathédrale', tip: 'Pose le cadeau au pied du sapin' },
-  { n: 5,  load: 'gift',    title: 'Les chalets du marché',        place: 'Marché de Noël', wind: 3, tip: 'Un peu de vent sur le marché : vise juste' },
-  { n: 7,  load: 'sapin',   title: 'Le sapin de 15 mètres',        place: 'Place du Vieux-Marché', swing: 1.2, tip: 'Le sapin balance : attends le bon moment' },
-  { n: 9,  load: 'gift',    title: 'La grande roue illuminée',     place: 'Place Saint-Marc', mech: 'chimney', tip: 'Deux cheminées : une seule est ouverte, elles changent toutes les 3 s' },
-  { n: 10, load: 'snowman', title: 'Le bonhomme de neige géant',   place: 'Jardin de l\'Hôtel de Ville', wind: 4, tip: 'Il est lourd : la charge part moins loin' },
-  { n: 12, load: 'gift',    title: 'Les guirlandes du Gros-Horloge', place: 'Rue du Gros-Horloge', mech: 'lights', tip: 'Panne de guirlandes : le trou s\'éclaire quand elles clignotent' },
-  { n: 13, load: 'sleigh',  title: 'Le traîneau en panne',         place: 'Quais de Seine', wind: 5, tip: 'Le traîneau est long : vise bien le centre' },
-  { n: 14, load: 'gift',    title: 'La patinoire',                 place: 'Place de l\'Hôtel de Ville', mech: 'ballon', tip: 'Le cadeau est accroché à un ballon : il flotte et va plus loin' },
-  { n: 16, load: 'gift',    title: 'Les rennes en liberté',        place: 'Jardin des Plantes', mech: 'rennes', tip: 'Les rennes passent en courant et poussent la charge : attends qu\'ils passent' },
-  { n: 17, load: 'sapin',   title: 'La tempête de neige',          place: 'Côte Sainte-Catherine', mech: 'storm', gust: 9, tip: 'Rafales de neige : choisis ton moment' },
-  { n: 18, load: 'gift',    title: 'La hotte du Père Noël',        place: 'Toits de Rouen', mech: 'chimney', wind: 4, tip: 'Une seule cheminée ouverte, et du vent sur les toits' },
-  { n: 19, load: 'snowman', title: 'Le lutin farceur',             place: 'Rue Saint-Romain', mech: 'rennes', swing: 1.25, tip: 'Les rennes du lutin passent sans prévenir' },
-  { n: 20, load: 'gift',    title: 'Le cadeau en or',              place: 'Musée des Beaux-Arts', holeK: .8, tip: 'Fouille étroite : PILE POIL pour 3 étoiles' },
-  { n: 22, load: 'sleigh',  title: 'La nuit des lumières',         place: 'Pont Boieldieu', mech: 'lights', wind: 5, tip: 'Les guirlandes clignotent : regarde bien où est le trou' },
-  { n: 24, load: 'sleigh',  title: 'MINUIT, LE 24',                place: 'Cathédrale · minuit', mech: 'boss', gust: 8, swing: 1.2, holeK: .9, tip: 'Rennes, tempête et les 12 coups de minuit : le grand final !' },
-  { n: 26, load: 'gift',    title: 'Le chantier secret',           place: 'Au-dessus des nuages', mech: 'ballon', gust: 7, tip: 'Débloqué par toute la France grâce au sapin !', secret: true },
+  { n: 3,  load: 'gift',    title: 'Le grand sapin du parvis',     place: 'Parvis de la cathédrale', tip: 'Pose le cadeau au pied du grand sapin' },
+  { n: 5,  load: 'gift',    title: 'Le marché de Noël',            place: 'Place de la Cathédrale', wind: 3, tip: 'Ça sent le vin chaud… et le vent souffle sur le marché' },
+  { n: 7,  load: 'sapin',   title: 'La forêt enchantée',           place: 'Forêt de Roumare', swing: 1.2, tip: 'Sous les aurores, le sapin balance : attends le bon moment' },
+  { n: 9,  load: 'gift',    title: 'Les toits de Rouen',           place: 'Au-dessus de la ville', mech: 'chimney', tip: 'Livre par la bonne cheminée : une seule est ouverte, elles changent toutes les 3 s' },
+  { n: 10, load: 'snowman', title: 'Le village des bonshommes de neige', place: 'Plaine de Bihorel', wind: 4, tip: 'Le bonhomme est lourd : la charge part moins loin' },
+  { n: 12, load: 'gift',    title: 'L\'atelier des lutins',        place: 'Chez le Père Noël', mech: 'lights', tip: 'Coupure de courant ! Le trou s\'éclaire quand les lampes clignotent' },
+  { n: 13, load: 'sleigh',  title: 'La Seine illuminée',           place: 'Quais de Seine', wind: 5, tip: 'Le traîneau est long : vise bien le centre' },
+  { n: 14, load: 'gift',    title: 'La patinoire magique',         place: 'Place de l\'Hôtel de Ville', mech: 'ballon', tip: 'Le cadeau est accroché à un ballon : il flotte et va plus loin' },
+  { n: 16, load: 'gift',    title: 'Le pôle Nord',                 place: 'Écurie des rennes', mech: 'rennes', tip: 'Les rennes s\'échappent et poussent la charge : attends qu\'ils passent' },
+  { n: 17, load: 'sapin',   title: 'La tempête de neige',          place: 'Phare de la côte', mech: 'storm', gust: 9, tip: 'Blizzard ! Rafales et neige : choisis ton moment' },
+  { n: 18, load: 'gift',    title: 'Le pays des bonbons',          place: 'Village en pain d\'épices', mech: 'chimney', wind: 4, tip: 'Une seule cheminée en pain d\'épices est ouverte… et le vent souffle' },
+  { n: 19, load: 'snowman', title: 'Le royaume de glace',          place: 'Château de cristal', mech: 'rennes', swing: 1.25, tip: 'Les rennes des glaces passent sans prévenir' },
+  { n: 20, load: 'gift',    title: 'Le trésor du Père Noël',       place: 'La grotte aux cadeaux', holeK: .8, tip: 'Fouille étroite : PILE POIL pour 3 étoiles' },
+  { n: 22, load: 'sleigh',  title: 'La nuit des lanternes',        place: 'Rouen, la nuit du 23', mech: 'lights', wind: 5, tip: 'Les lanternes clignotent : regarde bien où est le trou' },
+  { n: 24, load: 'sleigh',  title: 'MINUIT, LE 24',                place: 'La grande horloge', mech: 'boss', gust: 8, swing: 1.2, holeK: .9, tip: 'Rennes, tempête et les 12 coups de minuit : le grand final !' },
+  { n: 26, load: 'gift',    title: 'Au-dessus des nuages',         place: 'Le ciel du Père Noël', mech: 'ballon', gust: 7, tip: 'Débloqué par toute la France grâce au sapin !', secret: true },
 ];
 const noelCur = () => NOEL_C[clamp(NOEL.cur || 1, 1, NOEL_C.length) - 1];
 // date d'ouverture : chantier 1 le 10 décembre … chantier 14 le 23, le final le 24 à 21 h
@@ -98,7 +98,7 @@ act = (prev => function (id) {
 })(act);
 
 // ---------- conditions et mécaniques ----------
-const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place + ' · Rouen', moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, hw: false, rouen: undefined, sc: undefined }); };
+const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place, moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, noelK: k, hw: false, rouen: undefined, sc: undefined }); };
 themeOf = (prev => function (n) { return G.noelRun ? noelTheme(NOEL.cur || 1) : prev(n); })(themeOf);
 cfg = (prev => function (n) {
   const C = prev(n); if (!G.noelRun) return C; const P = noelCur();
@@ -108,7 +108,7 @@ cfg = (prev => function (n) {
 Object.assign(LOADS, { noel_gift: { name: 'Cadeau géant', r: .8, t: 1.2, sw: 1, wd: 1 }, noel_sapin: { name: 'Sapin de 15 m', r: 1.5, t: 1.6, sw: 1, wd: 1 }, noel_snowman: { name: 'Bonhomme de neige', r: 1.25, t: 2.4, sw: 1, wd: 1 }, noel_sleigh: { name: 'Traîneau du Père Noël', r: .55, t: 1.8, sw: 1, wd: 1 } });
 buildLevel = (prev => function (n) {
   const lvl = prev(n); if (!G.noelRun) return lvl; const P = noelCur(), t = lvl.target;
-  lvl.noel = true; lvl.noelLoad = P.load; lvl.load = 'noel_' + P.load; delete lvl.special; delete lvl.spSide; lvl.workers = [];
+  lvl.noel = true; lvl.noelK = NOEL.cur; lvl.noelLoad = P.load; lvl.load = 'noel_' + P.load; delete lvl.special; delete lvl.spSide; lvl.workers = [];
   const L0 = LOADS[lvl.load], kW = P.load === 'sleigh' ? 1.15 : 1;
   lvl.loadW = Math.round(Math.min(t.w * .8, lvl.loadW * kW)); lvl.loadH = Math.round(lvl.loadW * L0.r); lvl.tons = L0.t;
   lvl.noelS = { renne: P.mech === 'rennes' ? 4 : P.mech === 'boss' ? 6 : 99, renT: -1, slotT: 0, open: 0, bell: P.mech === 'boss' ? 0 : -1, flash: 0 };
@@ -200,22 +200,10 @@ function noelChalet(x, base, w, t, k) {
   txt(['VIN CHAUD', 'CRÊPES', 'JOUETS', 'MARRONS', 'BREDELE', 'CHURROS'][k % 6], x + w / 2, base - h * .78, '#ffe6b0', Math.round(w * .1), 900, 'center');
 }
 function noelBackdrop(th, C) {
-  const P = TOD.noel; seed = (C.n || 1) * 811 + 9; window.__P = P; window.__bdNight = true;
-  const anim = { turb: [], boats: [], train: null, flares: [], steam: [], planes: [], road: true, roadY: GY - 16, water: null, noel: true };
-  sky(P.sky);
-  for (let i = 0; i < 260; i++) ell(rnd() * W, rnd() * 560, rnd() * 1.6, rnd() * 1.6, `rgba(230,240,255,${.25 + rnd() * .6})`);
-  fillR(0, 420, W, 380, lg(0, 420, 0, 800, [[0, 'rgba(255,150,90,0)'], [1, 'rgba(255,160,100,.28)']]));
-  withShadow('rgba(220,235,255,.9)', 90, 0, 0, () => ell(1640, 170, 70, 70, '#eef3ff')); ell(1615, 155, 14, 14, 'rgba(180,195,230,.5)'); ell(1660, 190, 10, 10, 'rgba(180,195,230,.45)');
-  hills(600, 30, '#141a3e', .004, 1.5);
-  const B = GY - 46;
-  noelCathedral(1240, B - 10);
-  seed = 4242; [[620, 150, 5, '#c9b28a'], [770, 120, 6, '#d9c6a0'], [890, 110, 4, '#b89a74'], [1440, 130, 5, '#d4bf98'], [1570, 150, 6, '#c2a782'], [1720, 120, 4, '#cdb690'], [1840, 110, 5, '#bfa27c']].forEach(([x, w, f, col]) => noelHouse(x, B, w, f, mixc(col, '#1a2048', .55)));
-  noelFerris(430, B - 290, 170, 0);
-  seed = 12; [[40, 150], [210, 140], [780, 150], [950, 140], [1560, 150], [1730, 150]].forEach(([x, w], k) => noelChalet(x, B + 6, w, 0, k));
-  fillR(0, GY - 46, W, 46, lg(0, GY - 46, 0, GY, [[0, '#cfd9ef'], [1, '#aebbd8']])); fillR(0, GY - 52, W, 6, '#e8eefc');
-  dirtGround(GY, '#4a3426', '#1e140c', null);
-  fillR(0, GY - 4, W, 14, '#eef4ff'); for (let x = 0; x < W; x += 30) ell(x + 15, GY + 8 + (x % 60 ? 2 : 6), 22, 9, '#e4ecfb');
-  seed = 77; anim.noelg = { flakes: Array.from({ length: window.LOWFX ? 110 : 200 }, () => ({ x: rnd() * W, y: rnd() * H, s: .6 + rnd() * 2.4, sp: 30 + rnd() * 70, ph: rnd() * 6 })) };
+  const k = th.noelK || 1, Wd = noelWorldOf(k); seed = (C.n || 1) * 811 + 9 + k; window.__P = TOD.noel; window.__bdNight = true;
+  const anim = { turb: [], boats: [], train: null, flares: [], steam: [], planes: [], road: true, roadY: GY - 16, water: null, noel: true, noelK: k };
+  sky(Wd.sky); Wd.draw(GY - 46);
+  seed = 77; anim.noelg = { flakes: Array.from({ length: Wd.noSnow ? 0 : window.LOWFX ? 110 : 200 }, () => ({ x: rnd() * W, y: rnd() * H, s: .6 + rnd() * 2.4, sp: 30 + rnd() * 70, ph: rnd() * 6 })) };
   return anim;
 }
 function noelSleigh(x, y, s, t) {
@@ -226,12 +214,7 @@ function noelSleigh(x, y, s, t) {
   ln(-66, 22, 28, 22, '#ffd447', 3); ell(-20, -32, 12, 14, '#c2272d'); ell(-20, -44, 9, 9, '#f2d0b0'); fillR(-29, -58, 18, 8, '#c2272d'); ell(-20, -38, 10, 6, '#fff'); ell(-46, -28, 16, 12, '#7a4a1e');
   c.restore();
 }
-function noelAnim(lvl) {
-  const t = G.t, B = GY - 46;
-  [[600, 1000], [1000, 1440], [1440, 1920]].forEach(([a, b], i) => noelGarland(a, B - 190 + i * 10, b, B - 200, 30, 16, t, i * 3));
-  noelFerris(430, B - 290, 170, t); noelTree(1120, B + 8, 300, t, true);
-  const u = (t % 22) / 22; if (u < .45) noelSleigh(W + 200 - u / .45 * (W + 600), 150 + Math.sin(u * 14) * 26, 1.1, t);
-}
+function noelAnim(lvl) { const k = (lvl && (lvl.noelK || (lvl.anim && lvl.anim.noelK))) || 1; noelWorldOf(k).anim(G.t, GY - 46); }
 function noelJibLights(t) { for (let x = TOWER.mx + 40, i = 0; x < TOWER.jibR - 20; x += 46, i++) noelBulb(x, TOWER.jt + 6 + Math.sin(i) * 2, NOEL_LC[i % 5], 4, t, i); withShadow('rgba(255,220,90,1)', 30, 0, 0, () => noelStar(TOWER.mx, TOWER.jt - 40, 22, '#ffd447')); }
 function noelSnow(n, t, sp = 1) { for (let i = 0; i < n; i++) { const s = .8 + (i % 4) * .6, x = ((i * 137.5 + Math.sin(t * .6 + i) * 30) % W + W) % W, y = ((i * 97.3 + t * (36 + (i % 5) * 14) * sp) % (H + 20)) - 10; ell(x, y, s, s, 'rgba(255,255,255,.8)'); } }
 function noelReindeer(x, y, s, t, dir) {
@@ -395,7 +378,7 @@ function noelCard(id, x, y, w, h, title, sub, ic, col) {
 // décor de l'accueil : Rouen sous la neige (dessiné une fois), animé par-dessus
 function noelMapBg() {
   if (!NOEL.bg) { NOEL.bg = mk(); onCanvas(NOEL.bg, () => { const sd = seed; noelBackdrop(noelTheme(1), { n: 1 }); seed = sd; }); }
-  c.drawImage(NOEL.bg, 0, 0); noelAnim({}); noelSnow(window.LOWFX ? 60 : 120, G.t, .7);
+  c.drawImage(NOEL.bg, 0, 0); noelAnim({ noelK: 1 }); noelSnow(window.LOWFX ? 60 : 120, G.t, .7);
   fillR(0, 0, W, H, lg(0, 0, 0, H, [[0, 'rgba(4,8,30,.55)'], [.35, 'rgba(4,8,30,.25)'], [.75, 'rgba(4,8,30,.55)'], [1, 'rgba(4,8,30,.85)']]));
   // guirlande en haut de l'écran
   noelGarland(-20, 8, W / 2, 26, 22, 22, G.t, 0); noelGarland(W / 2, 26, W + 20, 8, 22, 22, G.t, 2);
@@ -678,6 +661,8 @@ drawStyle = (prev => function () {
     G.buttons.push({ id: 'of_' + o.id, x, y, w, h });
   });
 })(drawStyle);
+// sécurité : un chantier lancé hors de l'événement (carrière, défi, duel…) n'a jamais le décor de Noël
+startLevel = (prev => function (n) { if (G.noelRun && G.mode !== 'noel') { G.noelRun = false; LCACHE.clear(); } return prev.apply(this, arguments); })(startLevel);
 // ---------- démarrage ----------
 if (noelActive()) setTimeout(() => noelFetch(true), 2500);
 Object.assign(EN, { 'NOËL': 'CHRISTMAS', 'LE GRAND CHANTIER DE NOËL': 'THE GREAT CHRISTMAS SITE', 'NOËL À ROUEN': 'CHRISTMAS IN ROUEN', 'Événements': 'Events', 'RÉCOMPENSE DE NOËL': 'CHRISTMAS REWARD', 'PLUS TARD': 'LATER', 'DÉCOUVRIR': 'DISCOVER', 'VOIR L\'ÉVÉNEMENT': 'SEE THE EVENT', 'LE CALENDRIER DES CHANTIERS': 'THE SITE CALENDAR', 'RÉCOMPENSES': 'REWARDS', 'CADEAUX POUR TOUS': 'GIFTS FOR EVERYONE', 'TA PART': 'YOUR SHARE', 'TON ÉQUIPE': 'YOUR TEAM', 'CHOISIS TA VILLE': 'PICK YOUR CITY', 'OFFRE UN CADEAU À UN AMI': 'SEND A GIFT TO A FRIEND', 'ENVOYER LE LIEN': 'SEND THE LINK', 'PARTAGER MA CARTE': 'SHARE MY CARD', 'MON ANNÉE': 'MY YEAR', 'LE SAPIN': 'THE TREE', 'LES VILLES': 'CITIES', 'CADEAU': 'GIFT' });
