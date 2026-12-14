@@ -19,6 +19,8 @@ old2 = "  const met = [];\n  met.push(C.eg && !C.night"
 new2 = "  const met = [];\n  if (window.NOEL_METEO && lvl && lvl.noel) met.push(['snow', NOEL_METEO[(lvl.noelK || 1) - 1], '']); else met.push(C.eg && !C.night"
 if new2 not in s: s = s.replace(old2, new2)
 assert new2 in s
+bad = "met.push(['snow', NOEL_METEO[(lvl.noelK || 1) - 1], '']); else met.push(C.eg && !C.night ? (TOD[C.eg.tod].sand ? 'cloud'"
+s = s.replace(bad, "met.push('snow'); else met.push(C.eg && !C.night ? (TOD[C.eg.tod].sand ? 'cloud'")
 o3 = "flash(res === 'perfect' ? 'PILE POIL !' : 'DANS LE TROU !',"
 n3 = "flash(res === 'perfect' ? 'PILE POIL !' : (L && L.noel ? 'LIVRÉ !' : 'DANS LE TROU !'),"
 if n3 not in s: s = s.replace(o3, n3)

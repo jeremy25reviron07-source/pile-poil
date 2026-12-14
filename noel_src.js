@@ -10,7 +10,7 @@ const NOEL_LOCAL = /^(localhost|127\.|192\.168\.)/.test(location.hostname);
 function noelNow() {   // 'AAAA-MM-JJ' et heure de Paris (date de test possible en local : ?noelday=2026-12-24T21)
   const m = NOEL_LOCAL && /[?&]noelday=(\d{4}-\d\d-\d\d)(?:T(\d\d))?/.exec(location.search);
   if (m) return { d: m[1], h: m[2] ? +m[2] : 12 };
-  const h = +new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).format(new Date()) % 24;
+  const h = (parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).format(new Date()), 10) || 0) % 24;   // « 13 h » en fr-FR donnait NaN
   return { d: todayKey(), h };
 }
 function noelActive() { if (window.PP_PLATFORM) return false; if (NOEL_LOCAL && /[?&]noel\b/.test(location.search)) return true; const d = noelNow().d; return d >= NOEL.from && d <= NOEL.to; }
