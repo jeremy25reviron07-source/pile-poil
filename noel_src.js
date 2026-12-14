@@ -99,12 +99,15 @@ act = (prev => function (id) {
 })(act);
 
 // ---------- conditions et mécaniques ----------
+// difficulté de l'événement : 0 au chantier 1, 1 au grand final (le secret est un peu plus doux)
+const noelDiff = k => k >= 16 ? .85 : clamp(((k || 1) - 1) / 14, 0, 1);
+const noelBaseWind = k => { const P = NOEL_C[(k || 1) - 1]; return P.wind || (k >= 2 ? Math.round(2 + 6 * noelDiff(k)) : 0); };
 const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place, moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, noelK: k, hw: false, rouen: undefined, sc: undefined, L: null, R: null, st: [] }); };
 themeOf = (prev => function (n) { return G.noelRun ? noelTheme(NOEL.cur || 1) : prev(n); })(themeOf);
 cfg = (prev => function (n) {
   const C = prev(n); if (!G.noelRun) return C; const P = noelCur();
   C.night = true; C.rain = null; C.fog = P.mech === 'storm' || P.mech === 'boss' ? .1 : 0; C.crane = 'tower'; C.workers = 0; C.t = Math.min(C.t, 1);
-  C.wind = (NOEL.cur % 2 ? 1 : -1) * (P.wind || 0); C.swing *= P.swing || 1; if (P.holeK) C.holeW = Math.round(C.holeW * P.holeK); C.variable = NOEL.cur >= 5; return C;
+  const D = noelDiff(NOEL.cur); C.wind = (NOEL.cur % 2 ? 1 : -1) * noelBaseWind(NOEL.cur); C.swing *= (P.swing || 1) * (1 + .3 * D); if (P.holeK) C.holeW = Math.round(C.holeW * P.holeK); C.variable = NOEL.cur >= 5; return C;
 })(cfg);
 Object.assign(LOADS, {
   noel_gift: { name: 'Cadeau géant', r: .8, t: 1.2, sw: 1, wd: 1 }, noel_etoile: { name: 'Étoile géante', r: 1, t: .9, sw: 1, wd: 1 }, noel_chalet: { name: 'Chalet du marché', r: .85, t: 2.2, sw: 1, wd: 1 },
@@ -125,7 +128,7 @@ buildLevel = (prev => function (n) {
   return lvl;
 })(buildLevel);
 function noelWind(lvl) {
-  const S = lvl.noelS, P = noelCur(); let base = lvl.gust ? lvl.windBase + gustNow(lvl) : (P.wind || 0) * (NOEL.cur % 2 ? 1 : -1);
+  const S = lvl.noelS, P = noelCur(); let base = lvl.gust ? lvl.windBase + gustNow(lvl) : noelBaseWind(NOEL.cur) * (NOEL.cur % 2 ? 1 : -1);
   if (P.mech === 'flip') base = (P.wind || 6) * S.wdir;
   return base + (S.renT > .6 && S.renT < 2.6 ? 15 * S.renDir : 0);
 }

@@ -15,7 +15,8 @@ const noelTgtKind = () => NOEL_TGT[clamp(NOEL.cur || 1, 1, 16) - 1];
 buildLevel = (prev => function (n) {
   const lvl = prev(n); if (!lvl.noel) return lvl; const P = noelCur(), S = lvl.noelS, t = lvl.target, kind = noelTgtKind(), K = NT[kind];
   lvl.noelTol = lvl.tolK || 1; lvl.tolK = .0001; lvl.holes = [];   // plus de fouille : rater = poser au sol
-  const cx = clamp(t.x + t.w / 2, 520, W - 520), w = t.w, offA = cx > 1150 ? -340 : 340, mk = (x, extra) => Object.assign({ x: x - w / 2, x0: x - w / 2, w, kind, role: 'deco' }, extra || {});
+  const D = noelDiff(lvl.noelK), cx = clamp(t.x + t.w / 2, 520, W - 520), lw0 = (lvl.noelS && lvl.noelS.w0) || lvl.loadW, tolT = lvl.noelK === 1 ? 58 : 52 - 30 * D, w = Math.max(Math.round(2 * tolT + .64 * lw0), Math.round(lw0 * 1.1)),   // marge de réussite visée : ±58 px au chantier 1 → ±22 px au final
+    offA = cx > 1150 ? -340 : 340, mk = (x, extra) => Object.assign({ x: x - w / 2, x0: x - w / 2, w, kind, role: 'deco' }, extra || {});
   let list;
   if (P.mech === 'chimney' || P.mech === 'lutin') list = [mk(cx), mk(cx + offA)];
   else if (P.multi) { const st = G.noelStep || 0, xs = [cx, cx + offA, cx - offA]; list = xs.slice(0, P.multi).map((x, i) => mk(clamp(x, 480, W - 480), { role: i < st ? 'done' : i === st ? 'target' : 'wait', lvlH: kind === 'belfry' ? [120, 230, 340][i] : 0 })); }
@@ -50,7 +51,7 @@ updateFlight = (prev => function (lvl, dt) {
     if (err > half + 4) continue;   // passe à côté : on continue la chute
     const tol = ((T.w - lvl.loadW) / 2 + lvl.loadW * .18) * (lvl.noelTol || 1), K = NT[T.kind];
     if (T.role === 'target' && err <= tol) {
-      const perfect = err <= Math.max(6, tol * (lvl.perfK || .3)); lvl.impactV = clamp(f.vy / 1100, .5, 1.6);
+      const perfect = err <= Math.max(8, tol * (lvl.perfK || .3) * (1 - .15 * noelDiff(lvl.noelK))); lvl.impactV = clamp(f.vy / 1100, .5, 1.6);
       lvl.noelLand = { T, dx: f.x - (T.x + T.w / 2), dy: lvl.loadH * K.sink, rot: f.rot % 6.283 * .25 };
       f.y = T.y - lvl.loadH / 2; finish(lvl, perfect ? 'perfect' : 'in'); dust(f.x, T.y - 4, T.w, .7); FX.shake = 8; sfx.thud(.8);
       for (let i = 0; i < 14; i++) noelBurst.push({ x: f.x, y: T.y - 10, vx: (Math.random() - .5) * 520, vy: -200 - Math.random() * 380, c: NOEL_LC[i % 5], t: 0 });
