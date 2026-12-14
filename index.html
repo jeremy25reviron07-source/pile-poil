@@ -2177,7 +2177,7 @@ function finish(lvl, res) {
     const mult = res === 'perfect' ? Math.min(3, 1 + (G.combo - 1) * .5) : 1;
     const pts = Math.round((100 * n + (res === 'perfect' ? 50 * n : 0)) * mult);
     G.score += pts; if (res === 'perfect') { G.perfects++; sfx.perfect(); } else sfx.win();
-    flash(res === 'perfect' ? 'PILE POIL !' : 'DANS LE TROU !', mult > 1 ? `Combo ×${mult.toLocaleString('fr-FR')} · +${pts.toLocaleString('fr-FR')} points` : `+${pts.toLocaleString('fr-FR')} points`, '#3cf29b');
+    flash(res === 'perfect' ? 'PILE POIL !' : (L && L.noel ? 'LIVRÉ !' : 'DANS LE TROU !'), mult > 1 ? `Combo ×${mult.toLocaleString('fr-FR')} · +${pts.toLocaleString('fr-FR')} points` : `+${pts.toLocaleString('fr-FR')} points`, '#3cf29b');
     if (lvl.target) FX.pops.push({ text: '+' + pts.toLocaleString('fr-FR'), x: lvl.target.x + lvl.target.w / 2, y: GY - 40, t: 0, col: '#3cf29b' });
   } else {
     G.combo = 0; G.lives--; G.livesLost++; if (res === 'worker') G.workersHit++; sfx.fail();
@@ -2389,7 +2389,7 @@ function hud(lvl) {
   drawLogo(960, 82, .43, false);   // le vrai logo (crochet + O en cible)
   P(1530, 30, 354, 122); txt('SCORE', 1560, 70, '#ffc21a', 22); txt(G.score.toLocaleString('fr-FR'), 1560, 126, '#fff', 52, 900);
   const met = [];
-  met.push(C.eg && !C.night ? (TOD[C.eg.tod].sand ? ['cloud', 'Vent de sable', ''] : TOD[C.eg.tod].heat ? ['sun', 'Canicule', ''] : ['sun', 'Ensoleillé', '']) : C.night ? ['moon', 'Nuit', ''] : C.rain ? ['rain', C.rain === 'forte' ? 'Pluie forte' : C.rain === 'pluie' ? 'Pluie' : 'Bruine', ''] : C.t === 2 || C.t === 4 ? ['cloud', 'Couvert', ''] : ['sun', 'Ensoleillé', '']);
+  if (window.NOEL_METEO && lvl && lvl.noel) met.push(['snow', NOEL_METEO[(lvl.noelK || 1) - 1], '']); else met.push(C.eg && !C.night ? (TOD[C.eg.tod].sand ? ['cloud', 'Vent de sable', ''] : TOD[C.eg.tod].heat ? ['sun', 'Canicule', ''] : ['sun', 'Ensoleillé', '']) : C.night ? ['moon', 'Nuit', ''] : C.rain ? ['rain', C.rain === 'forte' ? 'Pluie forte' : C.rain === 'pluie' ? 'Pluie' : 'Bruine', ''] : C.t === 2 || C.t === 4 ? ['cloud', 'Couvert', ''] : ['sun', 'Ensoleillé', '']);
   met.push(['wind', C.wind > 0 ? 'Vent →' : C.wind < 0 ? 'Vent ←' : 'Vent', `${Math.abs(Math.round(C.wind))} km/h`]);
   if (C.fog > 0) met.push(['fog', C.night ? 'Visibilité' : 'Brouillard', C.night ? '40 %' : `${Math.round(C.fog * 100)} %`]);
   if (C.workers) met.push(['worker', 'Ouvriers', String(C.workers)]);
@@ -2429,7 +2429,7 @@ function hudPhone(lvl) {
   pill(1540, 24, 350, 104); txt('SCORE', 1584, 64, '#ffc21a', 24, 900); { const sv = G.score.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' '); let fs = 48; c.font = `900 ${fs}px Inter`; while (c.measureText(sv).width > 280 && fs > 26) { fs -= 2; c.font = `900 ${fs}px Inter`; } txt(sv, 1584, 114, '#fff', fs, 900); }
   // conditions en pastilles
   const met = [];
-  met.push(C.eg && !C.night ? (TOD[C.eg.tod].sand ? 'cloud' : 'sun') : C.night ? 'moon' : C.rain ? 'rain' : C.t === 2 || C.t === 4 ? 'cloud' : 'sun');
+  if (window.NOEL_METEO && lvl && lvl.noel) met.push(['snow', NOEL_METEO[(lvl.noelK || 1) - 1], '']); else met.push(C.eg && !C.night ? (TOD[C.eg.tod].sand ? 'cloud' : 'sun') : C.night ? 'moon' : C.rain ? 'rain' : C.t === 2 || C.t === 4 ? 'cloud' : 'sun');
   let x = 1890, y = 142; const chipR = (w, draw) => { x -= w; pill(x, y, w, 60); draw(x); x -= 12; };
   chipR(236, cx => { ICONS.wind(cx + 40, y + 30); txt(`${C.wind > 0 ? '→' : C.wind < 0 ? '←' : ''} ${Math.abs(Math.round(C.wind))} km/h`, cx + 76, y + 41, '#fff', 28, 900); });
   chipR(70, cx => ICONS[met[0]](cx + 35, y + 30));
@@ -13950,7 +13950,7 @@ const noelAddDays = (d, k) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDa
 function noelDaysLeft() { const a = new Date(noelNow().d + 'T12:00:00Z'), b = new Date(NOEL.to + 'T12:00:00Z'); return Math.max(0, Math.round((b - a) / 864e5)); }
 // ---------- les 15 chantiers (+ le secret) ----------
 const NOEL_C = [
-  { n: 3,  load: 'etoile',  title: 'L\'étoile du grand sapin',      place: 'Strasbourg, capitale de Noël', tip: 'Pose l\'étoile géante au pied du grand sapin' },
+  { n: 3,  load: 'etoile',  title: 'L\'étoile du grand sapin',      place: 'Strasbourg, capitale de Noël', tip: 'Pose l\'étoile sur le socle doré : elle montera toute seule au sommet du sapin !' },
   { n: 5,  load: 'chalet',  title: 'Le marché de Noël',            place: 'Colmar, Alsace', mech: 'multi', multi: 2, tip: 'Deux chalets à installer d\'affilée pour ouvrir le marché !' },
   { n: 7,  load: 'sapin',   title: 'La forêt enchantée',           place: 'Forêt des Vosges', mech: 'flakes', swing: 1.1, tip: 'Des flocons géants traversent le ciel : s\'ils touchent le sapin, il est dévié' },
   { n: 9,  load: 'hotte',   title: 'Les toits de Paris',           place: 'Montmartre, Paris', mech: 'chimney', tip: 'Livre la hotte par la bonne cheminée : une seule est ouverte, elles changent toutes les 3 s' },
@@ -14030,7 +14030,7 @@ act = (prev => function (id) {
 })(act);
 
 // ---------- conditions et mécaniques ----------
-const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place, moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, noelK: k, hw: false, rouen: undefined, sc: undefined }); };
+const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place, moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, noelK: k, hw: false, rouen: undefined, sc: undefined, L: null, R: null, st: [] }); };
 themeOf = (prev => function (n) { return G.noelRun ? noelTheme(NOEL.cur || 1) : prev(n); })(themeOf);
 cfg = (prev => function (n) {
   const C = prev(n); if (!G.noelRun) return C; const P = noelCur();
@@ -14680,12 +14680,12 @@ Object.assign(NM, {
   parvis: { sky: [[0, '#050b24'], [.45, '#16285a'], [.8, '#3b3f7a'], [1, '#c9785a']], draw(B) { nmStars(240, 560); fillR(0, 420, W, 380, lg(0, 420, 0, 800, [[0, 'rgba(255,150,90,0)'], [1, 'rgba(255,160,100,.28)']])); nmMoon(1640, 170, 70); hills(600, 30, '#141a3e', .004, 1.5);
     noelCathedral(1240, B - 10); seed = 4242; [[620, 150, 5, '#c9b28a'], [770, 120, 6, '#d9c6a0'], [890, 110, 4, '#b89a74'], [1440, 130, 5, '#d4bf98'], [1570, 150, 6, '#c2a782'], [1720, 120, 4, '#cdb690'], [1840, 110, 5, '#bfa27c']].forEach(([x, w, f, col]) => noelHouse(x, B, w, f, mixc(col, '#1a2048', .55)));
     noelFerris(430, B - 290, 170, 0); seed = 12; [[40, 150], [210, 140], [780, 150], [950, 140], [1560, 150], [1730, 150]].forEach(([x, w], k) => noelChalet(x, B + 6, w, 0, k)); nmSnowGround(); nmSoil(); },
-    anim(t, B) { [[600, 1000], [1000, 1440], [1440, 1920]].forEach(([a, b], i) => noelGarland(a, B - 190 + i * 10, b, B - 200, 30, 16, t, i * 3)); noelFerris(430, B - 290, 170, t); noelTree(1120, B + 8, 300, t, true); const u = (t % 22) / 22; if (u < .45) noelSleigh(W + 200 - u / .45 * (W + 600), 150 + Math.sin(u * 14) * 26, 1.1, t); } },
+    anim(t, B) { [[600, 1000], [1000, 1440], [1440, 1920]].forEach(([a, b], i) => noelGarland(a, B - 190 + i * 10, b, B - 200, 30, 16, t, i * 3)); noelFerris(430, B - 290, 170, t); if (!(L && L.noelTs)) noelTree(1120, B + 8, 300, t, true); const u = (t % 22) / 22; if (u < .45) noelSleigh(W + 200 - u / .45 * (W + 600), 150 + Math.sin(u * 14) * 26, 1.1, t); } },
   marche: { sky: [[0, '#1a0a2e'], [.5, '#4a1f5a'], [.85, '#a8486a'], [1, '#ffb27a']], draw(B) { nmStars(120, 400); hills(560, 26, '#2a1240', .005, 2);
     seed = 77; for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) noelChalet(-40 + i * 230 + r * 110, B - 70 + r * 76, 170 - r * 20, 0, i + r * 3);
     for (let i = 0; i < 40; i++) { const x = rnd() * W, s = .7 + rnd() * .4; ell(x, B + 4, 10 * s, 26 * s, 'rgba(20,10,30,.85)'); ell(x, B - 26 * s, 8 * s, 8 * s, 'rgba(20,10,30,.85)'); fillR(x - 8 * s, B - 36 * s, 16 * s, 5 * s, ['#d8343a', '#1f9a56', '#ffd447'][i % 3]); }
     nmSnowGround('#e8d6e8', '#bfa6c6'); nmSoil(); },
-    anim(t, B) { for (let i = 0; i < 4; i++) noelGarland(i * 520 - 60, 70 + (i % 2) * 20, i * 520 + 460, 80, 40, 18, t, i); for (let i = 0; i < 8; i++) { const x = 140 + i * 230, y = B - 150 - ((t * 30 + i * 40) % 120); c.save(); c.globalAlpha = Math.max(0, .5 - ((t * 30 + i * 40) % 120) / 240); ell(x + Math.sin(t + i) * 10, y, 16, 10, '#fff'); c.restore(); } noelTree(960, B - 60, 360, t, true); } },
+    anim(t, B) { for (let i = 0; i < 4; i++) noelGarland(i * 520 - 60, 70 + (i % 2) * 20, i * 520 + 460, 80, 40, 18, t, i); for (let i = 0; i < 8; i++) { const x = 140 + i * 230, y = B - 150 - ((t * 30 + i * 40) % 120); c.save(); c.globalAlpha = Math.max(0, .5 - ((t * 30 + i * 40) % 120) / 240); ell(x + Math.sin(t + i) * 10, y, 16, 10, '#fff'); c.restore(); } noelTree(L && L.noelTs ? 590 : 960, B - 60, L && L.noelTs ? 300 : 360, t, true); } },
   foret: { sky: [[0, '#020a1a'], [.6, '#0b2a3a'], [1, '#1d5a5a']], draw(B) { nmStars(300, 600, .9); nmMoon(300, 160, 56, '#fffbe6', 'rgba(255,250,220,.9)');
     seed = 5; for (let row = 0; row < 4; row++) for (let i = 0; i < 18; i++) nmPine(i * 115 + rnd() * 60 - 40 + row * 30, B - 160 + row * 55, 140 + row * 60 + rnd() * 50, mixc('#0f4a30', '#02101a', .6 - row * .18), true);
     nmSnowGround('#d8f0ee', '#a6ccd0'); nmSoil('#3a3a2a', '#14140c'); },
@@ -14821,7 +14821,7 @@ const NOEL_LOADS = {
 // h = hauteur du dessus de la cible au-dessus du sol · sink = part de la charge qui rentre dedans
 const NOEL_TGT = ['sapintop', 'stand', 'pot', 'chimney', 'snowman', 'conveyor', 'barge', 'podium', 'sleigh', 'lighthouse', 'cake', 'pedestal', 'wagon', 'kiosque', 'belfry', 'cloud'];
 const NT = {
-  sapintop: { h: 300, sink: 0 }, stand: { h: 28, sink: 0 }, pot: { h: 96, sink: .45 }, chimney: { h: 210, sink: .72 }, snowman: { h: 0, sink: 0 }, conveyor: { h: 120, sink: .5, move: [190, .55] },
+  sapintop: { h: 64, sink: 0 }, stand: { h: 28, sink: 0 }, pot: { h: 96, sink: .45 }, chimney: { h: 210, sink: .72 }, snowman: { h: 0, sink: 0 }, conveyor: { h: 120, sink: .5, move: [190, .55] },
   barge: { h: 34, sink: .25, move: [240, .45] }, podium: { h: 150, sink: 0 }, sleigh: { h: 92, sink: .45 }, lighthouse: { h: 270, sink: 0 }, cake: { h: 130, sink: 0 }, pedestal: { h: 170, sink: 0 },
   wagon: { h: 74, sink: .5 }, kiosque: { h: 230, sink: 0 }, belfry: { h: 0, sink: .2 }, cloud: { h: 240, sink: 0, move: [150, .35], bob: 26 },
 };
@@ -14882,13 +14882,21 @@ function noelGroundCover(lvl) {   // recouvre les fouilles de la scène : le sol
   const Wd = noelWorldOf(lvl.noelK || 1), cloud = lvl.noelK === 16, top = cloud ? '#f6f2ff' : Wd === NM.atelier ? '#8a5a30' : Wd === NM.tresor ? '#c9a040' : '#e8eefc';
   fillR(0, GY - 2, W, H - GY + 2, lg(0, GY, 0, H, cloud ? [[0, '#e6e0fa'], [1, '#b6a8e6']] : Wd === NM.atelier ? [[0, '#5a3a20'], [1, '#24160a']] : Wd === NM.tresor ? [[0, '#6a5020'], [1, '#2a1c08']] : [[0, '#4a3426'], [1, '#1e140c']]));
   fillR(0, GY - 6, W, 16, top); for (let x = 0; x < W; x += 30) ell(x + 15, GY + 9 + (x % 60 ? 2 : 6), 22, 9, top);
+  if (lvl.noelK === 7) {   // la Seine : de l'eau à droite du quai, avec les reflets des guirlandes
+    const x0 = 1180, t = G.t; fillR(x0, GY - 8, W - x0, H - GY + 8, lg(0, GY, 0, H, [[0, '#14305a'], [1, '#040a1a']])); fillR(x0 - 30, GY - 10, 34, H - GY + 10, '#6a7088'); fillR(x0 - 36, GY - 14, 46, 10, '#eef4ff');
+    for (let i = 0; i < 40; i++) { const y = GY + 10 + (i * 37) % (H - GY - 20), x = x0 + 20 + ((i * 173 + t * 30 * (i % 2 ? 1 : -1)) % (W - x0 - 40) + (W - x0 - 40)) % (W - x0 - 40), col = ['#ffd447', '#ff5a6a', '#5ad1ff', '#7aff9a'][i % 4]; c.save(); c.globalAlpha = .25 + .2 * Math.sin(t * 2 + i); fillR(x, y, 26 + (i % 3) * 14, 3, col); c.restore(); }
+  }
 }
 const NTD = {   // dessin de chaque cible : back = derrière la charge, front = devant (bords, parois)
-  sapintop: { back(T, t) { const cx = T.x + T.w / 2, H0 = GY - T.y + 70; noelTree(cx, GY + 4, H0 + 40, t, false); fillR(T.x - 8, T.y, T.w + 16, 12, '#ffd447'); fillR(T.x - 8, T.y + 10, T.w + 16, 4, '#c98a10'); } },
+  sapintop: { back(T, t) { const cx = T.x + T.w / 2; noelTree(cx, GY + 4, 300, t, false);   // le grand sapin, l'étoile sera hissée au sommet
+      withShadow('rgba(255,212,71,.7)', 18, 0, 0, () => { rr(T.x, T.y, T.w, GY - T.y, 10); c.fillStyle = lg(T.x, 0, T.x + T.w, 0, [[0, '#c98a10'], [.5, '#ffd447'], [1, '#b07408']]); c.fill(); });
+      fillR(T.x - 8, T.y - 4, T.w + 16, 12, '#fff3b0'); fillR(cx - 9, T.y + 8, 18, GY - T.y - 8, '#d8343a'); for (let i = 0; i < 3; i++) noelSparkle(T.x + i * T.w / 2, T.y - 14, 5, t * 5 + i); } },
   stand: { back(T, t) { fillR(T.x - 10, T.y, T.w + 20, 12, '#b0783a'); fillR(T.x - 10, T.y + 12, T.w + 20, 6, '#7a4a1c'); [.08, .5, .92].forEach(u => fillR(T.x - 10 + (T.w + 20) * u - 8, T.y + 18, 16, GY - T.y - 18, '#7a4a1c')); rr(T.x + T.w / 2 - 70, T.y + 24, 140, 26, 8); c.fillStyle = '#fff8e6'; c.fill(); txt('EMPLACEMENT', T.x + T.w / 2, T.y + 43, '#7a1418', 15, 900, 'center'); } },
   pot: { back(T, t) { c.fillStyle = '#5a1418'; c.fillRect(T.x, T.y, T.w, 20); }, front(T, t) { c.fillStyle = lg(T.x, 0, T.x + T.w, 0, [[0, '#a8141c'], [.5, '#e0343c'], [1, '#8a1018']]); c.beginPath(); c.moveTo(T.x - 18, T.y); c.lineTo(T.x + T.w + 18, T.y); c.lineTo(T.x + T.w + 2, GY); c.lineTo(T.x - 2, GY); c.fill(); fillR(T.x - 24, T.y - 6, T.w + 48, 18, '#ffd447'); for (let i = 0; i < 6; i++) noelBulb(T.x + i * T.w / 5, T.y + 40, NOEL_LC[i % 5], 3, t, i); } },
-  chimney: { back(T, t) { const open = T.role === 'target', bx = T.x - 60, bw = T.w + 120, by = T.y + 70;
-      fillR(bx, by, bw, GY - by, '#3a4a8a'); for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) if (by + 42 + r * 34 < GY - 6) fillR(bx + 20 + q * (bw - 40) / 3, by + 22 + r * 34, 26, 20, (r + q) % 3 ? 'rgba(255,205,120,.9)' : '#141a30'); c.fillStyle = '#20182e'; c.beginPath(); c.moveTo(bx - 14, by); c.lineTo(bx + bw / 2, by - 54); c.lineTo(bx + bw + 14, by); c.fill(); c.fillStyle = '#eef4ff'; c.beginPath(); c.moveTo(bx - 14, by); c.lineTo(bx + bw / 2, by - 54); c.lineTo(bx + bw + 14, by); c.lineTo(bx + bw + 6, by + 8); c.lineTo(bx + bw / 2, by - 44); c.lineTo(bx - 6, by + 8); c.fill();
+  chimney: { back(T, t) { const open = T.role === 'target', bx = T.x - 70, bw = T.w + 140, by = T.y + Math.round(Math.min(62, (GY - T.y) * .5));
+      c.fillStyle = lg(0, by, 0, GY, [[0, '#4a5478'], [1, '#2a3050']]); c.beginPath(); c.moveTo(bx - 30, GY - 2); c.lineTo(bx + 24, by); c.lineTo(bx + bw - 24, by); c.lineTo(bx + bw + 30, GY - 2); c.closePath(); c.fill();
+      for (let y = by + 14, r = 0; y < GY - 4; y += 14, r++) { const k = (y - by) / (GY - by), xa = bx + 24 - 54 * k, xb = bx + bw - 24 + 54 * k; ln(xa, y, xb, y, 'rgba(10,14,30,.45)', 2); for (let x = xa + (r % 2) * 13; x < xb; x += 26) ln(x, y - 14, x, y, 'rgba(10,14,30,.3)', 1.5); }
+      c.fillStyle = '#eef4ff'; c.beginPath(); c.moveTo(bx + 18, by + 2); c.lineTo(bx + 24, by - 8); c.lineTo(bx + bw - 24, by - 8); c.lineTo(bx + bw - 18, by + 2); for (let x = bx + bw - 30; x > bx + 24; x -= 28) c.quadraticCurveTo(x + 6, by + 12, x - 14, by + 2); c.closePath(); c.fill();
       fillR(T.x - 16, T.y, T.w + 32, by - T.y + 10, '#8a3a2a'); for (let y = T.y + 12; y < by; y += 16) ln(T.x - 16, y, T.x + T.w + 16, y, 'rgba(0,0,0,.25)', 2); fillR(T.x - 22, T.y - 10, T.w + 44, 14, '#eef4ff'); fillR(T.x, T.y, T.w, 10, open ? '#120806' : '#dfe8f8');
       if (open) { c.save(); c.globalCompositeOperation = 'lighter'; fillR(T.x - T.w / 2, T.y - 120, T.w * 2, 160, rg(T.x + T.w / 2, T.y, 0, T.w, [[0, 'rgba(255,180,80,.45)'], [1, 'rgba(255,180,80,0)']])); c.restore(); }
       else { c.fillStyle = lg(0, T.y - 16, 0, T.y + 8, [[0, '#ffffff'], [1, '#b9c9e6']]); c.beginPath(); c.ellipse(T.x + T.w / 2, T.y - 2, T.w / 2 + 14, 18, 0, Math.PI, 0); c.fill(); }
@@ -14936,7 +14944,7 @@ drawLoad = (prev => function (lvl, x, y, rot) { if (NOEL.hideLoad) return; retur
 drawLevel = (prev => function (lvl) {
   if (!lvl.noel || !lvl.noelTs) return prev(lvl);
   const landed = lvl.phase === 'done' && (lvl.result === 'in' || lvl.result === 'perfect') && lvl.noelLand; NOEL.hideLoad = true;
-  lvl.vieGust = false; NOEL.deferFX = true; try { prev(lvl); } finally { NOEL.hideLoad = false; NOEL.deferFX = false; }
+  lvl.vieGust = false; lvl.gold = false; NOEL.deferFX = true; try { prev(lvl); } finally { NOEL.hideLoad = false; NOEL.deferFX = false; }
   const t = G.t, P = noelCur(), D0 = NOEL_LOADS[lvl.noelLoad];
   // les cibles passent devant les engins du chantier, puis la charge par-dessus
   lvl.noelTs.forEach((T, i) => { T.first = i === 0; const D = NTD[T.kind]; if (D && D.back) D.back(T, t); });
@@ -14944,7 +14952,8 @@ drawLevel = (prev => function (lvl) {
   else if (lvl.fly && !lvl.fly.broken && !landed && !lvl.fly.sunk) { const f = lvl.fly; c.save(); c.translate(f.x, f.y); c.rotate(f.rot); drawLoad(lvl, 0, -lvl.loadH / 2); c.restore(); }
   // charges déjà livrées (plusieurs livraisons) puis charge posée sur la cible
   lvl.noelTs.forEach(T => { if (T.role !== 'done') return; const h = lvl.loadH; (D0 || noelGift)(T.x + T.w / 2, T.y - h + h * NT[T.kind].sink, lvl.loadW, h, t, lvl); });
-  if (landed) { const N = lvl.noelLand, T = N.T, u = Math.min(1, lvl.doneT / .35), y = T.y - lvl.loadH + N.dy * u; (D0 || noelGift)(T.x + T.w / 2 + N.dx, y, lvl.loadW, lvl.loadH, t, lvl);
+  if (landed) { const N = lvl.noelLand, T = N.T, u = Math.min(1, lvl.doneT / .35); let y = T.y - lvl.loadH + N.dy * u;
+    if (lvl.noelLoad === 'etoile') { const v = clamp((lvl.doneT - .6) / 1.1, 0, 1), e = v * v * (3 - 2 * v); y += (GY + 4 - 336 - lvl.loadH * .55 - y) * e; N.dx *= 1 - e * .2; if (v > 0 && v < 1 && Math.random() < .5) noelBurst.push({ x: T.x + T.w / 2 + (Math.random() - .5) * 60, y: y + lvl.loadH, vx: (Math.random() - .5) * 120, vy: 60, t: 0, c: '#ffd447' }); } (D0 || noelGift)(T.x + T.w / 2 + N.dx, y, lvl.loadW, lvl.loadH, t, lvl);
     if (lvl.noelLoad === 'boule') { const cx = T.x + T.w / 2 + N.dx, r = lvl.loadW / 2; ell(cx - r * .3, y + r * .8, 5, 5, '#1a1a1a'); ell(cx + r * .3, y + r * .8, 5, 5, '#1a1a1a'); c.fillStyle = '#ff8a2a'; c.beginPath(); c.moveTo(cx, y + r); c.lineTo(cx + r * .6, y + r * 1.08); c.lineTo(cx, y + r * 1.14); c.fill(); fillR(cx - r * .6, y + r * 1.6, r * 1.2, 10, '#d8343a'); } }
   lvl.noelTs.forEach(T => { const D = NTD[T.kind]; if (D && D.front) D.front(T, t); });
   // le lutin farceur court d'une gâteau à l'autre juste avant de changer
@@ -14962,7 +14971,7 @@ target = (prev => function (x, w, gy, depth, label) {
 })(target);
 // ---------- un vrai chantier de Noël : ouvriers en bonnet, grue enneigée, guirlandes, lutins ----------
 buildLevel = (prev => function (n) {
-  const lvl = prev(n); if (!lvl.noel) return lvl;
+  const lvl = prev(n); if (!lvl.noel) return lvl; lvl.piles = {}; lvl.gold = false;
   (lvl.crew || []).forEach((w, i) => { w.look = Object.assign({}, w.look, { vest: i % 2 ? '#1f9a56' : '#d8343a', santa: true }); });
   lvl.noelElves = [0, 1, 2].map(i => ({ x: 260 + i * 640, sp: 70 + i * 12, gift: i % 3 }));
   return lvl;
@@ -14983,13 +14992,26 @@ function noelSiteGarland(t) { for (let i = 0; i < 4; i++) noelGarland(i * 500 - 
 drawLevel = (prev => function (lvl) {
   window.__noelSanta = !!lvl.noel; try { prev(lvl); } finally { window.__noelSanta = false; }
   if (!lvl.noel) return; const t = G.t, dt = G.dt || 1 / 60;
-  if (lvl.C.crane !== 'crawler') noelJibSnow(t);
-  const Wd = noelWorldOf(lvl.noelK); if (lvl.noelK === 16) return;
-  if (Wd !== NM.atelier) noelSiteGarland(t);
-  noelTree(150, GY + 4, 150, t, true);
-  for (let i = 0; i < 26; i++) { const r = 3 + (i % 3) * 1.6, x = ((i * 211.7 + Math.sin(t * .7 + i) * 60 + t * 18) % (W + 40) + W + 40) % (W + 40) - 20, y = ((i * 131.9 + t * (55 + (i % 4) * 18)) % (H + 30)) - 15; c.save(); c.globalAlpha = .75; ell(x, y, r, r, '#ffffff'); c.restore(); }
-  (lvl.noelElves || []).forEach((e, k) => { if (!G.paused) e.x += e.sp * dt; if (e.x > W + 200) e.x = -200 - Math.random() * 600; noelElf(e.x, GY + 2, t, k, 1); });
+  const k = lvl.noelK, indoor = k === 6 || k === 13; if (k === 16) return;
+  if (!indoor && lvl.C.crane !== 'crawler') noelJibSnow(t);
+  if (!indoor) { noelSiteGarland(t); noelTree(150, GY + 4, 150, t, true); noelGift(470, GY - 46, 50, 46, '#d8343a'); noelGift(522, GY - 36, 40, 36, '#2a6fd8', '#fff'); noelGift(494, GY - 78, 36, 32, '#1f9a56');
+    if (k !== 5 && k !== 7) { noelSnowman(1660, GY - 130, 84, 132); noelGift(1728, GY - 40, 44, 40, '#ffd447', '#d8343a'); }
+    for (let i = 0; i < 26; i++) { const r = 3 + (i % 3) * 1.6, x = ((i * 211.7 + Math.sin(t * .7 + i) * 60 + t * 18) % (W + 40) + W + 40) % (W + 40) - 20, y = ((i * 131.9 + t * (55 + (i % 4) * 18)) % (H + 30)) - 15; c.save(); c.globalAlpha = .75; ell(x, y, r, r, '#ffffff'); c.restore(); } }
+  if (k !== 6) (lvl.noelElves || []).forEach((e, j) => { if (!G.paused) e.x += e.sp * dt; if (e.x > (k === 7 ? 1120 : W + 200)) e.x = -200 - Math.random() * 600; noelElf(e.x, GY + 2, t, j, 1); });
 })(drawLevel);
+// le petit panneau de chantier gênait les cibles : pas de panneau sur les chantiers de Noël
+siteSign2 = (prev => function (lvl) { if (lvl && lvl.noel) return; return prev.apply(this, arguments); })(siteSign2);
+// météo de Noël dans le panneau « Conditions »
+window.NOEL_METEO = ['Neige douce', 'Neige douce', 'Flocons géants', 'Nuit étoilée', 'Grand froid', 'Neige dehors', 'Givre', 'Neige', 'Aurore boréale', 'Blizzard', 'Sucre glace', 'Grand froid', 'Neige dehors', 'Nuit claire', 'Minuit', 'Ciel dégagé'];
+ICONS.snow = (x, y) => { c.save(); c.strokeStyle = '#cfe8ff'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; c.beginPath(); c.moveTo(x - Math.cos(a) * 13, y - Math.sin(a) * 13); c.lineTo(x + Math.cos(a) * 13, y + Math.sin(a) * 13); c.stroke(); } c.restore(); };
+Object.assign(EN, { 'Neige douce': 'Light snow', 'Flocons géants': 'Giant flakes', 'Nuit étoilée': 'Starry night', 'Grand froid': 'Deep freeze', 'Neige dehors': 'Snowing outside', 'Givre': 'Frost', 'Neige': 'Snow', 'Aurore boréale': 'Northern lights', 'Blizzard': 'Blizzard', 'Sucre glace': 'Icing sugar', 'Nuit claire': 'Clear night', 'Minuit': 'Midnight', 'Ciel dégagé': 'Clear sky' });
+// la circulation devient des traîneaux tirés par des rennes
+drawCar = (prev => function (v, t) {
+  if (!(L && L.noel)) return prev.apply(this, arguments);
+  const s = v.bus ? .62 : .5, y = laneY(t) - (v.far ? 12 : 0) - 22 * s; c.save(); if (v.far) c.globalAlpha = .85; c.translate(v.x, y); if (v.dir < 0) c.scale(-1, 1); noelSleigh(-60 * s, 0, s, G.t + v.x * .01);
+  if (v.bus) { noelGift(-40 * s, -46 * s, 30 * s, 28 * s, '#1f9a56'); noelGift(-10 * s, -40 * s, 24 * s, 22 * s, '#2a6fd8', '#fff'); } c.restore();
+})(drawCar);
+Object.assign(EN, { 'LIVRÉ !': 'DELIVERED!' });
 
 /* NOEL-FIN */
 </script>

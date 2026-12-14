@@ -18,7 +18,7 @@ const noelAddDays = (d, k) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDa
 function noelDaysLeft() { const a = new Date(noelNow().d + 'T12:00:00Z'), b = new Date(NOEL.to + 'T12:00:00Z'); return Math.max(0, Math.round((b - a) / 864e5)); }
 // ---------- les 15 chantiers (+ le secret) ----------
 const NOEL_C = [
-  { n: 3,  load: 'etoile',  title: 'L\'étoile du grand sapin',      place: 'Strasbourg, capitale de Noël', tip: 'Pose l\'étoile géante au pied du grand sapin' },
+  { n: 3,  load: 'etoile',  title: 'L\'étoile du grand sapin',      place: 'Strasbourg, capitale de Noël', tip: 'Pose l\'étoile sur le socle doré : elle montera toute seule au sommet du sapin !' },
   { n: 5,  load: 'chalet',  title: 'Le marché de Noël',            place: 'Colmar, Alsace', mech: 'multi', multi: 2, tip: 'Deux chalets à installer d\'affilée pour ouvrir le marché !' },
   { n: 7,  load: 'sapin',   title: 'La forêt enchantée',           place: 'Forêt des Vosges', mech: 'flakes', swing: 1.1, tip: 'Des flocons géants traversent le ciel : s\'ils touchent le sapin, il est dévié' },
   { n: 9,  load: 'hotte',   title: 'Les toits de Paris',           place: 'Montmartre, Paris', mech: 'chimney', tip: 'Livre la hotte par la bonne cheminée : une seule est ouverte, elles changent toutes les 3 s' },
@@ -98,7 +98,7 @@ act = (prev => function (id) {
 })(act);
 
 // ---------- conditions et mécaniques ----------
-const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place, moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, noelK: k, hw: false, rouen: undefined, sc: undefined }); };
+const noelTheme = k => { const P = NOEL_C[k - 1]; return Object.assign({}, THEMES[5], { name: P.title, place: P.place, moa: 'Le Père Noël', bd: 'village', tod: 'noel', g: 'terre', noel: true, noelK: k, hw: false, rouen: undefined, sc: undefined, L: null, R: null, st: [] }); };
 themeOf = (prev => function (n) { return G.noelRun ? noelTheme(NOEL.cur || 1) : prev(n); })(themeOf);
 cfg = (prev => function (n) {
   const C = prev(n); if (!G.noelRun) return C; const P = noelCur();

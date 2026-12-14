@@ -15,4 +15,12 @@ old = "c.beginPath(); c.ellipse(1, -70 + breath, 12.5, 11.5, 0, Math.PI, 0); c.f
 hat = old + " if (look.santa || window.__noelSanta) { c.fillStyle = '#d8343a'; c.beginPath(); c.moveTo(-12, -76 + breath); c.quadraticCurveTo(0, -104 + breath, 20, -94 + breath); c.lineTo(13, -77 + breath); c.closePath(); c.fill(); ell(20, -94 + breath, 4.6, 4.6, '#ffffff'); fillR(-13, -78 + breath, 27, 6, '#ffffff'); }"
 if hat not in s: s = s.replace(old, hat)
 assert s.count('window.__noelSanta) { c.fillStyle') >= 1
+old2 = "  const met = [];\n  met.push(C.eg && !C.night"
+new2 = "  const met = [];\n  if (window.NOEL_METEO && lvl && lvl.noel) met.push(['snow', NOEL_METEO[(lvl.noelK || 1) - 1], '']); else met.push(C.eg && !C.night"
+if new2 not in s: s = s.replace(old2, new2)
+assert new2 in s
+o3 = "flash(res === 'perfect' ? 'PILE POIL !' : 'DANS LE TROU !',"
+n3 = "flash(res === 'perfect' ? 'PILE POIL !' : (L && L.noel ? 'LIVRÉ !' : 'DANS LE TROU !'),"
+if n3 not in s: s = s.replace(o3, n3)
+assert n3 in s
 open('index.html', 'w').write(s); print('ok', len(s))
