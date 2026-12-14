@@ -47,9 +47,9 @@ function noelSave() { const S = save.noel || (save.noel = {}); S.lvl = S.lvl || 
 const noelStars = () => Object.entries(noelSave().lvl).reduce((a, [k, v]) => a + (+k <= 15 ? (v || 0) : 0), 0);
 function noelNext() { const S = noelSave(); for (let k = 1; k <= 15; k++) if (noelUnlocked(k) && !S.lvl[k]) return k; let best = 1; for (let k = 1; k <= 15; k++) if (noelUnlocked(k)) best = k; return best; }
 const NOEL_REW = [
-  { st: 10, id: 'fx_paquets', name: 'Charges emballées', sub: 'Paquets cadeaux partout' },
+  { st: 10, id: 'of_lutin', name: 'Tenue « Lutin »', sub: 'Casque vert, veste rouge' },
   { st: 25, id: 'sk_illuminee', name: 'Grue illuminée', sub: 'Guirlandes + étoile' },
-  { st: 40, id: 'fx_traineau', name: 'Traîneau volant', sub: 'Il survole tes chantiers' },
+  { st: 40, id: 'fx_renne', name: 'Rudolph, ton renne', sub: 'Il te suit + 500 pièces' },
 ];
 const NOEL_PAL = [
   { p: .25, id: 'p25', name: 'Neige sur tous les chantiers' },
@@ -314,7 +314,7 @@ afterResult = (prev => function () {
 })(afterResult);
 function noelCheckRewards() {
   const S = noelSave(), st = noelStars();
-  NOEL_REW.forEach(rw => { if (st >= rw.st && !S.rew.includes(rw.id)) { S.rew.push(rw.id); noelGiveItem(rw.id, `Récompense débloquée : ${rw.name}`); if (rw.id === 'fx_traineau') save.coins += 500; } });
+  NOEL_REW.forEach(rw => { if (st >= rw.st && !S.rew.includes(rw.id)) { S.rew.push(rw.id); noelGiveItem(rw.id, `Récompense débloquée : ${rw.name}`); if (rw.id === 'fx_renne') save.coins += 500; } });
   const p = noelPct();
   if (p >= .5 && !S.rew.includes('p50')) { S.rew.push('p50'); noelGiveItem('sk_or_noel', 'Le sapin a atteint 50 % : Grue dorée offerte à tous !'); }
   if (p >= 1 && !S.rew.includes('p100')) { S.rew.push('p100'); noelGiveItem('of_etoile', 'Le sapin est terminé : tenue « Étoile » offerte à tous !'); }
@@ -443,8 +443,9 @@ function noelRewardShelf(x, y, w, h) {
     rr(cx, cy, cw, ch, 20); c.fillStyle = got ? 'rgba(60,242,155,.16)' : 'rgba(255,255,255,.06)'; c.fill(); rr(cx, cy, cw, ch, 20); c.strokeStyle = got ? '#3cf29b' : 'rgba(255,212,71,.35)'; c.lineWidth = 2; c.stroke();
     c.save(); c.translate(cx + 70, cy + ch / 2 + 6); withShadow(got ? 'rgba(60,242,155,.5)' : 'rgba(255,212,71,.35)', 24, 0, 0, () => ell(0, -4, 52, 52, 'rgba(255,255,255,.07)'));
     if (r.id === 'sk_illuminee') noelCraneIcon(-28, 40, .78, SKINS.find(q => q.id === 'illuminee'), true);
-    else if (r.id === 'fx_paquets') { ln(0, -50, 0, -24, '#c9d2dc', 2); rr(-34, -24, 68, 56, 6); c.fillStyle = lg(0, -24, 0, 32, [[0, '#b9c2cc'], [1, '#7f8892']]); c.fill(); fillR(-6, -24, 12, 56, '#d8343a'); fillR(-34, 0, 68, 10, '#d8343a'); noelBow(0, -26, 1); }
-    else { c.save(); c.scale(-1, 1); noelSleigh(-40, 4, .42, G.t); c.restore(); }
+    else if (r.id === 'fx_renne') noelRenne(-14, 42, .66, G.t, 0);
+    else { const O = OUTFITS.find(q => q.id === r.id.slice(3)); person2(0, 44, .62, 1, { vest: O.vest, helm: O.helm, skin: '#e3ae86', pants: '#2b3a55', shirt: O.jacket }, {});
+      c.fillStyle = '#1d8a4c'; c.beginPath(); c.moveTo(-9, -1); c.quadraticCurveTo(4, -30, 26, -24); c.lineTo(10, -2); c.closePath(); c.fill(); fillR(-10, -3, 21, 5, '#ffd447'); ell(26, -24, 4, 4, '#ffd447'); ell(-9, 3, 3, 5, '#e3ae86'); }
     c.restore();
     txt(r.name.replace(/[«»]/g, '').replace('  ', ' ').trim(), cx + 132, cy + 44, '#fff', 19, 900); txt(r.sub, cx + 132, cy + 72, 'rgba(220,230,255,.8)', 15, 700);
     rr(cx + 132, cy + ch - 50, 110, 34, 17); c.fillStyle = got ? '#3cf29b' : 'rgba(0,0,0,.35)'; c.fill();

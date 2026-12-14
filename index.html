@@ -13979,9 +13979,9 @@ function noelSave() { const S = save.noel || (save.noel = {}); S.lvl = S.lvl || 
 const noelStars = () => Object.entries(noelSave().lvl).reduce((a, [k, v]) => a + (+k <= 15 ? (v || 0) : 0), 0);
 function noelNext() { const S = noelSave(); for (let k = 1; k <= 15; k++) if (noelUnlocked(k) && !S.lvl[k]) return k; let best = 1; for (let k = 1; k <= 15; k++) if (noelUnlocked(k)) best = k; return best; }
 const NOEL_REW = [
-  { st: 10, id: 'fx_paquets', name: 'Charges emballées', sub: 'Paquets cadeaux partout' },
+  { st: 10, id: 'of_lutin', name: 'Tenue « Lutin »', sub: 'Casque vert, veste rouge' },
   { st: 25, id: 'sk_illuminee', name: 'Grue illuminée', sub: 'Guirlandes + étoile' },
-  { st: 40, id: 'fx_traineau', name: 'Traîneau volant', sub: 'Il survole tes chantiers' },
+  { st: 40, id: 'fx_renne', name: 'Rudolph, ton renne', sub: 'Il te suit + 500 pièces' },
 ];
 const NOEL_PAL = [
   { p: .25, id: 'p25', name: 'Neige sur tous les chantiers' },
@@ -14246,7 +14246,7 @@ afterResult = (prev => function () {
 })(afterResult);
 function noelCheckRewards() {
   const S = noelSave(), st = noelStars();
-  NOEL_REW.forEach(rw => { if (st >= rw.st && !S.rew.includes(rw.id)) { S.rew.push(rw.id); noelGiveItem(rw.id, `Récompense débloquée : ${rw.name}`); if (rw.id === 'fx_traineau') save.coins += 500; } });
+  NOEL_REW.forEach(rw => { if (st >= rw.st && !S.rew.includes(rw.id)) { S.rew.push(rw.id); noelGiveItem(rw.id, `Récompense débloquée : ${rw.name}`); if (rw.id === 'fx_renne') save.coins += 500; } });
   const p = noelPct();
   if (p >= .5 && !S.rew.includes('p50')) { S.rew.push('p50'); noelGiveItem('sk_or_noel', 'Le sapin a atteint 50 % : Grue dorée offerte à tous !'); }
   if (p >= 1 && !S.rew.includes('p100')) { S.rew.push('p100'); noelGiveItem('of_etoile', 'Le sapin est terminé : tenue « Étoile » offerte à tous !'); }
@@ -14375,8 +14375,9 @@ function noelRewardShelf(x, y, w, h) {
     rr(cx, cy, cw, ch, 20); c.fillStyle = got ? 'rgba(60,242,155,.16)' : 'rgba(255,255,255,.06)'; c.fill(); rr(cx, cy, cw, ch, 20); c.strokeStyle = got ? '#3cf29b' : 'rgba(255,212,71,.35)'; c.lineWidth = 2; c.stroke();
     c.save(); c.translate(cx + 70, cy + ch / 2 + 6); withShadow(got ? 'rgba(60,242,155,.5)' : 'rgba(255,212,71,.35)', 24, 0, 0, () => ell(0, -4, 52, 52, 'rgba(255,255,255,.07)'));
     if (r.id === 'sk_illuminee') noelCraneIcon(-28, 40, .78, SKINS.find(q => q.id === 'illuminee'), true);
-    else if (r.id === 'fx_paquets') { ln(0, -50, 0, -24, '#c9d2dc', 2); rr(-34, -24, 68, 56, 6); c.fillStyle = lg(0, -24, 0, 32, [[0, '#b9c2cc'], [1, '#7f8892']]); c.fill(); fillR(-6, -24, 12, 56, '#d8343a'); fillR(-34, 0, 68, 10, '#d8343a'); noelBow(0, -26, 1); }
-    else { c.save(); c.scale(-1, 1); noelSleigh(-40, 4, .42, G.t); c.restore(); }
+    else if (r.id === 'fx_renne') noelRenne(-14, 42, .66, G.t, 0);
+    else { const O = OUTFITS.find(q => q.id === r.id.slice(3)); person2(0, 44, .62, 1, { vest: O.vest, helm: O.helm, skin: '#e3ae86', pants: '#2b3a55', shirt: O.jacket }, {});
+      c.fillStyle = '#1d8a4c'; c.beginPath(); c.moveTo(-9, -1); c.quadraticCurveTo(4, -30, 26, -24); c.lineTo(10, -2); c.closePath(); c.fill(); fillR(-10, -3, 21, 5, '#ffd447'); ell(26, -24, 4, 4, '#ffd447'); ell(-9, 3, 3, 5, '#e3ae86'); }
     c.restore();
     txt(r.name.replace(/[«»]/g, '').replace('  ', ' ').trim(), cx + 132, cy + 44, '#fff', 19, 900); txt(r.sub, cx + 132, cy + 72, 'rgba(220,230,255,.8)', 15, 700);
     rr(cx + 132, cy + ch - 50, 110, 34, 17); c.fillStyle = got ? '#3cf29b' : 'rgba(0,0,0,.35)'; c.fill();
@@ -15020,18 +15021,29 @@ Object.assign(EN, { 'LIVRÉ !': 'DELIVERED!' });
 // ---------- récompenses de Noël visibles partout ----------
 function noelBow(x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#d8343a'; c.beginPath(); c.ellipse(-13, -6, 14, 9, -.45, 0, 7); c.fill(); c.beginPath(); c.ellipse(13, -6, 14, 9, .45, 0, 7); c.fill(); c.fillStyle = '#a8141c'; c.beginPath(); c.moveTo(-3, 0); c.lineTo(-12, 16); c.lineTo(-5, 15); c.lineTo(0, 4); c.lineTo(5, 15); c.lineTo(12, 16); c.lineTo(3, 0); c.fill(); ell(0, -3, 6, 6, '#ff5a64'); c.restore(); }
 const noelFx = k => !!(save.noelFx && save.noelFx[k]);
-// 10 ★ : toutes les charges emballées comme des cadeaux (hors chantiers de Noël, déjà décorés)
-drawLoad = (prev => function (lvl, x, y, rot) {
-  const r = prev.apply(this, arguments);
-  try { if (!NOEL.hideLoad && lvl && !lvl.noel && noelFx('paquets') && lvl.loadW) { const w = lvl.loadW, h = lvl.loadH || 40, bw = Math.max(6, Math.min(16, w * .09));
-    c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.globalAlpha = .92; fillR(-bw / 2, 0, bw, h, '#d8343a'); if (h > 18) fillR(-w / 2, h * .42, w, bw * .8, '#d8343a'); c.globalAlpha = 1; noelBow(0, 2, Math.max(.6, Math.min(1.3, w / 110))); c.restore(); } } catch (e) {}
-  return r;
-})(drawLoad);
-// 40 ★ : le traîneau du Père Noël survole tes chantiers
-drawBackAnim = (prev => function (lvl) {
+Object.assign(EN, { 'Rudolph, ton renne': 'Rudolph, your reindeer', 'Il te suit + 500 pièces': 'Follows you + 500 coins', '✓ ACTIVÉ': '✓ ON', 'DÉSACTIVÉ': 'OFF' });
+// 40 ★ : Rudolph, le renne au nez rouge, se promène sur tous tes chantiers et saute de joie sur un PILE POIL
+function noelRenne(x, y, s, t, walk, dir = 1) {   // x,y = sol sous le renne
+  const st = walk ? Math.sin(t * 10) : 0; c.save(); c.translate(x, y); c.scale(s * dir, s);
+  [[-18, 1], [-8, -1], [14, 1], [24, -1]].forEach(([lx, k]) => { const a = st * k * .35; c.save(); c.translate(lx, -30); c.rotate(a); fillR(-3, 0, 6, 28, '#6a4422'); fillR(-4, 24, 8, 6, '#2a1a0c'); c.restore(); });
+  ell(3, -40, 34, 17, '#8a5a30'); ell(3, -34, 24, 9, '#c89a6a'); ell(-30, -48, 6, 8, '#f4ecdc');
+  c.save(); c.translate(30, -52); c.rotate(-.5); fillR(-7, -22, 14, 26, '#8a5a30'); c.restore();
+  ell(44, -74, 14, 12, '#8a5a30'); ell(56, -70, 9, 7, '#9a6a3a'); ell(46, -78, 3, 3, '#111'); ell(39, -86, 4, 7, '#6a4422');
+  c.strokeStyle = '#5a3a1a'; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(42, -84); c.lineTo(36, -106); c.lineTo(26, -112); c.moveTo(36, -106); c.lineTo(42, -116); c.moveTo(48, -84); c.lineTo(54, -104); c.lineTo(64, -110); c.moveTo(54, -104); c.lineTo(50, -116); c.stroke();
+  withShadow('rgba(255,40,40,.95)', 18 + 6 * Math.sin(t * 4), 0, 0, () => ell(64, -70, 6, 6, '#ff2a2a')); ell(62, -72, 2, 2, '#ffb0b0');
+  fillR(20, -62, 22, 8, '#d8343a'); fillR(26, -58, 7, 18, '#d8343a'); ell(14, -20 - 26, 0, 0, '#fff');
+  c.restore();
+}
+const RUDOLPH = { x: 260, dir: 1, jump: 0, seen: null };
+drawLevel = (prev => function (lvl) {
   prev(lvl);
-  try { if (lvl && !lvl.noel && noelFx('traineau')) { const u = (G.t % 24) / 24; if (u < .42) { const x = -320 + u / .42 * (W + 640), y = 380 + Math.sin(u * 16) * 26; for (let i = 1; i < 8; i++) noelSparkle(x - 70 - i * 34, y + 14 + Math.sin(G.t * 3 + i) * 6, 4, G.t * 6 + i); noelSleigh(x, y, .85, G.t); } } } catch (e) {}
-})(drawBackAnim);
+  try { if (!lvl || !noelFx('renne') || G.screen !== 'play') return; const R = RUDOLPH, dt = 1 / 60, t = G.t, joy = lvl.phase === 'done' && lvl.result === 'perfect';
+    if (R.seen !== lvl) { R.seen = lvl; R.x = 200; R.dir = 1; }
+    if (!joy && !G.paused) { R.x += R.dir * 55 * dt; if (R.x > 640) R.dir = -1; if (R.x < 110) R.dir = 1; }
+    const hop = joy ? Math.abs(Math.sin(lvl.doneT * 7)) * 46 : 0; noelRenne(R.x, GY + 6 - hop, 1, t, !joy, R.dir);
+    if (joy) for (let i = 0; i < 4; i++) noelSparkle(R.x - 30 + i * 22, GY - 80 - hop - (i % 2) * 18, 5, t * 6 + i);
+  } catch (e) {}
+})(drawLevel);
 
 /* NOEL-FIN */
 </script>
