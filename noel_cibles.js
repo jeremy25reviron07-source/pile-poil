@@ -197,3 +197,18 @@ drawCar = (prev => function (v, t) {
   if (v.bus) { noelGift(-40 * s, -46 * s, 30 * s, 28 * s, '#1f9a56'); noelGift(-10 * s, -40 * s, 24 * s, 22 * s, '#2a6fd8', '#fff'); } c.restore();
 })(drawCar);
 Object.assign(EN, { 'LIVRÉ !': 'DELIVERED!' });
+// ---------- récompenses de Noël visibles partout ----------
+function noelBow(x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#d8343a'; c.beginPath(); c.ellipse(-13, -6, 14, 9, -.45, 0, 7); c.fill(); c.beginPath(); c.ellipse(13, -6, 14, 9, .45, 0, 7); c.fill(); c.fillStyle = '#a8141c'; c.beginPath(); c.moveTo(-3, 0); c.lineTo(-12, 16); c.lineTo(-5, 15); c.lineTo(0, 4); c.lineTo(5, 15); c.lineTo(12, 16); c.lineTo(3, 0); c.fill(); ell(0, -3, 6, 6, '#ff5a64'); c.restore(); }
+const noelFx = k => !!(save.noelFx && save.noelFx[k]);
+// 10 ★ : toutes les charges emballées comme des cadeaux (hors chantiers de Noël, déjà décorés)
+drawLoad = (prev => function (lvl, x, y, rot) {
+  const r = prev.apply(this, arguments);
+  try { if (!NOEL.hideLoad && lvl && !lvl.noel && noelFx('paquets') && lvl.loadW) { const w = lvl.loadW, h = lvl.loadH || 40, bw = Math.max(6, Math.min(16, w * .09));
+    c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.globalAlpha = .92; fillR(-bw / 2, 0, bw, h, '#d8343a'); if (h > 18) fillR(-w / 2, h * .42, w, bw * .8, '#d8343a'); c.globalAlpha = 1; noelBow(0, 2, Math.max(.6, Math.min(1.3, w / 110))); c.restore(); } } catch (e) {}
+  return r;
+})(drawLoad);
+// 40 ★ : le traîneau du Père Noël survole tes chantiers
+drawBackAnim = (prev => function (lvl) {
+  prev(lvl);
+  try { if (lvl && !lvl.noel && noelFx('traineau')) { const u = (G.t % 24) / 24; if (u < .42) { const x = -320 + u / .42 * (W + 640), y = 380 + Math.sin(u * 16) * 26; for (let i = 1; i < 8; i++) noelSparkle(x - 70 - i * 34, y + 14 + Math.sin(G.t * 3 + i) * 6, 4, G.t * 6 + i); noelSleigh(x, y, .85, G.t); } } } catch (e) {}
+})(drawBackAnim);

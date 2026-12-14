@@ -47,9 +47,9 @@ function noelSave() { const S = save.noel || (save.noel = {}); S.lvl = S.lvl || 
 const noelStars = () => Object.entries(noelSave().lvl).reduce((a, [k, v]) => a + (+k <= 15 ? (v || 0) : 0), 0);
 function noelNext() { const S = noelSave(); for (let k = 1; k <= 15; k++) if (noelUnlocked(k) && !S.lvl[k]) return k; let best = 1; for (let k = 1; k <= 15; k++) if (noelUnlocked(k)) best = k; return best; }
 const NOEL_REW = [
-  { st: 10, id: 'of_lutin', name: 'Tenue « Lutin »', sub: 'Casque vert, veste rouge' },
-  { st: 25, id: 'sk_illuminee', name: 'Grue illuminée', sub: 'Guirlandes et étoile sur ta grue' },
-  { st: 40, id: 'of_perenoel', name: 'Tenue « Père Noël »', sub: 'Exclusive + 500 pièces' },
+  { st: 10, id: 'fx_paquets', name: 'Charges emballées', sub: 'Paquets cadeaux partout' },
+  { st: 25, id: 'sk_illuminee', name: 'Grue illuminée', sub: 'Guirlandes + étoile' },
+  { st: 40, id: 'fx_traineau', name: 'Traîneau volant', sub: 'Il survole tes chantiers' },
 ];
 const NOEL_PAL = [
   { p: .25, id: 'p25', name: 'Neige sur tous les chantiers' },
@@ -75,6 +75,7 @@ SKINS.push(
 function noelGiveItem(id, name, silent) {   // 'of_x' ou 'sk_x' ; renvoie false si déjà possédé
   if (id.startsWith('sk_')) { const k = id.slice(3); if (save.skins.includes(k)) return false; save.skins.push(k); }
   else if (id.startsWith('of_')) { const k = id.slice(3); save.outfits = save.outfits || []; if (save.outfits.includes(k)) return false; save.outfits.push(k); }
+  else if (id.startsWith('fx_')) { const k = id.slice(3); save.noelFx = save.noelFx || {}; if (k in save.noelFx) return false; save.noelFx[k] = true; }
   if (!silent) setTimeout(() => toast(`🎁 ${name}`, '#ffd447'), 700);
   return true;
 }
@@ -313,7 +314,7 @@ afterResult = (prev => function () {
 })(afterResult);
 function noelCheckRewards() {
   const S = noelSave(), st = noelStars();
-  NOEL_REW.forEach(rw => { if (st >= rw.st && !S.rew.includes(rw.id)) { S.rew.push(rw.id); noelGiveItem(rw.id, `Récompense débloquée : ${rw.name}`); if (rw.id === 'of_perenoel') save.coins += 500; } });
+  NOEL_REW.forEach(rw => { if (st >= rw.st && !S.rew.includes(rw.id)) { S.rew.push(rw.id); noelGiveItem(rw.id, `Récompense débloquée : ${rw.name}`); if (rw.id === 'fx_traineau') save.coins += 500; } });
   const p = noelPct();
   if (p >= .5 && !S.rew.includes('p50')) { S.rew.push('p50'); noelGiveItem('sk_or_noel', 'Le sapin a atteint 50 % : Grue dorée offerte à tous !'); }
   if (p >= 1 && !S.rew.includes('p100')) { S.rew.push('p100'); noelGiveItem('of_etoile', 'Le sapin est terminé : tenue « Étoile » offerte à tous !'); }
@@ -353,6 +354,7 @@ function noelMenuRow() {
 }
 if (typeof hwMenuRow === 'function') hwMenuRow = (prev => function () { return noelMenuRow() || prev(); })(hwMenuRow);
 act = (prev => function (id) {
+  if (id.startsWith('noelFx:')) { const k = id.slice(7); save.noelFx = save.noelFx || {}; save.noelFx[k] = !save.noelFx[k]; writeSave(save); sfx.click(); return; }
   if (id === 'noelOpen') { sfx.click(); noelFetch(); G.screen = 'noelmap'; noelSave().seen = 1; return; }
   if (id === 'noelBack') { sfx.click(); noelStop(); G.screen = 'title'; return; }
   if (id === 'noelSub') { sfx.click(); G.screen = 'noelmap'; return; }
@@ -441,11 +443,13 @@ function noelRewardShelf(x, y, w, h) {
     rr(cx, cy, cw, ch, 20); c.fillStyle = got ? 'rgba(60,242,155,.16)' : 'rgba(255,255,255,.06)'; c.fill(); rr(cx, cy, cw, ch, 20); c.strokeStyle = got ? '#3cf29b' : 'rgba(255,212,71,.35)'; c.lineWidth = 2; c.stroke();
     c.save(); c.translate(cx + 70, cy + ch / 2 + 6); withShadow(got ? 'rgba(60,242,155,.5)' : 'rgba(255,212,71,.35)', 24, 0, 0, () => ell(0, -4, 52, 52, 'rgba(255,255,255,.07)'));
     if (r.id === 'sk_illuminee') noelCraneIcon(-28, 40, .78, SKINS.find(q => q.id === 'illuminee'), true);
-    else { const O = OUTFITS.find(q => q.id === r.id.slice(3)); person2(0, 44, .62, 1, { vest: O.vest, helm: O.helm, skin: '#e3ae86', pants: '#2b3a55', shirt: O.jacket }, {}); }
+    else if (r.id === 'fx_paquets') { ln(0, -50, 0, -24, '#c9d2dc', 2); rr(-34, -24, 68, 56, 6); c.fillStyle = lg(0, -24, 0, 32, [[0, '#b9c2cc'], [1, '#7f8892']]); c.fill(); fillR(-6, -24, 12, 56, '#d8343a'); fillR(-34, 0, 68, 10, '#d8343a'); noelBow(0, -26, 1); }
+    else { c.save(); c.scale(-1, 1); noelSleigh(-40, 4, .42, G.t); c.restore(); }
     c.restore();
     txt(r.name.replace(/[«»]/g, '').replace('  ', ' ').trim(), cx + 132, cy + 44, '#fff', 19, 900); txt(r.sub, cx + 132, cy + 72, 'rgba(220,230,255,.8)', 15, 700);
     rr(cx + 132, cy + ch - 50, 110, 34, 17); c.fillStyle = got ? '#3cf29b' : 'rgba(0,0,0,.35)'; c.fill();
-    if (got) txt('✓ OBTENU', cx + 187, cy + ch - 27, '#06210f', 15, 900, 'center'); else { icon('star', cx + 154, cy + ch - 33, 18, '#ffd447'); txt(`${r.st}`, cx + 194, cy + ch - 27, '#fff', 18, 900, 'center'); }
+    if (got && r.id.startsWith('fx_')) { const on = !!(save.noelFx || {})[r.id.slice(3)]; rr(cx + 132, cy + ch - 50, 110, 34, 17); c.fillStyle = on ? '#3cf29b' : 'rgba(255,255,255,.18)'; c.fill(); txt(on ? '✓ ACTIVÉ' : 'DÉSACTIVÉ', cx + 187, cy + ch - 27, on ? '#06210f' : '#fff', 14, 900, 'center'); G.buttons.push({ id: 'noelFx:' + r.id.slice(3), x: cx + 132, y: cy + ch - 50, w: 110, h: 34 }); }
+    else if (got) txt('✓ OBTENU', cx + 187, cy + ch - 27, '#06210f', 15, 900, 'center'); else { icon('star', cx + 154, cy + ch - 33, 18, '#ffd447'); txt(`${r.st}`, cx + 194, cy + ch - 27, '#fff', 18, 900, 'center'); }
     if (!got) txt(`encore ${r.st - st} ★`, cx + 252, cy + ch - 28, 'rgba(255,214,120,.9)', 14, 800);
   });
 }
@@ -642,7 +646,8 @@ drawLevel = (prev => function (lvl) {
 })();
 // ---------- sauvegarde entre appareils : on garde le meilleur des deux ----------
 mergeSaves = (prev => function (local, remote, base) {
-  const m = prev(local, remote, base); const a = (local && local.noel) || {}, b = (remote && remote.noel) || {}; if (!a.lvl && !b.lvl && !a.ville && !b.ville) return m;
+  const m = prev(local, remote, base); { const fa = (local && local.noelFx) || {}, fb = (remote && remote.noelFx) || {}; if (Object.keys(fa).length || Object.keys(fb).length) m.noelFx = Object.assign({}, fb, fa); }
+  const a = (local && local.noel) || {}, b = (remote && remote.noel) || {}; if (!a.lvl && !b.lvl && !a.ville && !b.ville) return m;
   const n = Object.assign({}, b, a); n.lvl = Object.assign({}, b.lvl || {}); Object.entries(a.lvl || {}).forEach(([k, v]) => { n.lvl[k] = Math.max(n.lvl[k] || 0, v); });
   n.rew = [...new Set([...(b.rew || []), ...(a.rew || [])])]; n.ville = b.ville || a.ville; n.tons = Math.max(a.tons || 0, b.tons || 0); n.back = a.back || b.back; n.intro = a.intro || b.intro;
   m.noel = n; return m;
