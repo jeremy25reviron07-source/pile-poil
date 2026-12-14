@@ -1,6 +1,6 @@
 // =====================================================================
 //  PILE POIL — LE GRAND CHANTIER DE NOËL (10 décembre 2026 → 1er janvier 2027)
-//  · 15 chantiers de Noël à Rouen (un nouveau chaque jour, final le 24 à 21 h) + 1 chantier secret
+//  · 15 chantiers de Noël en tour du monde (un nouveau chaque jour, final le 24 à 21 h) + 1 chantier secret
 //  · le sapin de toute la France : chaque tonne posée (tous modes) le fait grandir, paliers pour tous
 //  · la Coupe des villes · les cadeaux entre amis (3 par jour) · le retour des anciens · « Mon année »
 //  Mode à part (G.mode = 'noel') : ne touche ni à la carrière ni à son économie.
@@ -18,21 +18,21 @@ const noelAddDays = (d, k) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDa
 function noelDaysLeft() { const a = new Date(noelNow().d + 'T12:00:00Z'), b = new Date(NOEL.to + 'T12:00:00Z'); return Math.max(0, Math.round((b - a) / 864e5)); }
 // ---------- les 15 chantiers (+ le secret) ----------
 const NOEL_C = [
-  { n: 3,  load: 'etoile',  title: 'L\'étoile du grand sapin',      place: 'Parvis de la cathédrale', tip: 'Pose l\'étoile géante au pied du grand sapin' },
-  { n: 5,  load: 'chalet',  title: 'Le marché de Noël',            place: 'Place de la Cathédrale', mech: 'multi', multi: 2, tip: 'Deux chalets à installer d\'affilée pour ouvrir le marché !' },
-  { n: 7,  load: 'sapin',   title: 'La forêt enchantée',           place: 'Forêt de Roumare', mech: 'flakes', swing: 1.1, tip: 'Des flocons géants traversent le ciel : s\'ils touchent le sapin, il est dévié' },
-  { n: 9,  load: 'hotte',   title: 'Les toits de Rouen',           place: 'Au-dessus de la ville', mech: 'chimney', tip: 'Livre la hotte par la bonne cheminée : une seule est ouverte, elles changent toutes les 3 s' },
-  { n: 10, load: 'boule',   title: 'La boule de neige géante',     place: 'Plaine de Bihorel', mech: 'grow', tip: 'La boule de neige grossit tant qu\'elle est accrochée : lâche-la avant qu\'elle soit trop grosse !' },
-  { n: 12, load: 'train',   title: 'L\'atelier des lutins',        place: 'Chez le Père Noël', mech: 'lights', tip: 'Coupure de courant ! Le trou s\'éclaire quand les lampes clignotent' },
-  { n: 13, load: 'sleigh',  title: 'La Seine illuminée',           place: 'Quais de Seine', mech: 'flip', wind: 7, tip: 'Le vent du fleuve change de sens toutes les 4 secondes' },
-  { n: 14, load: 'ours',    title: 'La patinoire magique',         place: 'Place de l\'Hôtel de Ville', mech: 'ballon', tip: 'L\'ours en peluche est accroché à un ballon : il flotte et va plus loin' },
-  { n: 16, load: 'lettres', title: 'Le pôle Nord',                 place: 'Écurie des rennes', mech: 'rennes', tip: 'Le sac des lettres au Père Noël ! Les rennes s\'échappent et poussent la charge' },
-  { n: 17, load: 'globe',   title: 'La tempête de neige',          place: 'Phare de la côte', mech: 'storm', gust: 9, tip: 'Blizzard ! La boule à neige géante est secouée par les rafales' },
-  { n: 18, load: 'ginger',  title: 'Le pays des bonbons',          place: 'Village en pain d\'épices', mech: 'lutin', tip: 'Un lutin farceur change la bonne fouille sans prévenir : surveille-le !' },
-  { n: 19, load: 'cygne',   title: 'Le royaume de glace',          place: 'Château de cristal', mech: 'melt', tip: 'Le cygne de glace fond : tu as 7 secondes pour le poser, sinon il tombe tout seul' },
-  { n: 20, load: 'coffre',  title: 'Le trésor du Père Noël',       place: 'La grotte aux cadeaux', mech: 'multi', multi: 2, holeK: .85, tip: 'Deux coffres d\'or à cacher dans des fouilles étroites' },
-  { n: 22, load: 'lanterne', title: 'La nuit des lanternes',       place: 'Rouen, la nuit du 23', mech: 'lanterns', wind: 4, tip: 'Les lanternes qui s\'envolent dévient la charge : passe entre elles' },
-  { n: 24, load: 'cloche',  title: 'MINUIT, LE 24',                place: 'La grande horloge', mech: 'boss', multi: 3, gust: 7, swing: 1.15, tip: 'Le grand final : 3 cloches à poser, rennes et rafales, aux 12 coups de minuit !' },
+  { n: 3,  load: 'etoile',  title: 'L\'étoile du grand sapin',      place: 'Strasbourg, capitale de Noël', tip: 'Pose l\'étoile géante au pied du grand sapin' },
+  { n: 5,  load: 'chalet',  title: 'Le marché de Noël',            place: 'Colmar, Alsace', mech: 'multi', multi: 2, tip: 'Deux chalets à installer d\'affilée pour ouvrir le marché !' },
+  { n: 7,  load: 'sapin',   title: 'La forêt enchantée',           place: 'Forêt des Vosges', mech: 'flakes', swing: 1.1, tip: 'Des flocons géants traversent le ciel : s\'ils touchent le sapin, il est dévié' },
+  { n: 9,  load: 'hotte',   title: 'Les toits de Paris',           place: 'Montmartre, Paris', mech: 'chimney', tip: 'Livre la hotte par la bonne cheminée : une seule est ouverte, elles changent toutes les 3 s' },
+  { n: 10, load: 'boule',   title: 'La boule de neige géante',     place: 'Chamonix, Alpes', mech: 'grow', tip: 'La boule de neige grossit tant qu\'elle est accrochée : lâche-la avant qu\'elle soit trop grosse !' },
+  { n: 12, load: 'train',   title: 'L\'atelier des lutins',        place: 'Rovaniemi, Laponie', mech: 'lights', tip: 'Coupure de courant ! La cible s\'éclaire quand les lampes clignotent' },
+  { n: 13, load: 'sleigh',  title: 'La Seine illuminée',           place: 'Quais de Seine, Rouen', mech: 'flip', wind: 7, tip: 'Le vent du fleuve change de sens toutes les 4 secondes' },
+  { n: 14, load: 'ours',    title: 'La patinoire magique',         place: 'Metz, Lorraine', mech: 'ballon', tip: 'L\'ours en peluche est accroché à un ballon : il flotte et va plus loin' },
+  { n: 16, load: 'lettres', title: 'Le pôle Nord',                 place: 'Pôle Nord', mech: 'rennes', tip: 'Le sac des lettres au Père Noël ! Les rennes s\'échappent et poussent la charge' },
+  { n: 17, load: 'globe',   title: 'La tempête de neige',          place: 'Cap Nord, Norvège', mech: 'storm', gust: 9, tip: 'Blizzard ! La boule à neige géante est secouée par les rafales' },
+  { n: 18, load: 'ginger',  title: 'Le pays des bonbons',          place: 'Nuremberg, Allemagne', mech: 'lutin', tip: 'Un lutin farceur change la bonne cible sans prévenir : surveille-le !' },
+  { n: 19, load: 'cygne',   title: 'Le royaume de glace',          place: 'Hôtel de glace, Suède', mech: 'melt', tip: 'Le cygne de glace fond : tu as 7 secondes pour le poser, sinon il tombe tout seul' },
+  { n: 20, load: 'coffre',  title: 'Le trésor du Père Noël',       place: 'Grotte des lutins, Laponie', mech: 'multi', multi: 2, holeK: .85, tip: 'Deux coffres d\'or à poser sur des wagonnets étroits' },
+  { n: 22, load: 'lanterne', title: 'La nuit des lumières',       place: 'Lyon, Fête des Lumières', mech: 'lanterns', wind: 4, tip: 'Les lanternes qui s\'envolent dévient la charge : passe entre elles' },
+  { n: 24, load: 'cloche',  title: 'MINUIT, LE 24',                place: 'Le Gros-Horloge, Rouen', mech: 'boss', multi: 3, gust: 7, swing: 1.15, tip: 'Le grand final : 3 cloches à poser, rennes et rafales, aux 12 coups de minuit !' },
   { n: 26, load: 'perenoel', title: 'Au-dessus des nuages',        place: 'Le ciel du Père Noël', mech: 'ballon', gust: 6, tip: 'Le Père Noël en personne, accroché à un ballon ! Débloqué par toute la France', secret: true },
 ];
 const noelCur = () => NOEL_C[clamp(NOEL.cur || 1, 1, NOEL_C.length) - 1];
@@ -285,14 +285,14 @@ function noelBadge(x, y, w, h, R) {
 hud = (prev => function (lvl) {
   prev(lvl); if (!lvl.noel || TOUCH) return;
   noelBadge(36, 30, 470, 122, 22); noelGift(92, 50, 58, 52);
-  txt('NOËL À ROUEN', 146, 70, '#ffd447', 22, 900); txt(String(NOEL.cur), 146, 124, '#fff', 58, 900); c.font = '900 58px Inter'; const nw = c.measureText(String(NOEL.cur)).width; txt(NOEL.cur > 15 ? '' : '/15', 152 + nw, 124, 'rgba(255,255,255,.55)', 30, 800);
+  txt('TOUR DE NOËL', 146, 70, '#ffd447', 22, 900); txt(String(NOEL.cur), 146, 124, '#fff', 58, 900); c.font = '900 58px Inter'; const nw = c.measureText(String(NOEL.cur)).width; txt(NOEL.cur > 15 ? '' : '/15', 152 + nw, 124, 'rgba(255,255,255,.55)', 30, 800);
   for (let i = 0; i < 3; i++) icon('star', 340 + i * 30, 66, 24, i < (noelSave().lvl[NOEL.cur] || 0) ? '#ffd447' : 'rgba(255,255,255,.18)');
   { let tt = tr(noelCur().title); c.font = '800 16px Inter'; while (c.measureText(tt).width > 168 && tt.length > 4) tt = tt.slice(0, -2).trim() + '…'; txt(tt, 326, 120, 'rgba(220,230,255,.9)', 16, 800); }
 })(hud);
 hudPhone = (prev => function (lvl) {
   prev(lvl); if (!lvl || !lvl.noel) return;
   noelBadge(30, 24, 470, 104, 30); noelGift(86, 40, 56, 52);
-  txt('NOËL À ROUEN', 134, 66, '#ffd447', 22, 900); txt(String(NOEL.cur), 134, 114, '#fff', 46, 900); c.font = '900 46px Inter'; const nw = c.measureText(String(NOEL.cur)).width; txt(NOEL.cur > 15 ? '' : '/15', 140 + nw, 114, 'rgba(255,255,255,.55)', 24, 800);
+  txt('TOUR DE NOËL', 134, 66, '#ffd447', 22, 900); txt(String(NOEL.cur), 134, 114, '#fff', 46, 900); c.font = '900 46px Inter'; const nw = c.measureText(String(NOEL.cur)).width; txt(NOEL.cur > 15 ? '' : '/15', 140 + nw, 114, 'rgba(255,255,255,.55)', 24, 800);
   for (let i = 0; i < 3; i++) icon('star', 320 + i * 34, 96, 28, i < (noelSave().lvl[NOEL.cur] || 0) ? '#ffd447' : 'rgba(255,255,255,.18)');
 })(hudPhone);
 
@@ -398,6 +398,7 @@ function noelMapBg() {
   noelGarland(-20, 8, W / 2, 26, 22, 22, G.t, 0); noelGarland(W / 2, 26, W + 20, 8, 22, 22, G.t, 2);
 }
 function noelSparkle(x, y, r, t) { const a = .5 + .5 * Math.sin(t); c.save(); c.globalAlpha = a; c.strokeStyle = '#fff6c8'; c.lineWidth = 2; ln(x - r, y, x + r, y, '#fff6c8', 2); ln(x, y - r, x, y + r, '#fff6c8', 2); c.restore(); }
+const NOEL_LIEU = ['Strasbourg', 'Colmar', 'Vosges', 'Paris', 'Chamonix', 'Laponie', 'Rouen', 'Metz', 'Pôle Nord', 'Norvège', 'Nuremberg', 'Suède', 'Laponie', 'Lyon', 'Rouen', 'Ciel'];
 function noelDoor(k, x, y, w, h, t) {   // une case du calendrier : un cadeau emballé
   const S = noelSave(), st = S.lvl[k] || 0, un = noelUnlocked(k), cur = k === noelNext() && un && !st, fin = k === 15, o = noelOpenAt(k), hv = hov(x, y, w, h);
   const col = !un ? (k % 2 ? ['#5a2030', '#33121c'] : ['#1d4636', '#10281f']) : fin ? ['#7a1830', '#3a0818'] : k % 2 ? ['#d8343a', '#8e1426'] : ['#1f9a56', '#0c5a30'];
@@ -409,6 +410,7 @@ function noelDoor(k, x, y, w, h, t) {   // une case du calendrier : un cadeau em
   rr(x, y, w, h, 20); c.strokeStyle = cur ? '#fff' : st ? '#3cf29b' : hv && un ? '#fff6c8' : 'rgba(255,255,255,.18)'; c.lineWidth = cur ? 4 : 2; c.stroke();
   // numéro du jour
   ell(x + 34, y + 30, 26, 22, 'rgba(0,0,0,.35)'); txt(fin ? '24' : String(+o.d.slice(8)), x + 34, y + 40, '#fff', 26, 900, 'center');
+  { const lieu = NOEL_LIEU[k - 1]; c.font = '800 13px Inter'; const lw = c.measureText(lieu).width + 16; rr(x + w - lw - 8, y + 18, lw, 24, 12); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(); txt(lieu, x + w - lw / 2 - 8, y + 35, '#fff6c8', 13, 800, 'center'); }
   // bas de la case : nom du chantier ou cadenas
   rr(x + 8, y + h - 66, w - 16, 58, 14); c.fillStyle = 'rgba(0,0,0,.42)'; c.fill();
   if (un) { c.font = '800 15px Inter'; const words = tr(NOEL_C[k - 1].title).split(' '); const lines = []; let line = ''; for (const wd of words) { const tt = line ? line + ' ' + wd : wd; if (c.measureText(tt).width > w - 34 && line) { lines.push(line); line = wd; } else line = tt; } lines.push(line);
@@ -451,7 +453,7 @@ function drawNoelMap() {
   noelMapBg(); navBar('noelBack', 'NOËL'); const t = G.t, S = noelSave(), now = noelNow();
   withShadow('rgba(255,190,60,.9)', 36, 0, 0, () => T('LE GRAND CHANTIER DE NOËL', 960, 168, '#ffd447', 66, 'center'));
   noelStar(960 - 470, 146, 18, '#fff6c8'); noelStar(960 + 470, 146, 18, '#fff6c8');
-  const d = noelDaysLeft(); txt(`Rouen sous la neige · un nouveau chantier chaque jour · ${d ? `encore ${d} jour${d > 1 ? 's' : ''}` : 'dernier jour !'}`, 960, 212, '#fff', 24, 800, 'center');
+  const d = noelDaysLeft(); txt(`De Rouen à la Laponie · un nouveau chantier chaque jour · ${d ? `encore ${d} jour${d > 1 ? 's' : ''}` : 'dernier jour !'}`, 960, 212, '#fff', 24, 800, 'center');
   // calendrier de l'Avent des chantiers
   for (let k = 1; k <= 15; k++) { const i = k - 1, x = 70 + (i % 5) * 222, y = 252 + Math.floor(i / 5) * 186; noelDoor(k, x, y, 204, 168, t); }
   noelRewardShelf(60, 812, 1120, 250);
@@ -472,7 +474,7 @@ function drawNoelMap() {
 }
 function drawNoelSapin() {
   noelScreenBg(); navBar('noelSub', 'LE SAPIN'); const sv = NOEL.st, p = noelPct(), t = G.t;
-  T('LE SAPIN DE TOUTE LA FRANCE', 960, 196, '#ffd447', 62, 'center'); txt('Chaque tonne posée par n\'importe quel joueur, dans tous les modes, fait monter le sapin géant de Rouen', 960, 240, '#dbe4ff', 24, 800, 'center');
+  T('LE SAPIN DE TOUTE LA FRANCE', 960, 196, '#ffd447', 62, 'center'); txt('Chaque tonne posée par n\'importe quel joueur, dans tous les modes, fait monter le sapin géant de Noël', 960, 240, '#dbe4ff', 24, 800, 'center');
   // sapin en construction
   const cx = 960, base = 1010, Hh = 660, rows = 16;
   c.strokeStyle = 'rgba(255,255,255,.22)'; c.setLineDash([8, 10]); c.lineWidth = 3; c.beginPath(); c.moveTo(cx - 260, base); c.lineTo(cx, base - Hh); c.lineTo(cx + 260, base); c.stroke(); c.setLineDash([]);
@@ -575,7 +577,7 @@ const NOEL_SHOW = [];
       if (d.kind === 'pieces') save.coins += 200;
       else if (!noelGiveItem(d.kind === 'bonnet' ? 'of_bonnet' : 'sk_sucre', '', true)) { save.coins += 100; what += ' (déjà à toi : +100 pièces)'; }
       writeSave(save); ppTrack('noel_gift_open'); toast(`🎁 Cadeau de ${d.from} : ${what}`, '#ffd447');
-      NOEL_SHOW.push({ title: `${String(d.from).toUpperCase()} T'A ENVOYÉ UN CADEAU !`, lines: [what, 'Joyeux Noël 🎄 Le Grand Chantier de Noël t\'attend :', '15 chantiers à Rouen, un sapin géant à construire ensemble.'], yes: noelActive() ? 'VOIR L\'ÉVÉNEMENT' : 'MERCI !', onYes: noelActive() ? () => { G.screen = 'noelmap'; } : () => {}, no: noelActive() ? 'PLUS TARD' : null, onNo: () => {} });
+      NOEL_SHOW.push({ title: `${String(d.from).toUpperCase()} T'A ENVOYÉ UN CADEAU !`, lines: [what, 'Joyeux Noël 🎄 Le Grand Chantier de Noël t\'attend :', '15 chantiers de Noël en tour du monde, un sapin géant à construire ensemble.'], yes: noelActive() ? 'VOIR L\'ÉVÉNEMENT' : 'MERCI !', onYes: noelActive() ? () => { G.screen = 'noelmap'; } : () => {}, no: noelActive() ? 'PLUS TARD' : null, onNo: () => {} });
     } catch (e) { toast('🎁 ' + (e.message || 'Cadeau indisponible'), '#ff9a6a'); }
   };
   setTimeout(() => go(0), 1200);
@@ -590,7 +592,7 @@ const NOEL_SHOW = [];
     NOEL_SHOW.push({ title: nom ? `TU NOUS AS MANQUÉ, ${nom.toUpperCase()} !` : 'TU NOUS AS MANQUÉ !', lines: ['Cadeau de retour : 300 pièces + tenue « Bonnet de Noël ».', 'Le Grand Chantier de Noël a commencé : 15 chantiers à Rouen,', 'un sapin géant à construire avec toute la France.'], yes: 'VOIR L\'ÉVÉNEMENT', onYes: () => { G.screen = 'noelmap'; noelFetch(); }, no: 'PLUS TARD', onNo: () => {} });
   } else if (!S.intro && ((save.maxLevel || 1) > 1 || save.tuto)) {
     S.intro = 1; writeSave(save);
-    NOEL_SHOW.push({ title: 'LE GRAND CHANTIER DE NOËL', lines: ['15 chantiers de Noël à Rouen : un nouveau chaque jour.', 'Construis le sapin géant avec toute la France,', 'fais gagner ta ville et offre des cadeaux à tes amis 🎄'], yes: 'DÉCOUVRIR', onYes: () => { G.screen = 'noelmap'; noelFetch(); }, no: 'PLUS TARD', onNo: () => {} });
+    NOEL_SHOW.push({ title: 'LE GRAND CHANTIER DE NOËL', lines: ['15 chantiers de Noël, de l\'Alsace à la Laponie : un nouveau chaque jour.', 'Construis le sapin géant avec toute la France,', 'fais gagner ta ville et offre des cadeaux à tes amis 🎄'], yes: 'DÉCOUVRIR', onYes: () => { G.screen = 'noelmap'; noelFetch(); }, no: 'PLUS TARD', onNo: () => {} });
   }
 })();
 setInterval(() => { if (!NOEL_SHOW.length || MO || G.tuto || !['title', 'noelmap', 'career'].includes(G.screen)) return; modal(NOEL_SHOW.shift()); }, 700);
@@ -679,4 +681,4 @@ drawStyle = (prev => function () {
 startLevel = (prev => function (n) { if (G.noelRun && G.mode !== 'noel') { G.noelRun = false; LCACHE.clear(); } return prev.apply(this, arguments); })(startLevel);
 // ---------- démarrage ----------
 if (noelActive()) setTimeout(() => noelFetch(true), 2500);
-Object.assign(EN, { 'NOËL': 'CHRISTMAS', 'LE GRAND CHANTIER DE NOËL': 'THE GREAT CHRISTMAS SITE', 'NOËL À ROUEN': 'CHRISTMAS IN ROUEN', 'Événements': 'Events', 'RÉCOMPENSE DE NOËL': 'CHRISTMAS REWARD', 'PLUS TARD': 'LATER', 'DÉCOUVRIR': 'DISCOVER', 'VOIR L\'ÉVÉNEMENT': 'SEE THE EVENT', 'LE CALENDRIER DES CHANTIERS': 'THE SITE CALENDAR', 'RÉCOMPENSES': 'REWARDS', 'CADEAUX POUR TOUS': 'GIFTS FOR EVERYONE', 'TA PART': 'YOUR SHARE', 'TON ÉQUIPE': 'YOUR TEAM', 'CHOISIS TA VILLE': 'PICK YOUR CITY', 'OFFRE UN CADEAU À UN AMI': 'SEND A GIFT TO A FRIEND', 'ENVOYER LE LIEN': 'SEND THE LINK', 'PARTAGER MA CARTE': 'SHARE MY CARD', 'MON ANNÉE': 'MY YEAR', 'LE SAPIN': 'THE TREE', 'LES VILLES': 'CITIES', 'CADEAU': 'GIFT' });
+Object.assign(EN, { 'NOËL': 'CHRISTMAS', 'LE GRAND CHANTIER DE NOËL': 'THE GREAT CHRISTMAS SITE', 'TOUR DE NOËL': 'CHRISTMAS TOUR', 'Événements': 'Events', 'RÉCOMPENSE DE NOËL': 'CHRISTMAS REWARD', 'PLUS TARD': 'LATER', 'DÉCOUVRIR': 'DISCOVER', 'VOIR L\'ÉVÉNEMENT': 'SEE THE EVENT', 'LE CALENDRIER DES CHANTIERS': 'THE SITE CALENDAR', 'RÉCOMPENSES': 'REWARDS', 'CADEAUX POUR TOUS': 'GIFTS FOR EVERYONE', 'TA PART': 'YOUR SHARE', 'TON ÉQUIPE': 'YOUR TEAM', 'CHOISIS TA VILLE': 'PICK YOUR CITY', 'OFFRE UN CADEAU À UN AMI': 'SEND A GIFT TO A FRIEND', 'ENVOYER LE LIEN': 'SEND THE LINK', 'PARTAGER MA CARTE': 'SHARE MY CARD', 'MON ANNÉE': 'MY YEAR', 'LE SAPIN': 'THE TREE', 'LES VILLES': 'CITIES', 'CADEAU': 'GIFT' });
