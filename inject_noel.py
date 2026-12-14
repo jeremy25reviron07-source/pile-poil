@@ -11,4 +11,8 @@ s = s.replace("/[?&](duel|salle|tour|ami|achat)=/.test(q)) return;", "/[?&](duel
 old = "'hwmap', 'ville'].includes(G.screen)) drawOnline();"
 if old in s: s = s.replace(old, "'hwmap', 'ville', 'noelmap', 'noelsapin', 'noelvilles', 'noelgift', 'noelwrap'].includes(G.screen)) drawOnline();")
 assert "'noelwrap'].includes(G.screen)) drawOnline();" in s
+old = "c.beginPath(); c.ellipse(1, -70 + breath, 12.5, 11.5, 0, Math.PI, 0); c.fill();"
+hat = old + " if (look.santa || window.__noelSanta) { c.fillStyle = '#d8343a'; c.beginPath(); c.moveTo(-12, -76 + breath); c.quadraticCurveTo(0, -104 + breath, 20, -94 + breath); c.lineTo(13, -77 + breath); c.closePath(); c.fill(); ell(20, -94 + breath, 4.6, 4.6, '#ffffff'); fillR(-13, -78 + breath, 27, 6, '#ffffff'); }"
+if hat not in s: s = s.replace(old, hat)
+assert s.count('window.__noelSanta) { c.fillStyle') >= 1
 open('index.html', 'w').write(s); print('ok', len(s))
