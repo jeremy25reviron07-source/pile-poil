@@ -223,3 +223,43 @@ drawLevel = (prev => function (lvl) {
     if (joy) for (let i = 0; i < 4; i++) noelSparkle(R.x - 30 + i * 22, GY - 80 - hop - (i % 2) * 18, 5, t * 6 + i);
   } catch (e) {}
 })(drawLevel);
+// ---------- traductions anglaises de l'événement ----------
+Object.assign(EN, {
+  '🎄 Noël': '🎄 Xmas', '⚠ LES RENNES ARRIVENT': '⚠ REINDEER INCOMING', '⭐ Chantier secret débloqué par toute la France !': '⭐ Secret site unlocked by all of France!', 'OUVERT': 'OPEN',
+  'TES RÉCOMPENSES DE NOËL': 'YOUR CHRISTMAS REWARDS', '✓ OBTENU': '✓ EARNED', 'Mon année de grutier': 'My crane year', 'Disponible le 20 décembre': 'Available on December 20',
+  'Chantier secret : quand le sapin atteint 75 %': 'Secret site: when the tree reaches 75%', 'LE SAPIN DE TOUTE LA FRANCE': 'THE TREE OF ALL FRANCE',
+  "Chaque tonne posée par n'importe quel joueur, dans tous les modes, fait monter le sapin géant de Noël": 'Every tonne placed by any player, in any mode, grows the giant Christmas tree',
+  'TONNES POSÉES ENSEMBLE': 'TONNES PLACED TOGETHER', 'LA COUPE DES VILLES': 'THE CITY CUP', 'Chaque tonne posée et chaque étoile de Noël rapportent des points à ta ville': 'Every tonne and every Christmas star earns points for your city',
+  "Une seule fois pour tout l'événement : choisis bien !": 'Only once for the whole event: choose wisely!', 'Hors ligne : ton choix sera envoyé dès que possible': 'Offline: your choice will be sent as soon as possible',
+  'Toutes les villes sont à égalité : à toi de lancer la course !': 'All cities are tied: start the race!', 'RÉCOMPENSE DE LA VILLE GAGNANTE': "WINNING CITY'S REWARD", 'Comment gagner des points ?': 'How to earn points?',
+  'Envoie le lien sur Snap, WhatsApp ou par SMS : ton ami ouvre son cadeau dans Pile-Poil': 'Send the link on Snap, WhatsApp or by text: your friend opens the gift in Pile-Poil',
+  'TON CADEAU EST PRÊT !': 'YOUR GIFT IS READY!', 'Offrir un autre cadeau ›': 'Send another gift ›', '1. CHOISIS TON CADEAU': '1. PICK YOUR GIFT', '2. CHOISIS TON MOT': '2. PICK YOUR MESSAGE',
+  'Lien copié : colle-le dans ta conversation 📋': 'Link copied: paste it in your chat 📋', 'DE GRUTIER': 'AS A CRANE OPERATOR', "MON TITRE DE L'ANNÉE": 'MY TITLE OF THE YEAR', 'Fais mieux sur Pile-Poil 🎄': 'Beat me on Pile-Poil 🎄',
+  'TA CARTE 2026': 'YOUR 2026 CARD', "L'image est enregistrée si ton téléphone ne propose pas le partage.": "The image is saved if your phone can't share it.",
+  'ÉCURIE DES RENNES': 'REINDEER STABLE', 'PÔLE NORD': 'NORTH POLE', 'EMPLACEMENT': 'SPOT', 'Hé hé !': 'Hee hee!', 'JOYEUX NOËL !': 'MERRY CHRISTMAS!',
+  "L'étoile du grand sapin": 'The great tree star', 'Le marché de Noël': 'The Christmas market', 'La forêt enchantée': 'The enchanted forest', 'Les toits de Paris': 'The rooftops of Paris', 'La boule de neige géante': 'The giant snowball',
+  "L'atelier des lutins": "The elves' workshop", 'La Seine illuminée': 'The illuminated Seine', 'La patinoire magique': 'The magic ice rink', 'Le pôle Nord': 'The North Pole', 'La tempête de neige': 'The snowstorm',
+  'Le pays des bonbons': 'Candy land', 'Le royaume de glace': 'The ice kingdom', 'Le trésor du Père Noël': "Santa's treasure", 'La nuit des lumières': 'The night of lights', 'MINUIT, LE 24': 'MIDNIGHT, THE 24TH', 'Au-dessus des nuages': 'Above the clouds',
+  "Pose l'étoile sur le socle doré : elle montera toute seule au sommet du sapin !": 'Put the star on the golden base: it will rise to the top of the tree!',
+  "Deux chalets à installer d'affilée pour ouvrir le marché !": 'Two chalets to place in a row to open the market!', 'Des flocons géants traversent le ciel : s\'ils touchent le sapin, il est dévié': 'Giant snowflakes cross the sky: if they hit the tree, it drifts',
+  'Livre la hotte par la bonne cheminée : une seule est ouverte, elles changent toutes les 3 s': 'Deliver the sack down the right chimney: only one is open, they switch every 3 s',
+  "La boule de neige grossit tant qu'elle est accrochée : lâche-la avant qu'elle soit trop grosse !": 'The snowball grows while hooked: drop it before it gets too big!',
+  "Coupure de courant ! La cible s'éclaire quand les lampes clignotent": 'Power cut! The target lights up when the lamps flash', 'Le vent du fleuve change de sens toutes les 4 secondes': 'The river wind changes direction every 4 seconds',
+  "L'ours en peluche est accroché à un ballon : il flotte et va plus loin": 'The teddy bear hangs from a balloon: it floats further', "Le sac des lettres au Père Noël ! Les rennes s'échappent et poussent la charge": "Santa's letter sack! The reindeer escape and push the load",
+  'Blizzard ! La boule à neige géante est secouée par les rafales': 'Blizzard! The giant snow globe is shaken by gusts', 'Un lutin farceur change la bonne cible sans prévenir : surveille-le !': 'A prankster elf swaps the right target without warning: watch him!',
+  'Le cygne de glace fond : tu as 7 secondes pour le poser, sinon il tombe tout seul': 'The ice swan is melting: 7 seconds to place it or it drops', "Deux coffres d'or à poser sur des wagonnets étroits": 'Two gold chests to place on narrow carts',
+  "Les lanternes qui s'envolent dévient la charge : passe entre elles": 'Flying lanterns push the load: go between them', 'Le grand final : 3 cloches à poser, rennes et rafales, aux 12 coups de minuit !': 'The grand finale: 3 bells, reindeer and gusts, at the stroke of midnight!',
+  'Le Père Noël en personne, accroché à un ballon ! Débloqué par toute la France': 'Santa himself, hanging from a balloon! Unlocked by all of France',
+  'Strasbourg, capitale de Noël': 'Strasbourg, Christmas capital', 'Forêt des Vosges': 'Vosges forest', 'Rovaniemi, Laponie': 'Rovaniemi, Lapland', 'Quais de Seine, Rouen': 'Seine quays, Rouen', 'Pôle Nord': 'North Pole', 'Cap Nord, Norvège': 'North Cape, Norway',
+  'Nuremberg, Allemagne': 'Nuremberg, Germany', 'Hôtel de glace, Suède': 'Ice hotel, Sweden', 'Grotte des lutins, Laponie': "Elves' cave, Lapland", 'Lyon, Fête des Lumières': 'Lyon, Festival of Lights', 'Le ciel du Père Noël': "Santa's sky",
+  'Laponie': 'Lapland', 'Suède': 'Sweden', 'Norvège': 'Norway', 'Ciel': 'Sky',
+  'Tenue « Lutin »': 'Elf outfit', 'Tenue Lutin': 'Elf outfit', 'Grue illuminée': 'Lit-up crane', 'Neige sur tous les chantiers': 'Snow on every site', 'Peinture « Grue dorée » pour tous': 'Golden crane paint for all', 'Chantier secret débloqué': 'Secret site unlocked', 'Tenue « Étoile » pour tous': 'Star outfit for all',
+  'Lutin': 'Elf', 'Père Noël': 'Santa', 'Bonnet de Noël': 'Santa hat', 'Étoile': 'Star', 'Grue dorée': 'Golden crane', "Sucre d'orge": 'Candy cane', 'Champion de Noël': 'Christmas champion',
+  'Cadeau géant': 'Giant gift', 'Étoile géante': 'Giant star', 'Chalet du marché': 'Market chalet', 'Sapin de 15 m': '15 m fir tree', 'Hotte du Père Noël': "Santa's sack", 'Boule de neige': 'Snowball', 'Train jouet géant': 'Giant toy train', 'Traîneau du Père Noël': "Santa's sleigh",
+  'Ours en peluche géant': 'Giant teddy bear', 'Sac des lettres au Père Noël': "Santa's letter sack", 'Boule à neige géante': 'Giant snow globe', "Maison en pain d'épices": 'Gingerbread house', 'Cygne de glace': 'Ice swan', "Coffre d'or": 'Gold chest', 'Lanterne géante': 'Giant lantern', 'Cloche de minuit': 'Midnight bell', 'Le Père Noël': 'Santa Claus',
+  'Casque vert, veste rouge': 'Green helmet, red jacket', 'Guirlandes + étoile': 'Lights + star', 'Le sapin de la France': 'The tree of France', 'La Coupe des villes': 'The City Cup', 'Offre un cadeau à un ami': 'Send a friend a gift',
+  'Choisis ta ville et fais-la gagner': 'Pick your city and make it win', 'Chaque tonne posée le fait grandir': 'Every tonne makes it grow', 'LIVRÉ !': 'DELIVERED!',
+});
+EN_RX.push([/^Le (\d+) déc\.$/, 'Dec. $1'], [/^Le 24 · 21 h$/, 'Dec. 24 · 9 pm'], [/^De Rouen à la Laponie · un nouveau chantier chaque jour · encore (\d+) jours?$/, 'From Rouen to Lapland · a new site every day · $1 days left'],
+  [/^(\d+) cadeaux à offrir aujourd'hui$/, '$1 gifts to send today'], [/^(\d+) % · (.+) t posées ensemble$/, '$1% · $2 t placed together'], [/^encore (\d+) ★$/, '$1 ★ to go'], [/^JOUER · CHANTIER (\d+)$/, 'PLAY · SITE $1']);
+Object.assign(EN, { 'CHANTIER SECRET': 'SECRET SITE', 'Rudolph, ton renne': 'Rudolph reindeer' });

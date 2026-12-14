@@ -594,7 +594,7 @@ const NOEL_SHOW = [];
   if (!S.back && away >= 10) {
     S.back = 1; S.intro = 1; save.coins += 300; noelGiveItem('of_bonnet', '', true); writeSave(save); ppTrack('noel_back');
     const nom = (typeof ACC !== 'undefined' && ACC.name) || playerName();
-    NOEL_SHOW.push({ title: nom ? `TU NOUS AS MANQUÉ, ${nom.toUpperCase()} !` : 'TU NOUS AS MANQUÉ !', lines: ['Cadeau de retour : 300 pièces + tenue « Bonnet de Noël ».', 'Le Grand Chantier de Noël a commencé : 15 chantiers à Rouen,', 'un sapin géant à construire avec toute la France.'], yes: 'VOIR L\'ÉVÉNEMENT', onYes: () => { G.screen = 'noelmap'; noelFetch(); }, no: 'PLUS TARD', onNo: () => {} });
+    NOEL_SHOW.push({ title: nom ? `TU NOUS AS MANQUÉ, ${nom.toUpperCase()} !` : 'TU NOUS AS MANQUÉ !', lines: ['Cadeau de retour : 300 pièces + tenue « Bonnet de Noël ».', 'Le Grand Chantier de Noël a commencé : 15 chantiers de Noël,', 'un sapin géant à construire avec toute la France.'], yes: 'VOIR L\'ÉVÉNEMENT', onYes: () => { G.screen = 'noelmap'; noelFetch(); }, no: 'PLUS TARD', onNo: () => {} });
   } else if (!S.intro && ((save.maxLevel || 1) > 1 || save.tuto)) {
     S.intro = 1; writeSave(save);
     NOEL_SHOW.push({ title: 'LE GRAND CHANTIER DE NOËL', lines: ['15 chantiers de Noël, de l\'Alsace à la Laponie : un nouveau chaque jour.', 'Construis le sapin géant avec toute la France,', 'fais gagner ta ville et offre des cadeaux à tes amis 🎄'], yes: 'DÉCOUVRIR', onYes: () => { G.screen = 'noelmap'; noelFetch(); }, no: 'PLUS TARD', onNo: () => {} });
