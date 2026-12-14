@@ -116,18 +116,9 @@ buildLevel = (prev => function (n) {
   const lvl = prev(n); if (!G.noelRun) return lvl; const P = noelCur(), t = lvl.target;
   lvl.noel = true; lvl.noelK = NOEL.cur; lvl.noelLoad = P.load; lvl.load = 'noel_' + P.load; delete lvl.special; delete lvl.spSide; lvl.workers = [];
   const L0 = LOADS[lvl.load], kW = P.load === 'sleigh' ? 1.15 : P.load === 'train' ? 1.1 : 1;
-  lvl.loadW = Math.round(Math.min(t.w * .8, lvl.loadW * kW)); lvl.loadH = Math.round(lvl.loadW * L0.r); lvl.tons = L0.t;
+  lvl.loadW = Math.round(Math.min(t.w * .72, lvl.loadW * kW * .82)); lvl.loadH = Math.round(lvl.loadW * L0.r); lvl.tons = L0.t;
   const S = lvl.noelS = { renne: P.mech === 'rennes' ? 4 : P.mech === 'boss' ? 5 : 99, renT: -1, slotT: 0, open: 0, bell: P.mech === 'boss' && !G.noelStep ? 0 : -1, flash: 0, wdir: 1, flipT: 0, g: 0, melt: 0, lutT: 3 + Math.random() * 1.5, done: [] };
   if (P.gust) { lvl.gust = { amp: P.gust, ph: (n * 1.7) % 6.28 }; lvl.windBase = lvl.C.wind; }
-  if (P.mech === 'chimney' || P.mech === 'lutin') {
-    const off = t.x + t.w / 2 > 1150 ? -320 : 320; lvl.holes = lvl.holes.filter(h => h.kind === 'target');
-    S.slots = [{ x: t.x, w: t.w }, { x: t.x + off, w: t.w }]; if (typeof hwRebake === 'function') hwRebake(lvl, S.slots);
-  }
-  if (P.multi) {   // plusieurs livraisons d'affilée : chaque nouvelle fouille, les précédentes restent remplies
-    const offs = [0, t.x + t.w / 2 > 1150 ? -330 : 330, t.x + t.w / 2 > 1150 ? -660 : 660], st = G.noelStep || 0;
-    S.done = offs.slice(0, st).map(o => ({ x: t.x + o, w: t.w }));
-    if (st > 0) { const nx = clamp(t.x + offs[st], 360, W - 420 - t.w); S.done = S.done.map((d, i) => ({ x: i ? clamp(d.x, 360, W - 420 - t.w) : d.x, w: d.w })); t.x = nx; lvl.holes = [{ x: nx, w: t.w, kind: 'target' }]; if (typeof hwRebake === 'function') hwRebake(lvl, [...S.done, { x: nx, w: t.w }]); }
-  }
   if (P.mech === 'grow') { S.w0 = lvl.loadW; lvl.loadW = Math.round(S.w0 * .7); lvl.loadH = lvl.loadW; }
   if (P.mech === 'flakes' || P.mech === 'lanterns') { const ls = P.mech === 'lanterns'; S.obs = [0, 1, 2].map(i => ({ x: 300 + i * 560, y: 360 + i * 110, vx: (i % 2 ? -1 : 1) * (ls ? 70 : 110), r: ls ? 46 : 40, cd: 0 })); }
   return lvl;
@@ -140,8 +131,8 @@ function noelWind(lvl) {
 updateCrane = (prev => function (lvl, dt) {
   const S = lvl.noelS; if (!lvl.noel || !S) return prev(lvl, dt); const P = noelCur(), live = lvl.phase !== 'done';
   if (S.bell >= 0 && S.bell < 12) { S.bt = (S.bt || 0) - dt; if (S.bt <= 0) { S.bt = .42; S.bell++; try { tone(196, .9, 'triangle', .06); tone(392, .5, 'sine', .02); } catch (e) {} } }
-  if (P.mech === 'chimney' && live) { S.slotT += dt; if (S.slotT > 3) { S.slotT = 0; if (lvl.phase === 'hang') { S.open = 1 - S.open; try { tone(660, .15, 'sine', .04); } catch (e) {} } } noelSlotSync(lvl); }
-  if (P.mech === 'lutin' && live) { if (lvl.phase === 'hang') S.lutT -= dt; if (S.lutT <= 0) { S.open = 1 - S.open; S.lutT = 2.6 + Math.random() * 2.2; try { tone(880, .12, 'square', .03); tone(1175, .12, 'square', .02); } catch (e) {} } noelSlotSync(lvl); }
+  if (P.mech === 'chimney' && live) { S.slotT += dt; if (S.slotT > 3) { S.slotT = 0; if (lvl.phase === 'hang') { S.open = 1 - S.open; try { tone(660, .15, 'sine', .04); } catch (e) {} } } }
+  if (P.mech === 'lutin' && live) { if (lvl.phase === 'hang') S.lutT -= dt; if (S.lutT <= 0) { S.open = 1 - S.open; S.lutT = 2.6 + Math.random() * 2.2; try { tone(880, .12, 'square', .03); tone(1175, .12, 'square', .02); } catch (e) {} } }
   if (P.mech === 'flip' && live) { S.flipT += dt; if (S.flipT > 4) { S.flipT = 0; S.wdir *= -1; try { tone(330, .2, 'sine', .04); } catch (e) {} } }
   if (P.mech === 'grow' && lvl.phase === 'hang' && lvl.time > 1) { S.g = Math.min(1, S.g + dt / 7); const w = Math.round(Math.min(lvl.target.w * .97, S.w0 * (.7 + .55 * S.g))); lvl.loadW = w; lvl.loadH = w; lvl.tons = Math.round(LOADS.noel_boule.t * (.6 + S.g) * 10) / 10; }
   if (P.mech === 'melt' && lvl.phase === 'hang' && lvl.time > 1.2) { S.melt += dt; if (S.melt >= 7 && !lvl.charging) { pressPower(); releasePower(); } }
@@ -273,17 +264,6 @@ drawLoad = (prev => function (lvl, x, y, rot) {
 })(drawLoad);
 drawLevel = (prev => function (lvl) {
   prev(lvl); if (!lvl.noel) return; const P = noelCur(), S = lvl.noelS || {}, t = G.t, live = lvl.phase !== 'done';
-  // livraisons déjà faites (chantiers à plusieurs charges)
-  (S.done || []).forEach(d => { const D = NOEL_LOADS[lvl.noelLoad], w = lvl.loadW * .9, h = w * (LOADS[lvl.load].r || 1); c.save(); c.beginPath(); c.rect(d.x - 10, GY - h - 20, d.w + 20, h + 170); c.clip(); (D || noelGift)(d.x + d.w / 2, GY + 150 - h, w, h, t, lvl); c.restore(); noelSparkle(d.x + d.w / 2, GY - 30, 10, t * 4); });
-  if ((P.mech === 'chimney' || P.mech === 'lutin') && S.slots) S.slots.forEach((sl, i) => { const sx = sl.x + sl.w / 2, open = i === S.open, gin = P.mech === 'lutin';
-    fillR(sl.x - 14, GY - 30, 14, 30, gin ? '#b06a32' : '#8a3a2a'); fillR(sl.x + sl.w, GY - 30, 14, 30, gin ? '#b06a32' : '#8a3a2a'); fillR(sl.x - 18, GY - 34, sl.w + 36, 8, '#eef4ff');
-    if (!open) { c.fillStyle = lg(0, GY - 14, 0, GY + 12, gin ? [[0, '#ffd0e6'], [1, '#e08ab0']] : [[0, '#eef4ff'], [1, '#a9b6d4']]); c.fillRect(sl.x - 6, GY - 14, sl.w + 12, 26); }
-    else { c.save(); c.globalCompositeOperation = 'lighter'; fillR(sl.x - sl.w / 2, GY - 80, sl.w * 2, 200, rg(sx, GY + 30, 0, sl.w, [[0, 'rgba(255,180,80,.4)'], [1, 'rgba(255,180,80,0)']])); c.restore(); }
-    txt(open ? 'OUVERTE' : 'FERMÉE', sx, GY - 150, open ? '#3cf29b' : '#ff5a48', 24, 900, 'center'); });
-  if (P.mech === 'lutin' && S.slots && live) {   // le lutin farceur court vers l'autre fouille juste avant de changer
-    const from = S.slots[S.open], to = S.slots[1 - S.open], u = clamp(1 - S.lutT / .9, 0, 1), lx = from.x + from.w / 2 + (to.x - from.x) * u, b = Math.abs(Math.sin(t * 16)) * 8 * (u > 0 && u < 1);
-    c.save(); c.translate(lx, GY - 40 - b); ell(0, 0, 14, 20, '#1f9a56'); ell(0, -28, 11, 11, '#f0c8a0'); c.fillStyle = '#d8343a'; c.beginPath(); c.moveTo(-11, -34); c.lineTo(16, -54 + Math.sin(t * 8) * 4); c.lineTo(11, -32); c.fill(); ell(16, -54 + Math.sin(t * 8) * 4, 4, 4, '#fff'); ln(-6, 18, -9, 34, '#3a2410', 4); ln(6, 18, 9, 34, '#3a2410', 4); c.restore();
-    if (u > 0 && u < 1) txt('Hé hé !', lx, GY - 120, '#ffd447', 22, 900, 'center'); }
   if (S.obs) S.obs.forEach((o, i) => { if (P.mech === 'lanterns') nmLantern(o.x, o.y + Math.sin(t * 1.5 + i) * 10, 1.9, ['#ffb347', '#ff7a5a', '#ffd447'][i % 3], t);
     else { c.save(); c.translate(o.x, o.y + Math.sin(t + i) * 12); c.rotate(t * .6 + i); withShadow('rgba(180,230,255,.9)', 18, 0, 0, () => { for (let a = 0; a < 6; a++) { c.rotate(Math.PI / 3); ln(0, 0, 0, -o.r, '#eaf8ff', 6); ln(0, -o.r * .55, -12, -o.r * .75, '#eaf8ff', 4); ln(0, -o.r * .55, 12, -o.r * .75, '#eaf8ff', 4); } }); c.restore(); } });
   if (P.mech === 'flip' && live) { const d = S.wdir, warn = S.flipT > 3.3; rr(790, 410, 340, 64, 32); c.fillStyle = warn ? 'rgba(255,212,71,.95)' : 'rgba(14,26,62,.85)'; c.fill(); txt(warn ? 'LE VENT TOURNE !' : d > 0 ? 'VENT  →→→' : '←←←  VENT', 960, 453, warn ? '#2a1000' : '#9fd6ff', 26, 900, 'center'); }
