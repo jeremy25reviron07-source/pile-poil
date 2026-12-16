@@ -53,6 +53,8 @@ for a, b in [
   ("  topBarUI();\n  // carte CARRIÈRE", "  topBarUI();\n  if (typeof titleMenuA === 'function' && titleMenuA()) return;\n  // carte CARRIÈRE"),
   ("tx = -420 + 990 * (1 - Math.pow(1 - k, 3));", "tx = -420 + (window.MENU_A ? 1380 : 990) * (1 - Math.pow(1 - k, 3));"),
   ("fillR(0, 0, W, H, rg(570, 330, 0, 640,", "fillR(0, 0, W, H, rg(window.MENU_A ? 960 : 570, 330, 0, 640,"),
+  ("  if (!canInstall() || MI.open || MI.slide > 0) return;\n  const x = 40 + (window.ACC_CHIP_W", "  if (window.MENU_A || !canInstall() || MI.open || MI.slide > 0) return;\n  const x = 40 + (window.ACC_CHIP_W"),
+  ("  try { if (MO || (typeof MI !== 'undefined' && (MI.open || MI.slide > 0))) return;\n    const top = G.buttons", "  try { if (window.MENU_A || MO || (typeof MI !== 'undefined' && (MI.open || MI.slide > 0))) return;\n    const top = G.buttons"),
   ("const n = crAvail(), hx = 985, hy = 160,", "const n = crAvail(), hx = window.MENU_A ? 1490 : 985, hy = 160,"),
 ]:
     if b not in s and a in s: s = s.replace(a, b)

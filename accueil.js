@@ -72,7 +72,7 @@ Object.assign(EN, { 'Le jeu de grue gratuit · sans téléchargement': 'The free
 // 1) sur le menu principal, un bouton clair en haut (avant : seulement « Mon profil », en petit)
 drawTitle = (prev => function () {
   prev();
-  try { if (ACC.token || MO || (typeof ACCO !== 'undefined' && ACCO && !ACCO.hidden)) return; const en = save.lang === 'en', x = 820, y = 40, w = 470, h = 72, p = .5 + .5 * Math.sin(G.t * 3);
+  try { if (ACC.token || MO || (typeof ACCO !== 'undefined' && ACCO && !ACCO.hidden)) return; const en = save.lang === 'en', x = window.MENU_A ? 40 + (window.ACC_CHIP_W || 260) + 14 : 820, y = 40, w = 470, h = 72, p = .5 + .5 * Math.sin(G.t * 3);
     withShadow(`rgba(255,200,60,${.25 + .35 * p})`, 22, 0, 0, () => { rr(x, y, w, h, 36); c.fillStyle = lg(0, y, 0, y + h, [[0, '#ffd36a'], [1, '#f2a20f']]); c.fill(); });
     icon('user', x + 40, y + 36, 26, '#2a1a00'); txt(en ? 'Save my progress' : 'Sauvegarder ma partie', x + 72, y + 34, '#2a1a00', 25, 900); txt(en ? 'Free account · 10 seconds' : 'Compte gratuit · 10 secondes', x + 72, y + 58, 'rgba(42,26,0,.75)', 17, 800);
     G.buttons.push({ id: 'accNew', x, y, w, h }); } catch (e) {}
