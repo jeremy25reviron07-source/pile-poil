@@ -30,4 +30,17 @@ o4 = "const show = G.screen === 'play' && !!G.tuto && !ACC.token"
 n4 = "const show = G.screen === 'play' && !!G.tuto && !G.accueilTuto && !ACC.token"
 if n4 not in s: s = s.replace(o4, n4)
 assert n4 in s
+for a, b in [
+  ("else if (!TOUCH) { rr(860, 960, 200, 64, 14); c.fillStyle = pulse > .5 ? '#ffc21a' : '#fff'; c.fill(); txt('ESPACE', 960, 1003,", "else if (!TOUCH) { rr(860, 446, 200, 64, 14); c.fillStyle = pulse > .5 ? '#ffc21a' : '#fff'; c.fill(); txt('ESPACE', 960, 489,"),
+  ("  const show = needPseudoPanel();\n", "  const show = needPseudoPanel() && !!WB.pseudoOpen;\n"),
+  ("    txt(WB.msg && !WB.msg.startsWith('Record') ? WB.msg : info, 960, 975,", "    if (!needPseudoPanel()) txt(WB.msg && !WB.msg.startsWith('Record') ? WB.msg : info, 960, 975,"),
+  ("bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 820, 600, 'MAINTENANT !'", "bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 330, 600, 'MAINTENANT !'"),
+  ("bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 820, 600, 'Relâche !'", "bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 330, 600, 'Relâche !'"),
+  ("bubble(560, 280, 800, 'Bravo, tu as compris ! 🎉'", "bubble(560, 575, 800, 'Bravo, tu as compris ! 🎉'"), ("bubble(560, 430, 800, 'Bravo, tu as compris ! 🎉'", "bubble(560, 575, 800, 'Bravo, tu as compris ! 🎉'"),
+  ("if (retry) bubble(660, 300, 600, 'Presque !'", "if (retry) bubble(660, 575, 600, 'Presque !'"), ("if (retry) bubble(660, 430, 600, 'Presque !'", "if (retry) bubble(660, 575, 600, 'Presque !'"),
+  ("c.globalAlpha = Math.min(1, a * 3, (5 - a) * 2); bubble(560, 250, 800,", "c.globalAlpha = Math.min(1, a * 3, (5 - a) * 2); bubble(560, 330, 800,"),
+]:
+    if b not in s and a in s: s = s.replace(a, b)
+for must in ["!!WB.pseudoOpen;", "660, TOUCH ? py - 260 : 330, 600, 'MAINTENANT !'", "bubble(560, 575, 800, 'Bravo", "bubble(660, 575, 600, 'Presque !'", "rr(860, 446, 200, 64, 14)", "bubble(560, 330, 800,"]:
+    assert must in s, must
 open('index.html', 'w').write(s); print('ok', len(s))

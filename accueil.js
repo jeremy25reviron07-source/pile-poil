@@ -67,3 +67,62 @@ modal = (prev => function (o) {
   return prev(o);
 })(modal);
 Object.assign(EN, { 'Le jeu de grue gratuit · sans téléchargement': 'The free crane game · no download' });
+
+// ---------- compte joueur : bien visible pour ceux qui n'en ont pas ----------
+// 1) sur le menu principal, un bouton clair en haut (avant : seulement « Mon profil », en petit)
+drawTitle = (prev => function () {
+  prev();
+  try { if (ACC.token || MO || (typeof ACCO !== 'undefined' && ACCO && !ACCO.hidden)) return; const en = save.lang === 'en', x = 820, y = 40, w = 470, h = 72, p = .5 + .5 * Math.sin(G.t * 3);
+    withShadow(`rgba(255,200,60,${.25 + .35 * p})`, 22, 0, 0, () => { rr(x, y, w, h, 36); c.fillStyle = lg(0, y, 0, y + h, [[0, '#ffd36a'], [1, '#f2a20f']]); c.fill(); });
+    icon('user', x + 40, y + 36, 26, '#2a1a00'); txt(en ? 'Save my progress' : 'Sauvegarder ma partie', x + 72, y + 34, '#2a1a00', 25, 900); txt(en ? 'Free account · 10 seconds' : 'Compte gratuit · 10 secondes', x + 72, y + 58, 'rgba(42,26,0,.75)', 17, 800);
+    G.buttons.push({ id: 'accNew', x, y, w, h }); } catch (e) {}
+})(drawTitle);
+act = (prev => function (id) { if (id === 'accNew') { try { sfx.click(); } catch (e) {} if (typeof accForm === 'function') accForm('new'); return; } return prev(id); })(act);
+// 2) au bon moment, on le propose clairement : après les niveaux 3, 7 et 14 de la carrière, et après le 1er chantier de Noël
+const ACC_ASK = [3, 7, 14];
+finish = (prev => function (lvl, res) {
+  prev(lvl, res);
+  try { if (ACC.token || !(res === 'in' || res === 'perfect')) return; const A = save.accAsk = save.accAsk || {};
+    if ((G.mode || 'career') === 'career' && !G.tuto && lvl.C && ACC_ASK.includes(lvl.C.n) && !A[lvl.C.n]) { A[lvl.C.n] = 1; G.accAskPending = 'carriere'; writeSave(save); }
+    else if (G.noelRun && !A.noel) { A.noel = 1; G.accAskPending = 'noel'; writeSave(save); } } catch (e) {}
+})(finish);
+function accAsk() {
+  const en = save.lang === 'en'; G.accAskPending = null; G.paused = true; G.accAskPause = true;
+  modal({ title: en ? 'SAVE YOUR PROGRESS' : 'SAUVEGARDE TA PARTIE',
+    lines: [en ? 'Free account in 10 seconds: nickname + password.' : 'Compte gratuit en 10 secondes : pseudo + mot de passe.',
+      en ? 'Keep your levels, coins and cranes on all your devices' : 'Garde tes niveaux, pièces et grues sur tous tes appareils',
+      en ? 'and appear in the world ranking.' : 'et apparais au classement mondial.'],
+    yes: en ? 'CREATE ACCOUNT' : 'CRÉER UN COMPTE', onYes: () => { if (typeof accForm === 'function') accForm('new'); else { G.paused = false; G.accAskPause = false; } },
+    no: en ? 'LATER' : 'PLUS TARD', onNo: () => { G.paused = false; G.accAskPause = false; } });
+}
+startLevel = (prev => function (n) { prev(n); try { if (G.accAskPending === 'carriere' && !ACC.token && !MO) accAsk(); } catch (e) {} })(startLevel);
+setInterval(() => {
+  try { if (G.accAskPending === 'noel' && G.screen === 'noelmap' && !MO && !ACC.token) accAsk();
+    if (G.accAskPause && !MO && (typeof ACCO === 'undefined' || !ACCO || ACCO.hidden)) { G.accAskPause = false; G.paused = false; } } catch (e) {}
+}, 300);
+
+// ---------- classement : le champ « pseudo » ne recouvre plus le texte du bas ----------
+// le texte « Ton record… choisis un pseudo » devient un bouton ; le champ s'ouvre au centre dans un panneau
+drawBoard = (prev => function () {
+  prev();
+  try { if (!needPseudoPanel()) { WB.pseudoOpen = false; return; } const en = save.lang === 'en', b = regData(WB.reg).cbest;
+    if (!WB.pseudoOpen) { const w = 760, x = 960 - w / 2, y = 944, h = 76;
+      withShadow('rgba(0,0,0,.4)', 18, 0, 6, () => { rr(x, y, w, h, h / 2); c.fillStyle = lg(0, y, 0, y + h, [[0, '#3cf29b'], [1, '#17a764']]); c.fill(); });
+      txt((en ? '✏️  POST MY RECORD · ' : '✏️  PUBLIER MON RECORD · ') + b.score.toLocaleString('fr-FR') + ' pts', 960, y + 50, '#06210f', 28, 900, 'center'); G.buttons.push({ id: 'bdOpen', x, y, w, h }); return; }
+    fillR(0, 0, W, H, 'rgba(4,8,20,.78)'); const w = 1000, h = 340, x = 960 - w / 2, y = 325;
+    rr(x, y, w, h, 30); c.fillStyle = '#121a30'; c.fill(); c.strokeStyle = '#ffc21a'; c.lineWidth = 3; rr(x, y, w, h, 30); c.stroke();
+    T(en ? 'YOUR NICKNAME' : 'TON PSEUDO', 960, y + 78, '#ffd447', 46, 'center');
+    txt((en ? 'Your record: ' : 'Ton record : ') + b.score.toLocaleString('fr-FR') + ' pts' + (en ? ` (level ${b.level})` : ` (niveau ${b.level})`), 960, y + 124, '#cfe0ff', 24, 800, 'center');
+    if (WB.msg && !WB.msg.startsWith('Record')) txt(WB.msg, 960, y + 290, '#ffd447', 22, 800, 'center');
+    rr(x + w - 70, y + 18, 52, 52, 26); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill(); txt('✕', x + w - 44, y + 54, '#fff', 26, 900, 'center'); G.buttons.push({ id: 'bdClose', x: x + w - 70, y: y + 18, w: 52, h: 52 });
+  } catch (e) {}
+})(drawBoard);
+act = (prev => function (id) {
+  if (id === 'bdOpen') { try { sfx.click(); } catch (e) {} WB.pseudoOpen = true; WB.msg = ''; setTimeout(() => { try { const n = document.getElementById('bdName'); n && n.focus(); } catch (e) {} }, 200); return; }
+  if (id === 'bdClose') { try { sfx.click(); } catch (e) {} WB.pseudoOpen = false; return; }
+  return prev(id);
+})(act);
+// le champ HTML se place au centre du panneau, quelle que soit la taille de l'écran
+setInterval(() => { try { const o = document.getElementById('bdo'); if (!o || o.hidden) return; const r = cv.getBoundingClientRect(), k = r.height / H;
+  o.style.top = (r.top + 560 * k) + 'px'; o.style.bottom = 'auto'; o.style.transform = 'translate(-50%,-50%)'; } catch (e) {} }, 100);
+Object.assign(EN, { 'Sauvegarder ma partie': 'Save my progress' });
