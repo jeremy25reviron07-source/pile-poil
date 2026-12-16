@@ -30,6 +30,12 @@ o4 = "const show = G.screen === 'play' && !!G.tuto && !ACC.token"
 n4 = "const show = G.screen === 'play' && !!G.tuto && !G.accueilTuto && !ACC.token"
 if n4 not in s: s = s.replace(o4, n4)
 assert n4 in s
+MIG = open('migration_head.js').read()
+if '/* PP-MIGRATION */' in s:
+    i = s.index('<script>\n/* PP-MIGRATION */'); j = s.index('</script>', i) + len('</script>\n'); s = s[:i] + MIG + s[j:]
+else:
+    s = s.replace('<title>Pile Poil</title>\n', '<title>Pile Poil</title>\n' + MIG, 1)
+assert s.count('/* PP-MIGRATION */') == 1
 for a, b in [
   ("else if (!TOUCH) { rr(860, 960, 200, 64, 14); c.fillStyle = pulse > .5 ? '#ffc21a' : '#fff'; c.fill(); txt('ESPACE', 960, 1003,", "else if (!TOUCH) { rr(860, 446, 200, 64, 14); c.fillStyle = pulse > .5 ? '#ffc21a' : '#fff'; c.fill(); txt('ESPACE', 960, 489,"),
   ("  const show = needPseudoPanel();\n", "  const show = needPseudoPanel() && !!WB.pseudoOpen;\n"),

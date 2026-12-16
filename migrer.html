@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pile Poil</title></head>
+<body style="background:#0b1020">
+<script>
+// Transfert de partie : l'ancienne adresse (pile-poil-jeu.netlify.app) renvoie la sauvegarde du joueur vers pilepoiljeu.fr.
+// Les données ne partent QUE vers pilepoiljeu.fr (jamais vers un autre site).
+(function () {
+  var back = ''; try { back = new URLSearchParams(location.search).get('back') || ''; } catch (e) {}
+  var ok = /^https:\/\/(www\.)?pilepoiljeu\.fr(\/|$)/.test(back) || (location.hostname === '127.0.0.1' && /^http:\/\/localhost:8791\//.test(back));
+  if (!ok) { location.replace('/'); return; }
+  var d = '0';
+  try { var o = {}, n = 0; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('pp_mig') !== 0) { o[k] = localStorage.getItem(k); n++; } }
+    if (n && (o.pilepoil_v1 || o.pilepoil_compte)) d = encodeURIComponent(JSON.stringify(o)); } catch (e) {}
+  location.replace(back + '#ppmig=' + d);
+})();
+</script></body></html>
