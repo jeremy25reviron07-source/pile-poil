@@ -1,6 +1,6 @@
 # Injecte noel_src.js dans index.html (remplace l'ancien bloc s'il existe) — à relancer après chaque modif de noel_src.js
 import re
-s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read()
+s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('menu_a.js').read()
 A, B = '/* NOEL-DEBUT */', '/* NOEL-FIN */'
 block = A + '\n' + src + '\n' + B + '\n'
 if A in s:
@@ -49,4 +49,12 @@ for a, b in [
     if b not in s and a in s: s = s.replace(a, b)
 for must in ["!!WB.pseudoOpen;", "660, TOUCH ? py - 260 : 330, 600, 'MAINTENANT !'", "bubble(560, 575, 800, 'Bravo", "bubble(660, 575, 600, 'Presque !'", "rr(860, 446, 200, 64, 14)", "bubble(560, 330, 800,"]:
     assert must in s, must
+for a, b in [
+  ("  topBarUI();\n  // carte CARRIÈRE", "  topBarUI();\n  if (typeof titleMenuA === 'function' && titleMenuA()) return;\n  // carte CARRIÈRE"),
+  ("tx = -420 + 990 * (1 - Math.pow(1 - k, 3));", "tx = -420 + (window.MENU_A ? 1380 : 990) * (1 - Math.pow(1 - k, 3));"),
+  ("fillR(0, 0, W, H, rg(570, 330, 0, 640,", "fillR(0, 0, W, H, rg(window.MENU_A ? 960 : 570, 330, 0, 640,"),
+  ("const n = crAvail(), hx = 985, hy = 160,", "const n = crAvail(), hx = window.MENU_A ? 1490 : 985, hy = 160,"),
+]:
+    if b not in s and a in s: s = s.replace(a, b)
+    assert b in s, b
 open('index.html', 'w').write(s); print('ok', len(s))
