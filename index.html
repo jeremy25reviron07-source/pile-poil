@@ -4833,7 +4833,7 @@ if (ACC.token) setTimeout(accPull, 600);
 setInterval(() => { if (ACC.token && document.visibilityState === 'visible') accPull(); }, 60000);
 // ---------- mise à jour automatique : plus besoin de supprimer/réinstaller le jeu ----------
 // à chaque publication, APP_VER et version.txt changent ; le jeu le voit et se recharge tout seul hors partie
-const APP_VER = '202612161012';
+const APP_VER = '202612161024';
 const UPD_SAFE = new Set(['title', 'regions', 'levels', 'career', 'hwmap', 'jpmap', 'egmap', 'settings', 'profile', 'board', 'friends', 'defis', 'epreuves', 'ville', 'shop', 'parrain', 'gameover', 'victory']);
 let updNew = null, updT = 0;
 async function updCheck(auto) { if (location.protocol !== 'https:' || Date.now() - updT < 20000) return; updT = Date.now();
@@ -13716,7 +13716,7 @@ function drawVille() {
   const fx = cx0 + 40, fy = cy0 + 236, on = streak > 0; c.save(); c.translate(fx, fy); const s = 17 + Math.sin(t * 6) * (on ? 1.2 : 0);
   c.fillStyle = on ? '#ff8a2a' : 'rgba(255,255,255,.25)'; c.beginPath(); c.moveTo(0, -s); c.quadraticCurveTo(s * .9, -s * .1, s * .55, s * .7); c.quadraticCurveTo(0, s * 1.05, -s * .55, s * .7); c.quadraticCurveTo(-s * .9, -s * .1, 0, -s); c.fill();
   if (on) { c.fillStyle = '#ffd84f'; c.beginPath(); c.moveTo(0, -s * .2); c.quadraticCurveTo(s * .45, s * .25, s * .25, s * .7); c.quadraticCurveTo(0, s * .85, -s * .25, s * .7); c.quadraticCurveTo(-s * .45, s * .25, 0, -s * .2); c.fill(); }
-  c.restore(); txt(on ? streak + (viEN() ? '-day streak' : (streak > 1 ? ' jours d\'affilée' : ' jour')) : (viEN() ? 'Play today to light the flame' : 'Joue aujourd\'hui pour la flamme'), fx + 30, fy + 9, on ? PAL.text : PAL.sub, 22, 800);
+  c.restore(); txt(on ? streak + (viEN() ? '-day streak' : (streak > 1 ? ' jours d\'affilée' : ' jour')) : (viEN() ? 'Play today to light the flame' : 'Joue aujourd\'hui pour la flamme'), fx + 30, fy + 9, on ? PAL.text : PAL.sub, on ? 22 : 18, 800);
   // zoom
   iconBtn('viZin', 1800, 820, 84, 84, null, '+', CARD.slate[0], CARD.slate[1], '#fff', 46); iconBtn('viZout', 1800, 916, 84, 84, null, '–', CARD.slate[0], CARD.slate[1], '#fff', 46);
   if (cur) iconBtn('viPlay:' + reg, 600, 950, 720, 100, 'play', (viEN() ? 'BUILD · ' : 'CONSTRUIRE · ') + (reg === 'fr' ? '' : VREG_NAME[reg][viEN() ? 1 : 0].toUpperCase() + ' ') + (viEN() ? 'LEVEL ' : 'NIV. ') + cur.n, PAL.gold[0], PAL.gold[1], '#2a1a00', 40);
