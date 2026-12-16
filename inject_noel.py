@@ -1,6 +1,6 @@
 # Injecte noel_src.js dans index.html (remplace l'ancien bloc s'il existe) — à relancer après chaque modif de noel_src.js
 import re
-s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read()
+s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read()
 A, B = '/* NOEL-DEBUT */', '/* NOEL-FIN */'
 block = A + '\n' + src + '\n' + B + '\n'
 if A in s:
@@ -9,8 +9,9 @@ else:
     i = s.rindex('</script>\n</body>'); s = s[:i] + block + s[i:]
 s = s.replace("/[?&](duel|salle|tour|ami|achat)=/.test(q)) return;", "/[?&](duel|salle|tour|ami|achat|cadeau)=/.test(q)) return;")
 old = "'hwmap', 'ville'].includes(G.screen)) drawOnline();"
-if old in s: s = s.replace(old, "'hwmap', 'ville', 'noelmap', 'noelsapin', 'noelvilles', 'noelgift', 'noelwrap'].includes(G.screen)) drawOnline();")
-assert "'noelwrap'].includes(G.screen)) drawOnline();" in s
+if old in s: s = s.replace(old, "'hwmap', 'ville', 'noelmap', 'noelsapin', 'noelvilles', 'noelgift', 'noelwrap', 'ppaccueil'].includes(G.screen)) drawOnline();")
+s = s.replace("'noelgift', 'noelwrap'].includes(G.screen)) drawOnline();", "'noelgift', 'noelwrap', 'ppaccueil'].includes(G.screen)) drawOnline();")
+assert "'ppaccueil'].includes(G.screen)) drawOnline();" in s
 old = "c.beginPath(); c.ellipse(1, -70 + breath, 12.5, 11.5, 0, Math.PI, 0); c.fill();"
 hat = old + " if (look.santa || window.__noelSanta) { c.fillStyle = '#d8343a'; c.beginPath(); c.moveTo(-12, -76 + breath); c.quadraticCurveTo(0, -104 + breath, 20, -94 + breath); c.lineTo(13, -77 + breath); c.closePath(); c.fill(); ell(20, -94 + breath, 4.6, 4.6, '#ffffff'); fillR(-13, -78 + breath, 27, 6, '#ffffff'); }"
 if hat not in s: s = s.replace(old, hat)
@@ -25,4 +26,8 @@ o3 = "flash(res === 'perfect' ? 'PILE POIL !' : 'DANS LE TROU !',"
 n3 = "flash(res === 'perfect' ? 'PILE POIL !' : (L && L.noel ? 'LIVRÉ !' : 'DANS LE TROU !'),"
 if n3 not in s: s = s.replace(o3, n3)
 assert n3 in s
+o4 = "const show = G.screen === 'play' && !!G.tuto && !ACC.token"
+n4 = "const show = G.screen === 'play' && !!G.tuto && !G.accueilTuto && !ACC.token"
+if n4 not in s: s = s.replace(o4, n4)
+assert n4 in s
 open('index.html', 'w').write(s); print('ok', len(s))
