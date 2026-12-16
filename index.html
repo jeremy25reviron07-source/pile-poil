@@ -13669,7 +13669,11 @@ cv.addEventListener('pointermove', e => { if (G.screen !== 'ville' || !VI.ptr[e.
 const viUp = e => { if (!VI.ptr[e.pointerId]) return; delete VI.ptr[e.pointerId]; const d = VI.drag;
   if (d && d.moved < 14 && d.n === 1 && !Object.keys(VI.ptr).length) { const b = viHit(d.x, d.y); if (b) act(b); else VI.sel = null; } if (!Object.keys(VI.ptr).length) VI.drag = null; };
 cv.addEventListener('pointerup', viUp, true); cv.addEventListener('pointercancel', viUp, true);
-cv.addEventListener('wheel', e => { if (G.screen !== 'ville') return; e.preventDefault(); const [x, y] = toGame(e); viZoomAt(Math.exp(-e.deltaY * .0015), x, y); }, { passive: false });
+cv.addEventListener('wheel', e => { if (G.screen !== 'ville') return; e.preventDefault(); const [x, y] = toGame(e);
+  // pavé tactile (Mac…) : deux doigts = se déplacer, pincer = zoomer ; molette de souris = zoomer
+  const pad = !e.ctrlKey && e.deltaMode === 0 && (e.deltaX !== 0 || Math.abs(e.deltaY) < 40);
+  if (pad) { const k = 1920 / (cv.clientWidth || 1920); VI.cx -= e.deltaX * k; VI.cy -= e.deltaY * k; viClamp(); return; }
+  viZoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), x, y); }, { passive: false });
 // objet touché : du plus proche au plus lointain
 function viHit(x, y) { const L = VI.hits || []; for (let k = L.length - 1; k >= 0; k--) { const h = L[k]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h.id; } return null; }
 
