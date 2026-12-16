@@ -2769,7 +2769,7 @@ async function submitRun() {
       ON.msg = me > him ? `Victoire ! ${me.toLocaleString('fr-FR')} contre ${him.toLocaleString('fr-FR')}` : me < him ? `Défaite : ${r.name} garde l'avantage` : 'Égalité parfaite';
     } else {
       const r = await api('/duel', { method: 'POST', body: JSON.stringify(body) });
-      ON.link = `${location.origin}${location.pathname}?duel=${r.id}` + (typeof refQ === 'function' ? refQ('&') : ''); ON.msg = 'Duel créé : envoie le lien à ton adversaire';
+      ON.link = `${ppOrigin()}${location.pathname}?duel=${r.id}` + (typeof refQ === 'function' ? refQ('&') : ''); ON.msg = 'Duel créé : envoie le lien à ton adversaire';
     }
     ON.submitted = true;
   } catch (e) { ON.msg = e.message; }
@@ -3021,7 +3021,7 @@ function showLiveOverlay() {
   const o = liveOverlayEl(); o.hidden = false; const inRoom = LV.phase === 'lobby';
   if (!o.querySelector('#lvName').value) o.querySelector('#lvName').value = playerName();
   ['#lvName', '#lvCreate', '#lvCode', '#lvJoin'].forEach(s => o.querySelector(s).hidden = inRoom);
-  const link = `${location.origin}${location.pathname}?salle=${LV.code}` + (typeof refQ === 'function' ? refQ('&') : '');
+  const link = `${ppOrigin()}${location.pathname}?salle=${LV.code}` + (typeof refQ === 'function' ? refQ('&') : '');
   o.querySelector('#lvLink').hidden = !(inRoom && LV.host); o.querySelector('#lvLink').textContent = link; o.querySelector('#lvCopy').hidden = !(inRoom && LV.host);
 }
 function hideLiveOverlay() { if (LVO) LVO.hidden = true; }
@@ -5868,7 +5868,7 @@ act = (prev => function (id) {
   if (id === 'tdFormBack' || id === 'tdBack') { sfx.click(); tdUnlisten(); TD.msg = ''; G.screen = 'defis'; return; }
   if ((mt = id.match(/^tdOpen:(\w+)$/))) { sfx.click(); TD.cur = mt[1]; TD.msg = ''; G.screen = 'tdRoom'; tdListen(mt[1]); tdRefresh(true); return; }
   if (id === 'tdPlay') { sfx.click(); return tdStartTurn(); }
-  if (id === 'tdCopy') { const link = `${location.origin}${location.pathname}?tour=${TD.cur}` + (typeof refQ === 'function' ? refQ('&') : ''); try { navigator.clipboard.writeText(link).then(() => toast('Lien copié : envoie-le à ton adversaire', '#6fb1ff'), () => toast(`Code : ${TD.cur}`, '#6fb1ff')); } catch (er) { toast(`Code : ${TD.cur}`, '#6fb1ff'); } return; }
+  if (id === 'tdCopy') { const link = `${ppOrigin()}${location.pathname}?tour=${TD.cur}` + (typeof refQ === 'function' ? refQ('&') : ''); try { navigator.clipboard.writeText(link).then(() => toast('Lien copié : envoie-le à ton adversaire', '#6fb1ff'), () => toast(`Code : ${TD.cur}`, '#6fb1ff')); } catch (er) { toast(`Code : ${TD.cur}`, '#6fb1ff'); } return; }
   // quitter pendant son lancer = lancer raté (pas d'abandon gratuit)
   if ((id === 'menu' || id === 'liveMenu') && G.mode === 'turn' && G.screen === 'play') { G.paused = false; return tdSendTurn('miss'); }
   return prev(id);
@@ -9891,7 +9891,8 @@ const TUNE = {
 };
 function ppTrack(ev) { save.stats = save.stats || {}; save.stats[ev] = (save.stats[ev] || 0) + 1; writeSave(save); try { if (window.PP_TRACK) window.PP_TRACK(ev); } catch (e) {} }
 // les partages (PILE POIL, défi du jour) mènent au jeu avec le code du joueur : un nouveau venu est renvoyé vers le site vitrine
-const PP_SITE = 'https://pile-poil-jeu.netlify.app/';
+const PP_SITE = 'https://pilepoiljeu.fr/';
+function ppOrigin() { return /netlify\.app$/.test(location.hostname) ? 'https://pilepoiljeu.fr' : location.origin; }   // liens partagés : toujours la nouvelle adresse
 const ppRef = () => (typeof refQ === 'function' ? refQ('?') : '');
 const ppUrl = () => PP_SITE + (ppRef() || '?via=partage');
 async function ppShare({ text, file, title = 'PILE POIL' }) {
@@ -10960,7 +10961,7 @@ function drawFriendsGate(title, lines, btn) {
 }
 function drawFriends() {
   screenBg(); navBar('frBack', 'MES AMIS');
-  if (!SB && !FR_DEMO) return drawFriendsGate('Joue avec tes amis', ['Les amis sont disponibles dans la version en ligne du jeu :', 'pile-poil-jeu.netlify.app']);
+  if (!SB && !FR_DEMO) return drawFriendsGate('Joue avec tes amis', ['Les amis sont disponibles dans la version en ligne du jeu :', 'pilepoiljeu.fr']);
   if (!ACC.token && SB) return drawFriendsGate('Tes amis t\'attendent', ['Crée ton compte (pseudo + mot de passe) pour avoir ton code ami,', 'ajouter tes potes, les défier en duel et discuter avec eux.'], ['account', 'CRÉER MON COMPTE']);
   frTabs(); const d = FR.data;
   if (!d) { txt(FR.err || 'Chargement de tes amis…', 960, 520, FR.err ? '#ffd447' : PAL.sub, 30, 800, 'center'); if (FR.err) frBtn('frRetry', 810, 580, 300, 70, 'RÉESSAYER', 'k'); return; }
@@ -11160,7 +11161,7 @@ async function frSend(k, body, p) {
     if (m.x) toast(m.x === 'perso' ? 'Message masqué : ne partage pas tes coordonnées' : 'Message masqué : propos inappropriés', '#ffd447');
   } catch (e) { toast(e.message, '#ff6b5b'); }
 }
-function frShareLink() { const code = FR.data && FR.data.code; return `${location.origin}${location.pathname}?ami=${encodeURIComponent(code || '')}`; }
+function frShareLink() { const code = FR.data && FR.data.code; return `${ppOrigin()}${location.pathname}?ami=${encodeURIComponent(code || '')}`; }
 act = (prev => function (id) {
   let mt;
   if (id === 'friends') { sfx.click(); FR.tab = FR.data && FR.data.req_in.length && !FR.data.friends.length ? 'req' : 'list'; FR.page = 0; G.screen = 'friends'; frRefresh(true); return; }
@@ -11388,7 +11389,7 @@ const REF_DEMO = !SB && /parrdemo/.test(location.search);
 const refReady = () => { const d = REF.data; return d ? Math.max(0, Math.min(d.actifs, REF_MAX) - d.payes) : 0; };
 const refCode = () => (REF.data && REF.data.code) || save.refCode || '';
 const refKey = () => refCode().replace('-', '');
-const REF_JEU = 'https://pile-poil-jeu.netlify.app/';
+const REF_JEU = 'https://pilepoiljeu.fr/';
 // le lien mène au jeu : un joueur qui a déjà le jeu y reste, un nouveau est envoyé sur le site vitrine
 function refLink() { return `${REF_JEU}?p=${refKey()}`; }
 function refQ(sep) { const k = (ACC.token || REF_DEMO) && refKey(); return k ? `${sep}p=${k}` : ''; }
@@ -11562,7 +11563,7 @@ function refNode(t, x, y, ok) {
 function drawParrain() {
   screenBg(); fillR(0, 0, W, H, 'rgba(4,6,16,.45)'); navBar('paBack', 'PARRAINAGE');
   const en = save.lang === 'en';
-  if (!SB && !REF_DEMO) { frCard(460, 260, 1000, 460); T('Invite tes potes', 960, 420, '#fff', 54, 'center'); txt('Le parrainage est disponible dans la version en ligne du jeu :', 960, 480, PAL.sub, 26, 800, 'center'); txt('pile-poil-jeu.netlify.app', 960, 520, PAL.yellow, 26, 900, 'center'); return; }
+  if (!SB && !REF_DEMO) { frCard(460, 260, 1000, 460); T('Invite tes potes', 960, 420, '#fff', 54, 'center'); txt('Le parrainage est disponible dans la version en ligne du jeu :', 960, 480, PAL.sub, 26, 800, 'center'); txt('pilepoiljeu.fr', 960, 520, PAL.yellow, 26, 900, 'center'); return; }
   if (!refOn()) {
     frCard(410, 200, 1100, 640);
     REF_TIERS.slice(0, 4).forEach((t, i) => refNode(t, 960 - 240 + i * 160, 330, true));
