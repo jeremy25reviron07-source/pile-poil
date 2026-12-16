@@ -10436,7 +10436,7 @@ withShadow = (prev => function (col, blur, ox, oy, fn) { if (window.LOWFX && c.c
     requestAnimationFrame(draw); if (document.hidden) return; const W2 = pad.width, H2 = pad.height;
     // sans manette sur les côtés, le fond ne change que toutes les 200 ms : inutile de le repeindre à chaque image
     const padOn = window.SIDEPAD && G.screen === 'play' && !G.paused && B.power; if (!padOn && (draw.k = (draw.k || 0) + 1) % 12) return;
-    px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2); px.save(); px.globalAlpha = .4; px.imageSmoothingEnabled = true; try { px.drawImage(window.ppAmb, 0, 0, W2, H2); } catch (e) {} px.restore();
+    px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2);   // bords unis (l'ancien reflet flouté du jeu donnait l'impression d'un écran dupliqué)
     if (!window.SIDEPAD || G.screen !== 'play' || G.paused || !B.power) return;
     const g = window.GUT; px.fillStyle = 'rgba(8,12,24,.55)'; px.fillRect(0, 0, g.l * dpr, H2); px.fillRect(g.r * dpr, 0, W2 - g.r * dpr, H2);
     btn('left', 'L', keys.ArrowLeft); btn('right', 'R', keys.ArrowRight); btn('up', 'U', keys.ArrowUp); btn('down', 'D', keys.ArrowDown);
@@ -13728,7 +13728,7 @@ function drawVille() {
   // aller d'un quartier à l'autre
   VREG.forEach((r, k) => { const x = cx0 + k * 136, y = cy0 + 284, w = 128, h = 52, on2 = viUnl(r); rr(x, y, w, h, h / 2); c.fillStyle = 'rgba(12,18,32,.86)'; c.fill(); c.strokeStyle = r === reg ? PAL.yellow : 'rgba(255,255,255,.15)'; c.lineWidth = 2; c.stroke();
     txt(VREG_NAME[r][viEN() ? 1 : 0], x + w / 2 + (on2 ? 0 : 10), y + 34, on2 ? PAL.text : PAL.sub, 20, 900, 'center'); if (!on2) icon('lock', x + 20, y + 26, 18, PAL.sub); G.buttons.push({ id: 'viGo:' + r, x, y, w, h }); });
-  if (!VI.hint) { VI.hint = t; } if (t - VI.hint < 6) { c.globalAlpha = Math.min(1, (6 - (t - VI.hint)) / 1.5); txt(viEN() ? 'Drag to move · pinch to zoom · tap a building' : 'Glisse pour te déplacer · pince pour zoomer · touche un bâtiment', 960, cur ? 928 : 1040, 'rgba(255,255,255,.7)', 22, 800, 'center'); c.globalAlpha = 1; }
+  if (!VI.hint) { VI.hint = t; } if (t - VI.hint < 6) { c.globalAlpha = Math.min(1, (6 - (t - VI.hint)) / 1.5); { const hy = cur ? 928 : 1040; rr(960 - 380, hy - 30, 760, 44, 22); c.fillStyle = 'rgba(8,12,28,.78)'; c.fill(); } txt(viEN() ? 'Drag to move · pinch to zoom · tap a building' : 'Glisse pour te déplacer · pince pour zoomer · touche un bâtiment', 960, cur ? 928 : 1040, '#fff', 22, 800, 'center'); c.globalAlpha = 1; }
   // fiche
   if (VI.sel && G.t - VI.sel.t < 7) { const q = VI.sel, w = 560, x = 1330, y = 140; rr(x, y, w, q.h || 200, 24); c.fillStyle = 'rgba(12,18,32,.93)'; c.fill(); c.strokeStyle = PAL.yellow; c.lineWidth = 3; c.stroke();
     txt(q.title, x + 28, y + 50, PAL.yellow, 28, 900); txt(q.l1, x + 28, y + 92, PAL.text, 24, 800); txt(q.l2 || '', x + 28, y + 128, PAL.sub, 22, 800); if (q.l3) txt(q.l3, x + 28, y + 162, PAL.sub, 22, 800);
