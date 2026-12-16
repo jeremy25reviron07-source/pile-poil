@@ -15270,7 +15270,7 @@ function titleMenuA() {
   // ---- JOUER : le seul élément qui brille ----
   const xP = 560, wP = 800, p = .5 + .5 * Math.sin(t * 2.6);
   withShadow(`rgba(255,200,60,${.25 + .3 * p})`, 40 + 20 * p, 0, 0, () => { rr(xP, yP, wP, hP, hP / 2); c.fillStyle = 'rgba(255,200,60,.5)'; c.fill(); });
-  iconBtn('play', xP, yP, wP, hP, 'play', cp > 1 ? `CONTINUER · NIV. ${cp}` : 'JOUER', PAL.gold[0], PAL.gold[1], '#2a1a00', cp > 1 ? 58 : 70);
+  iconBtn('play', xP, yP, wP, hP, 'play', cp > 1 ? (cp < cur ? (en ? `RESUME · LVL ${cp}` : `REPRENDRE · NIV. ${cp}`) : (en ? `CONTINUE · LVL ${cp}` : `CONTINUER · NIV. ${cp}`)) : (en ? 'PLAY' : 'JOUER'), PAL.gold[0], PAL.gold[1], '#2a1a00', cp > 1 ? 58 : 70);
   { const ph = (t % 4) / 1.1; if (ph < 1) { c.save(); rr(xP, yP, wP, hP, hP / 2); c.clip(); const sx = xP - 200 + ph * (wP + 400); c.fillStyle = lg(sx, 0, sx + 160, 0, [[0, 'rgba(255,255,255,0)'], [.5, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]); c.beginPath(); c.moveTo(sx + 60, yP); c.lineTo(sx + 160, yP); c.lineTo(sx + 100, yP + hP); c.lineTo(sx, yP + hP); c.fill(); c.restore(); } }
   // ---- ligne Carrière (ouvre la carte des niveaux) ----
   let pays = '';
