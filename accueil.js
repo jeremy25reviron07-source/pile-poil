@@ -126,3 +126,5 @@ act = (prev => function (id) {
 setInterval(() => { try { const o = document.getElementById('bdo'); if (!o || o.hidden) return; const r = cv.getBoundingClientRect(), k = r.height / H;
   o.style.top = (r.top + 560 * k) + 'px'; o.style.bottom = 'auto'; o.style.transform = 'translate(-50%,-50%)'; } catch (e) {} }, 100);
 Object.assign(EN, { 'Sauvegarder ma partie': 'Save my progress' });
+// juste après « Se connecter » : pas de pop-up de parrainage par-dessus le menu (elle reviendra plus tard)
+if (typeof accLogin === 'function') accLogin = (prev => async function () { const r = await prev.apply(this, arguments); try { save.refNudgeAt = Date.now(); writeSave(save); } catch (e) {} return r; })(accLogin);
