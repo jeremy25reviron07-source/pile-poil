@@ -518,7 +518,7 @@ function shopUne() {
   const p = passS();
   // Pass Or : la grande vitrine
   rr(80, 200, 1100, 560, 30); c.fillStyle = lg(80, 200, 1180, 760, [[0, '#6a35e6'], [1, '#21114f']]); c.fill(); rr(80, 200, 1100, 560, 30); c.strokeStyle = '#ffd447'; c.lineWidth = 3; c.stroke();
-  c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(80, 200, 1100, 560, rg(960, 600, 20, 380, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1860, 880, 720, 330, 1860 * .245, 880 * .245); c.restore();
+  c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(80, 200, 1100, 560, rg(960, 600, 20, 380, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1200, 880, 888, 318, 1200 * .24, 880 * .24); c.restore();
   rarChip('L', 110, 226); txt(`SAISON ${PASS.s} · ${passDays()} JOURS RESTANTS`, 290, 249, '#e3d9ff', 17, 900);
   T('PASS CHANTIER OR', 110, 330, '#fff', 64);
   const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel, Le Chef et Nadia', '3 tenues · 3 effets « Pile Poil » · 3 crochets · 2 traces', '4 peintures · 2 sons · 2 bulles · 2 titres · cadre · XP +20 % · +5 paliers'];
@@ -537,12 +537,15 @@ function shopUne() {
   RENF.forEach((r, i) => { c.font = "42px 'Noto Color Emoji', 'Apple Color Emoji', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r.em, 1640 + i * 62, 560); c.textBaseline = 'alphabetic'; c.textAlign = 'left'; });
   rr(1240, 666, 300, 64, 32); c.fillStyle = '#ffd447'; c.fill(); coinIcon(1290, 698, 15); txt('1 650', 1420, 709, '#2a1a00', 26, 900, 'center'); G.buttons.push({ id: 'g2kit', x: 1240, y: 666, w: 300, h: 64 });
   txt('au lieu de 1 900', 1560, 706, 'rgba(255,255,255,.55)', 18, 700);
-  // grutiers à vendre
-  const gs = GRUTIERS.filter(g => g.price && !save.grutiers.includes(g.id));
-  rr(80, 790, 1760, 170, 30); c.fillStyle = 'rgba(12,18,32,.88)'; c.fill(); txt('GRUTIERS À TALENT', 110, 832, '#ffc21a', 22, 900);
-  if (!gs.length) txt('Tu as déjà tous les grutiers vendus en boutique · les autres sont dans le Pass', 110, 900, '#cfe0ff', 20, 700);
-  gs.slice(0, 3).forEach((g, i) => { const x = 110 + i * 580; grPortrait(g, x + 50, 890, .62); txt(`${g.n} · « ${g.t} »`, x + 110, 880, '#fff', 20, 900); txt(g.d, x + 110, 908, '#9fb7cf', 16, 700);
-    rr(x + 110, 918, 180, 34, 17); c.fillStyle = save.coins >= g.price ? '#ffd447' : 'rgba(255,255,255,.14)'; c.fill(); coinIcon(x + 132, 935, 10); txt(g.price.toLocaleString('fr-FR'), x + 276, 942, save.coins >= g.price ? '#2a1a00' : '#fff', 18, 900, 'right'); G.buttons.push({ id: 'g2gr_' + g.id, x: x + 110, y: 918, w: 180, h: 34 }); });
+  // grutiers : les 5 talents, côte à côte (boutique ou Pass)
+  rr(80, 790, 1760, 172, 30); c.fillStyle = 'rgba(12,18,32,.88)'; c.fill(); txt('GRUTIERS À TALENT', 110, 830, '#ffc21a', 22, 900); txt('un grutier à la fois · son talent marche sur tous les chantiers', 370, 830, '#8aa0bd', 17, 700);
+  const SH = { lucie: 'Vent −70 %', momo: 'Balancement −60 %', chef: 'Zone parfait +80 %', nadia: 'Pouvoir ×2', marcel: '+1 vie par checkpoint' };
+  GRUTIERS.filter(g => g.id !== 'leo').forEach((g, i) => { const x = 100 + i * 348, own = save.grutiers.includes(g.id), gold = g.pass && g.pass[0] === 'g';
+    grPortrait(g, x + 44, 906, .6); txt(g.n, x + 92, 878, '#fff', 20, 900); txt(SH[g.id] || g.t, x + 92, 903, '#9fd6ff', 16, 800);
+    if (own) { rr(x + 92, 916, 196, 34, 17); c.fillStyle = 'rgba(60,242,155,.18)'; c.fill(); txt('✓ DANS TON ÉQUIPE', x + 190, 939, '#3cf29b', 14, 900, 'center'); }
+    else if (g.price) { const ok = save.coins >= g.price; rr(x + 92, 916, 196, 34, 17); c.fillStyle = ok ? '#ffd447' : 'rgba(255,255,255,.14)'; c.fill(); coinIcon(x + 114, 933, 10); txt(g.price.toLocaleString('fr-FR'), x + 274, 940, ok ? '#2a1a00' : '#fff', 18, 900, 'right'); G.buttons.push({ id: 'g2gr_' + g.id, x: x + 92, y: 916, w: 196, h: 34 }); }
+    else { rr(x + 92, 916, 196, 34, 17); c.fillStyle = gold ? lg(x + 92, 0, x + 288, 0, [[0, '#ffe27a'], [1, '#e89a0c']]) : 'rgba(199,125,255,.35)'; c.fill(); txt(gold ? `PASS OR · palier ${g.pass.slice(1)}` : `PASS · palier ${g.pass.slice(1)}`, x + 190, 939, gold ? '#3a2300' : '#fff', 14, 900, 'center'); G.buttons.push({ id: 'g2pass', x: x + 92, y: 916, w: 196, h: 34 }); }
+    if (i) fillR(x - 8, 856, 1, 92, 'rgba(255,255,255,.08)'); });
 }
 function shopRenforts() {
   txt('Les renforts s\'utilisent en carrière et en événement · jamais en duel', 960, 226, '#cfe0ff', 20, 700, 'center');
