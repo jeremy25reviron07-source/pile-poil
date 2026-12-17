@@ -37,7 +37,7 @@ const CR_POW = { elements: 'reglage', treillis: 'reglage', automontante: 'stabil
 // nouvelles grues (dessin : grue à montage par éléments + décor propre)
 CRANES.tower.push(
   { id: 'neon', name: 'Grue Néon de nuit', st: [4.5, 3.5, 3.5], req: 1, price: 0, pass: 'neon',
-    desc: 'Structure noire entièrement soulignée de néons roses, cyan et violets. Faite pour les chantiers de nuit : le pouvoir allume un laser de visée et ralentit le temps.' },
+    desc: 'Structure noire entièrement soulignée de néons roses, cyan et violets. Faite pour les chantiers de nuit : le pouvoir allume un laser de visée pendant 2,5 s.' },
   { id: 'cathedrale', name: 'Grue Cathédrale', st: [4, 4.5, 4], req: 1, price: 0, pass: 'cathedrale',
     desc: 'Pilier gothique aux vitraux, flèche en arcades dorées, rosace et lanterne, en hommage à la cathédrale de Rouen. La grue la plus précise du jeu : son coup de cloche fige la charge.' });
 Object.assign(CR_CAP, { neon: 9, cathedrale: 12 });
