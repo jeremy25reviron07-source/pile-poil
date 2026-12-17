@@ -123,3 +123,11 @@ n = "pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_
 if n not in s:
     assert s.count(o) == 1; s = s.replace(o, n)
 open('index.html', 'w').write(s); print('promo ok')
+
+# ---- défi entre amis : le lien partagé peut porter le chantier ----
+s = open('index.html').read()
+o = "const ppUrl = () => PP_SITE + (ppRef() || '?via=partage');"
+n = "const ppUrl = () => PP_SITE + (ppRef() || '?via=partage') + (window.PP_DEFI_Q ? window.PP_DEFI_Q.replace(/^\\?/, '&') : '');"
+if n not in s:
+    assert s.count(o) == 1; s = s.replace(o, n)
+open('index.html', 'w').write(s); print('defi ok')

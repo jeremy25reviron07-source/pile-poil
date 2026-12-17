@@ -9898,7 +9898,7 @@ function ppTrack(ev) { save.stats = save.stats || {}; save.stats[ev] = (save.sta
 const PP_SITE = 'https://pilepoiljeu.fr/';
 function ppOrigin() { return /netlify\.app$/.test(location.hostname) ? 'https://pilepoiljeu.fr' : location.origin; }   // liens partagés : toujours la nouvelle adresse
 const ppRef = () => (typeof refQ === 'function' ? refQ('?') : '');
-const ppUrl = () => PP_SITE + (ppRef() || '?via=partage');
+const ppUrl = () => PP_SITE + (ppRef() || '?via=partage') + (window.PP_DEFI_Q ? window.PP_DEFI_Q.replace(/^\?/, '&') : '');
 async function ppShare({ text, file, title = 'PILE POIL' }) {
   if (ppRef()) text += save.lang === 'en' ? '\n🎁 200 free coins with my link' : '\n🎁 200 pièces offertes avec mon lien';
   try {
@@ -16334,6 +16334,33 @@ act = (prev => function (id) {
   if (id === 'g2pr_close' || id === 'g2pr_pass' || id === 'g2pr_noel') { save.promo = PROMO.id; G2.promo = false; writeSave(save); try { ppTrack('promo_' + id.slice(5)); } catch (e) {} sfx.click();
     if (id === 'g2pr_pass') return act('g2pass'); if (id === 'g2pr_noel') return act('noelOpen'); return; }
   if (G2.promo && G.screen === 'title') return; return prev(id); })(act);
+
+/* ---------- DÉFI ENTRE AMIS : le partage d'un « Pile Poil » envoie l'ami directement sur ce chantier ---------- */
+(function () { try { const q = new URLSearchParams(location.search), d = q.get('defi');
+  if (d && /^\d{1,3}$/.test(d)) { const n = Math.max(1, Math.min(50, +d)), de = (q.get('de') || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 16) || 'Un ami';
+    sessionStorage.setItem('ppDefi', JSON.stringify({ n, de })); ppTrack('defi_open'); }
+  const s = JSON.parse(sessionStorage.getItem('ppDefi') || 'null'); if (s) G2.defi = s; } catch (e) {} })();
+// lien partagé après un « Pile Poil » (carrière France) : ?defi=N&de=Pseudo
+act = (prev => function (id) {
+  if (id === 'poseShare' && G.pose && G.mode === 'career' && (window.REGION || 'fr') === 'fr' && !(typeof noelActive === 'function' && G.noel)) {
+    const nm = playerName(); window.PP_DEFI_Q = `${ppRef() ? '&' : '?'}defi=${G.pose.n}${nm ? '&de=' + encodeURIComponent(nm) : ''}`;
+    setTimeout(() => { window.PP_DEFI_Q = ''; }, 4000); }
+  if (id === 'g2defi_go' && G2.defi) { sfx.click(); ppTrack('defi_try'); G2.defi.on = true; G2.defi.m0 = save.maxLevel; G.mode = 'career'; G.replay = true; startLevel(G2.defi.n); return; }
+  if (id === 'g2defi_x') { G2.defi = null; try { sessionStorage.removeItem('ppDefi'); } catch (e) {} return; }
+  return prev(id); })(act);
+finish = (prev => function (lvl, res) { const r = prev.apply(this, arguments);
+  try { if (G2.defi && G2.defi.on && lvl && lvl.C && lvl.C.n === G2.defi.n) { G2.defi.on = false; if (G2.defi.m0 && save.maxLevel > G2.defi.m0) { save.maxLevel = G2.defi.m0; writeSave(save); }
+    if (res === 'perfect') { toast(`⚔️ Défi relevé ! Tu as fait PILE POIL comme ${G2.defi.de}`, '#ffd447'); ppTrack('defi_win'); G2.defi = null; sessionStorage.removeItem('ppDefi'); }
+    else toast(`Presque ! Il te faut un PILE POIL pour battre ${G2.defi.de}`, '#ff9a6a'); } } catch (e) {} return r; })(finish);
+// le défi prend la place de la ligne « Carrière France · niveau… » (aucun bouton recouvert)
+function drawDefiCard() { if (!G2.defi || G2.defi.on || G.tuto || MO || G2.promo || (window.REGION || 'fr') !== 'fr') return;
+  const cb = G.buttons.find(q => q.id === 'career'); if (!cb) return; const x = cb.x - 10, y = cb.y - 4, w = cb.w + 20, h = cb.h + 8;
+  G.buttons = G.buttons.filter(q => q !== cb);
+  rr(x, y, w, h, h / 2); c.fillStyle = '#1a1446'; c.fill(); rr(x, y, w, h, h / 2); c.strokeStyle = '#ffd447'; c.lineWidth = 3; c.stroke();
+  txt(`⚔️ ${G2.defi.de} a posé PILE POIL au chantier ${G2.defi.n} · à toi !`, x + 28, y + h / 2 + 8, '#fff', 22, 900);
+  smallBtnF('g2defi_go', x + w - 220, y + 7, 160, h - 14, 'RELEVER', 'go', 21); G.buttons.push({ id: 'g2defi_go', x, y, w: w - 60, h });
+  txt('✕', x + w - 30, y + h / 2 + 8, 'rgba(255,255,255,.55)', 20, 900, 'center'); G.buttons.push({ id: 'g2defi_x', x: x + w - 56, y, w: 56, h }); }
+drawTitle = (prev => function () { prev(); try { drawDefiCard(); } catch (e) {} })(drawTitle);
 
 /* NOEL-FIN */
 </script>
