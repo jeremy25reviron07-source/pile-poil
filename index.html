@@ -13716,6 +13716,7 @@ function drawVille() {
       const [lx, ly] = viP(it.x0, 0, it.z1), [rx, ry] = viP(it.x1, 0, it.z0), [, fy] = viP(it.x1, 0, it.z1); hits.push({ id: 'viM:' + it.m + ':' + (ok ? 1 : 0), x: lx, y: ry - 40, w: rx - lx, h: fy - ry + 40 }); }
     if (slots[i].length) drawDyn(slots[i]);
   });
+  if (window.g2VilleMon) g2VilleMon();
   if (VI.noUi) return;   // capture vidéo : ville seule
   ['jp', 'eg'].forEach(r => { if (!viUnl(r)) viLockSign(r); });
   if (!VI.ok) txt(viEN() ? 'Loading the city…' : 'Chargement de la ville…', 960, 540, PAL.text, 34, 900, 'center');
@@ -16243,10 +16244,17 @@ function vitrailRing(x, y, r, lw) { c.save(); c.lineWidth = lw; const g = c.crea
 // Profil : cadre vitrail, badge Pass Or, titre
 drawProfile = (prev => function () { prev(); try { const l = myLook(); if (l.c === 'vitrail') vitrailRing(152, 265, 86, 9);
   const g = gradeOf(); c.font = '900 22px Inter'; let xx = 266 + c.measureText(`⭐ ${GRADES[g][1].toUpperCase()}`).width + 36 + 14; if (l.g) { xx += orPill(xx, 276, 34) + 12; } const t = lookTitle(l); if (t) txt(`« ${t} »`, xx, 285, '#ffd447', 22, 900); } catch (e) {} })(drawProfile);
-// Ma ville : vitrine des décors du Pass
-drawVille = (prev => function () { prev(); try { const own = ['sapin', 'statue', 'minicath'].filter(d => save.cos && save.cos.own.includes('decor:' + d)); if (!own.length) return;
-  const w = 90 + own.length * 120, x0 = 30, y0 = H - 250; rr(x0, y0, w, 220, 22); c.fillStyle = 'rgba(10,14,28,.72)'; c.fill(); txt('MONUMENTS DU PASS', x0 + 22, y0 + 34, '#ffd447', 18, 900);
-  own.forEach((d, i) => { c.save(); c.translate(x0 + 90 + i * 120, y0 + 200); c.scale(.55, .55); const keep = save.cos.eq.decor; save.cos.eq.decor = d; try { g2DecorAt(0, 0); } finally { save.cos.eq.decor = keep; } c.restore(); }); } catch (e) {} })(drawVille);
+// Ma ville : les monuments du Pass posés sur le quai de Seine (au premier plan)
+const VMON_PASS = [['sapin', 8, 'Sapin géant illuminé', 'Monument du Pass Chantier · Saison 1'], ['minicath', 22, 'Mini-cathédrale de Rouen', 'Monument légendaire du Pass Or · Saison 1'], ['statue', 37, 'Statue de grue dorée', 'Monument du Pass Or · Saison 1']];
+window.VPASS_X = null;
+function g2VilleMon() { try { if (!save.cos || typeof viP !== 'function' || !VI.hits) return; const own = VMON_PASS.filter(m => save.cos.own.includes('decor:' + m[0])); if (!own.length) return;
+  const sc = VI.z * .055, zq = window.VPASS_Z || 44.4; own.forEach(([d, x0, title, sub]) => { const x = window.VPASS_X ? window.VPASS_X[d] : x0, [sx, sy] = viP(x, .35, zq);
+    viBox(x - 2.2, x + 2.2, zq - 2.2, zq + 2.2, 0, .35, '#d9d2c0', '#a89f8a', '#c2b9a3');
+    if (sx < -200 || sx > 2120 || sy < -100 || sy > 1300) return;
+    c.save(); c.globalAlpha = .28; ell(sx, sy, 70 * sc, 16 * sc, '#000'); c.globalAlpha = 1; c.translate(sx, sy); c.scale(sc, sc); const keep = save.cos.eq.decor; save.cos.eq.decor = d; try { g2DecorAt(0, 0); } finally { save.cos.eq.decor = keep; } c.restore();
+    VI.hits.push({ id: 'viPass:' + d, x: sx - 90 * sc, y: sy - 300 * sc, w: 180 * sc, h: 310 * sc }); }); } catch (e) {} }
+window.g2VilleMon = g2VilleMon;
+act = (prev => function (id) { const m = /^viPass:(\w+)$/.exec(id || ''); if (m) { const q = VMON_PASS.find(v => v[0] === m[1]); if (q) { sfx.click(); VI.sel = { title: q[2], l1: q[3], l2: 'Gagné dans le Pass Chantier', t: G.t, h: 170 }; } return; } return prev(id); })(act);
 // Duel en direct : l'adversaire affiche son badge Pass Or / titre
 function oppTag(y) { try { if (typeof LV === 'undefined' || !LV.opp) return; const l = LV.opp.look || lookOf(LV.opp.name); if (!l || (!l.g && !l.t)) return; const t = lookTitle(l);
   const label = `${LV.opp.name}${t ? ' · « ' + t + ' »' : ''}`; c.font = '800 22px Inter'; const tw = c.measureText(label).width, pw = l.g ? 62 : 0, w = tw + pw + 50, x = 960 - w / 2;
