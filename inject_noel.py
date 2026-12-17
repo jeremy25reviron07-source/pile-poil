@@ -116,3 +116,10 @@ for o, n in [
         assert s.count(o) == 1, o
         s = s.replace(o, n)
 open('index.html', 'w').write(s); print('looks ok')
+# ---- suivi du pop-up de lancement ----
+s = open('index.html').read()
+o = "pass_try: ['start', 0, 'passtry'] };"
+n = "pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_noel: ['start', 0, 'promo'], promo_close: ['open', 0, 'promox'] };"
+if n not in s:
+    assert s.count(o) == 1; s = s.replace(o, n)
+open('index.html', 'w').write(s); print('promo ok')
