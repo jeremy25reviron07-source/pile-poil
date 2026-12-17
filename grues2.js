@@ -376,7 +376,7 @@ function drawPass() {
   // carte Or
   rr(1270, 160, 590, 150, 26); c.fillStyle = lg(1270, 160, 1860, 310, [[0, '#6a35e6'], [1, '#2a1670']]); c.fill();
   if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt('Toute la ligne dorée est à toi.', 1300, 270, '#e3d9ff', 21, 800); }
-  else { T('PASS OR', 1300, 214, '#fff', 44); txt(t > 0 ? `${t} récompense${t > 1 ? 's' : ''} Or déjà débloquée${t > 1 ? 's' : ''} : à toi tout de suite` : 'Ligne dorée + 5 paliers tout de suite', 1300, 250, t > 0 ? '#ffe27a' : '#e3d9ff', 19, 800); smallBtn('g2gold', 1300, 262, 270, 40, PASS.euros, 'buy');
+  else { T('PASS OR', 1300, 214, '#fff', 44); txt(t > 0 ? `${t} récompense${t > 1 ? 's' : ''} Or déjà débloquée${t > 1 ? 's' : ''} : à toi tout de suite` : 'Ligne dorée + 5 paliers tout de suite', 1300, 250, t > 0 ? '#ffe27a' : '#e3d9ff', 19, 800); smallBtnF('g2gold', 1300, 262, 270, 40, PASS.euros, 'go', 24);
     rr(1590, 262, 250, 40, 20); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(1618, 282, 12); txt(PASS.coinsGold.toLocaleString('fr-FR'), 1714, 290, '#ffd447', 22, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 1590, y: 262, w: 250, h: 40 }); }
   // piste
   txt('GRATUIT', 60, 470, '#cfe0ff', 22, 900); txt('pour tous', 60, 498, '#8a9bb5', 17, 700);
@@ -621,7 +621,7 @@ const PASS_GB = [0, 0, 50, 0, 50, 0, 100, 0, 0, 100, 100, 0, 100, 100, 0, 150, 0
 const PASS_GR = [null, null, null, ['ralenti', 2], null, null, null, ['viseur', 2], null, null, null, null, null, null, ['aimant', 3], null, ['ralenti', 3], null, null, ['viseur', 3], null, null, null, ['aimant', 3], ['viseur', 3], null, null, null, null, ['ralenti', 5]];
 rwLabel = (prev => function (r) {
   if (r[0] === 't') { const o = OUTFITS.find(q => q.id === r[1]); return [`Tenue ${o ? o.name : r[1]}`, '🦺']; }
-  if (r[0] === 'x') { const o = cosItem(r[1], r[2]); return [o ? o.n : r[2], o ? o.em : '🎁']; }
+  if (r[0] === 'x') { const o = cosItem(r[1], r[2]); const pre = { titre: 'Titre ', bulle: 'Bulle ', son: 'Son : ' }[r[1]] || ''; return [o ? pre + o.n : r[2], o ? o.em : '🎁']; }
   if (r[0] === 'g' && r[1] === 'marcel') return ['Pépé Marcel + titre « Légende »', 'gr'];
   return prev(r);
 })(rwLabel);
