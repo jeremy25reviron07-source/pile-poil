@@ -4837,7 +4837,7 @@ if (ACC.token) setTimeout(accPull, 600);
 setInterval(() => { if (ACC.token && document.visibilityState === 'visible') accPull(); }, 60000);
 // ---------- mise à jour automatique : plus besoin de supprimer/réinstaller le jeu ----------
 // à chaque publication, APP_VER et version.txt changent ; le jeu le voit et se recharge tout seul hors partie
-const APP_VER = '202612171611';
+const APP_VER = '202612171648';
 const UPD_SAFE = new Set(['title', 'regions', 'levels', 'career', 'hwmap', 'jpmap', 'egmap', 'settings', 'profile', 'board', 'friends', 'defis', 'epreuves', 'ville', 'shop', 'parrain', 'gameover', 'victory']);
 let updNew = null, updT = 0;
 async function updCheck(auto) { if (location.protocol !== 'https:' || Date.now() - updT < 20000) return; updT = Date.now();
@@ -15693,9 +15693,11 @@ mergeSaves = (prev => function (local, remote, baseCoins) {
   if (lp || rp) { const a = lp && lp.s === PASS.s ? lp : null, b = rp && rp.s === PASS.s ? rp : null;
     if (a || b) { const x = a || b, y = (a && b) ? b : null; m.pass = { s: PASS.s, xp: Math.max(x.xp || 0, y ? y.xp || 0 : 0), gold: !!(x.gold || (y && y.gold)), cf: [...new Set([...(x.cf || []), ...(y ? y.cf || [] : [])])], cg: [...new Set([...(x.cg || []), ...(y ? y.cg || [] : [])])] }; } }
   m.g2free = Object.assign({}, remote.g2free || {}, local.g2free || {}); m.g2seen = local.g2seen || remote.g2seen;
+  m.g2k = [...new Set([...(remote.g2k || []), ...(local.g2k || [])])]; g2KFix(m, false);
+  const lc = local.cos || {}, rc = remote.cos || {}; m.cos = { own: [...new Set([...(rc.own || []), ...(lc.own || [])])], eq: Object.assign({}, rc.eq || {}, lc.eq || {}) };
   return m;
 })(mergeSaves);
-importSave = (prev => function (remote) { g2Up(remote); const r = prev(remote); save.inv = save.inv || { ralenti: 1, viseur: 1, aimant: 1 }; save.grutiers = save.grutiers || ['leo']; save.grutier = save.grutier || 'leo'; if (!save.g2) save.g2 = { v: 1 }; return r; })(importSave);
+importSave = (prev => function (remote) { g2Up(remote); const r = prev(remote); save.inv = save.inv || { ralenti: 1, viseur: 1, aimant: 1 }; save.grutiers = save.grutiers || ['leo']; save.grutier = save.grutier || 'leo'; if (!save.g2) save.g2 = { v: 1 }; save.g2free = save.g2free || {}; cosS(); g2KFix(save, true); return r; })(importSave);
 
 // ---------- 7. PASS CHANTIER ----------
 const PASS = { s: 1, from: '2026-12-17', to: '2027-01-17', tiers: 30, xp: 250, coinsGold: 4500, euros: '3,99 €' };
@@ -15732,7 +15734,7 @@ function rwGive(r) {
   if (r[0] === 'r') { save.inv[r[1]] = (save.inv[r[1]] || 0) + r[2]; }
   if (r[0] === 'g' && !save.grutiers.includes(r[1])) save.grutiers.push(r[1]);
   if (r[0] === 's' && !save.skins.includes(r[1])) save.skins.push(r[1]);
-  if (r[0] === 'k' && !save.owned.includes(r[1])) save.owned.push(r[1]);
+  if (r[0] === 'k') { if (!save.owned.includes(r[1])) save.owned.push(r[1]); save.g2k = [...new Set([...(save.g2k || []), r[1]])]; }
 }
 function passClaim(gold, i, quiet) {
   const p = passS(), arr = gold ? p.cg : p.cf, r = (gold ? PASS_G : PASS_F)[i - 1];
@@ -16034,9 +16036,10 @@ OUTFITS.push(
   { id: 'combi_neon', name: 'Combi néon', helm: '#ff3fb4', jacket: '#141826', stripe: '#3fe8ff', vest: '#2a2650', price: -3, pass: 1 },
   { id: 'pull_noel', name: 'Pull de Noël', helm: '#d8343a', jacket: '#1d8a4c', stripe: '#ffffff', vest: '#c2272d', price: -3, pass: 1 });
 if (!SKINS.find(k => k.id === 'rougerouen')) SKINS.push({ id: 'rougerouen', name: 'Rouge Rouen', col: '#a8322a', dark: '#3a1410', trolley: '#1d2026', price: 0, shop: 1, pass: 1 });
-save.cos = save.cos || { own: [], eq: {} };
-const cosOwn = (cat, id) => save.cos.own.includes(cat + ':' + id);
-const cosEq = cat => { const id = (save.cos.eq || {})[cat]; return id && cosOwn(cat, id) ? id : null; };
+function cosS() { let o = save.cos; if (!o || typeof o !== 'object') o = save.cos = { own: [], eq: {} }; if (!Array.isArray(o.own)) o.own = []; if (!o.eq || typeof o.eq !== 'object') o.eq = {}; return o; }
+cosS();
+const cosOwn = (cat, id) => cosS().own.includes(cat + ':' + id);
+const cosEq = cat => { const id = (cosS().eq || {})[cat]; return id && cosOwn(cat, id) ? id : null; };
 const cosItem = (cat, id) => (COS[cat] || []).find(o => o.id === id);
 
 // parcours du Pass (remplace les tableaux précédents) : un objet fort tous les 5 paliers
@@ -16059,7 +16062,7 @@ rwLabel = (prev => function (r) {
 })(rwLabel);
 rwGive = (prev => function (r) {
   if (r[0] === 't') { save.outfits = save.outfits || ['classique']; if (!save.outfits.includes(r[1])) save.outfits.push(r[1]); return; }
-  if (r[0] === 'x') { const k = r[1] + ':' + r[2]; if (!save.cos.own.includes(k)) save.cos.own.push(k); save.cos.eq = save.cos.eq || {}; if (!save.cos.eq[r[1]]) save.cos.eq[r[1]] = r[2]; return; }
+  if (r[0] === 'x') { const k = r[1] + ':' + r[2]; if (!cosS().own.includes(k)) cosS().own.push(k); cosS().eq = cosS().eq || {}; if (!cosS().eq[r[1]]) cosS().eq[r[1]] = r[2]; return; }
   return prev(r);
 })(rwGive);
 passClaim = (prev => function (gold, i, quiet) {
@@ -16150,9 +16153,9 @@ act = (prev => function (id) {
   if (id === 'g2cos') { sfx.click(); G2.from = G.screen === 'g2cos' ? G2.from : G.screen; G.screen = 'g2cos'; return; }
   if (id === 'g2back' && G.screen === 'g2cos') { sfx.click(); G.screen = ['garage', 'g2pass'].includes(G2.from) ? G2.from : 'title'; if (G.screen === 'g2pass') G2.from = 'title'; return; }
   if ((m = id.match(/^g2cos_(\w+)_(\w+)$/))) { const cat = m[1], it = m[2];
-    if (it === 'none') { save.cos.eq[cat] = null; writeSave(save); sfx.click(); return; }
+    if (it === 'none') { cosS().eq[cat] = null; writeSave(save); sfx.click(); return; }
     if (!cosOwn(cat, it)) { sfx.click(); return modal({ title: 'OBJET DU PASS CHANTIER', lines: [`${cosItem(cat, it).n} se gagne dans le Pass Chantier.`], yes: 'VOIR LE PASS', onYes: () => act('g2pass'), no: 'OK' }); }
-    save.cos.eq[cat] = it; writeSave(save); sfx.win(); if (cat === 'son') act('g2cosTest'); return; }
+    cosS().eq[cat] = it; writeSave(save); sfx.win(); if (cat === 'son') act('g2cosTest'); return; }
   if (id === 'g2cosTest') { const s = cosEq('son'); if (s === 'cloche') { tone(1046, .6, 'sine', .07); tone(1318, .6, 'sine', .05, .18); tone(1568, .9, 'sine', .05, .36); } if (s === 'klaxon') { tone(392, .16, 'square', .05); tone(392, .22, 'square', .05, .22); } return; }
   if (id.startsWith('of_')) { const o = OUTFITS.find(q => q.id === id.slice(3)); if (o && o.pass && !save.outfits.includes(o.id)) return modal({ title: 'TENUE DU PASS CHANTIER', lines: [`La tenue ${o.name} se gagne dans le Pass Chantier.`], yes: 'VOIR LE PASS', onYes: () => act('g2pass'), no: 'OK' }); }
   return prev(id);
@@ -16180,7 +16183,12 @@ function g2Trial() {
 function g2TrialEnd() { if (!G2.trial) return; save.crane.tower = G2.trial.prev; if (save.g2trialOwn) { save.owned = save.owned.filter(q => q !== 'cathedrale'); save.g2trialOwn = 0; } G2.trial = null; writeSave(save); invalidateCrane();
   modal({ title: 'ELLE TE PLAÎT ? 🔔', lines: ['La Grue Cathédrale est à toi dès le palier 1 du Pass Or,', 'avec Le Chef, Nadia, Pépé Marcel et 22 objets exclusifs.'], yes: 'VOIR LE PASS OR', onYes: () => act('g2pass'), no: 'PLUS TARD' }); }
 afterResult = (prev => function () { const t = !!G2.trial; prev(); if (t) { G.screen = 'title'; g2TrialEnd(); } })(afterResult);
-if (save.g2trialOwn && !G2.trial) { save.owned = save.owned.filter(q => q !== 'cathedrale' || (save.pass && save.pass.cg && save.pass.cg.includes(1))); if (save.crane.tower === 'cathedrale' && !save.owned.includes('cathedrale')) save.crane.tower = 'elements'; save.g2trialOwn = 0; writeSave(save); }
+// grues du Pass : possédées seulement si gagnées dans le Pass (jamais via l'essai gratuit, même après une synchro de compte)
+function g2KFix(sv, local) { try { if (!sv || !Array.isArray(sv.owned)) return; sv.g2k = Array.isArray(sv.g2k) ? sv.g2k : [];
+  const p = sv.pass; if (p && p.s === PASS.s && p.gold && Array.isArray(p.cg)) PASS_G.forEach((r, i) => { if (r[0] === 'k' && p.cg.includes(i + 1) && !sv.g2k.includes(r[1])) sv.g2k.push(r[1]); });
+  const keepTrial = local && G2.trial; sv.owned = sv.owned.filter(q => !['cathedrale', 'neon'].includes(q) || sv.g2k.includes(q) || (keepTrial && q === 'cathedrale'));
+  if (sv.crane && ['cathedrale', 'neon'].includes(sv.crane.tower) && !sv.owned.includes(sv.crane.tower)) sv.crane.tower = 'elements'; if (!keepTrial) sv.g2trialOwn = 0; } catch (e) {} }
+g2KFix(save, true); writeSave(save);
 act = (prev => function (id) { if (id === 'g2try') { try { ppTrack('pass_try', passTier()); } catch (e) {} return g2Trial(); } return prev(id); })(act);
 
 // ---------- caisses bonus après le palier 30 ----------
