@@ -131,3 +131,14 @@ n = "const ppUrl = () => PP_SITE + (ppRef() || '?via=partage') + (window.PP_DEFI
 if n not in s:
     assert s.count(o) == 1; s = s.replace(o, n)
 open('index.html', 'w').write(s); print('defi ok')
+# ---- suivi : robots exclus + clic sur JOUER de l'accueil compté ----
+s = open('index.html').read()
+o = "  const C = window.PP_CONFIG || {}; if (!C.url || !C.key || (typeof DEMO !== 'undefined' && DEMO)) return;\n  const ls = (k, v) =>"
+n = "  const C = window.PP_CONFIG || {}; if (!C.url || !C.key || (typeof DEMO !== 'undefined' && DEMO)) return;\n  if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|bingpreview/i.test(navigator.userAgent || '')) return;   // robots : pas de stats\n  const ls = (k, v) =>"
+if n not in s:
+    assert s.count(o) == 1; s = s.replace(o, n)
+o = "promo_close: ['open', 0, 'promox'] };"
+n = "promo_close: ['open', 0, 'promox'], accueil_jouer: ['start', 0, 'accjouer'], defi_open: ['open', 0, 'defi'], defi_try: ['start', 0, 'defi'], defi_win: ['win', 0, 'defi'] };"
+if n not in s:
+    assert s.count(o) == 1; s = s.replace(o, n)
+open('index.html', 'w').write(s); print('suivi ok')

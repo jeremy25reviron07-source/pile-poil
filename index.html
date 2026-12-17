@@ -13125,6 +13125,7 @@ document.addEventListener('visibilitychange', () => {
 // =====================================================================
 (function () {
   const C = window.PP_CONFIG || {}; if (!C.url || !C.key || (typeof DEMO !== 'undefined' && DEMO)) return;
+  if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|bingpreview/i.test(navigator.userAgent || '')) return;   // robots : pas de stats
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   let did = ls('pp_did'); if (!did) { did = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '').slice(0, 24); ls('pp_did', did); }
   // source : ?src=… > ?via=/?p= (partage, parrainage) > site d'où l'on arrive ; la première source est gardée
@@ -13156,7 +13157,7 @@ document.addEventListener('visibilitychange', () => {
   if (typeof askPay === 'function') askPay = (prev => function (o) { try { ev('buy', null); } catch (e) {} return prev.apply(this, arguments); })(askPay);
   let lastScr = null; setInterval(() => { if (G.screen !== lastScr) { if (G.screen === 'shop') ev('shop', null); lastScr = G.screen; } }, 500);
   // ppTrack('…') : compteur local + seulement les évènements acceptés par la base (sinon tout le paquet est refusé)
-  const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done: ['win', 0, 'tuto'], pass_open: ['shop', 0, 'pass'], pass_gold: ['buy', 0, 'pass'], pass_coins: ['buy', 0, 'passpc'], pass_paid: ['buy', 0, 'passok'], pass_claim: ['win', 0, 'pass'], pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_noel: ['start', 0, 'promo'], promo_close: ['open', 0, 'promox'] };
+  const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done: ['win', 0, 'tuto'], pass_open: ['shop', 0, 'pass'], pass_gold: ['buy', 0, 'pass'], pass_coins: ['buy', 0, 'passpc'], pass_paid: ['buy', 0, 'passok'], pass_claim: ['win', 0, 'pass'], pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_noel: ['start', 0, 'promo'], promo_close: ['open', 0, 'promox'], accueil_jouer: ['start', 0, 'accjouer'], defi_open: ['open', 0, 'defi'], defi_try: ['start', 0, 'defi'], defi_win: ['win', 0, 'defi'] };
   window.ppTrack = function (e) {
     try { save.stats = save.stats || {}; save.stats[e] = (save.stats[e] || 0) + 1; writeSave(save); } catch (er) {}
     const m = TRK[e]; if (m && Q.length < 200) Q.push({ did, src: first, ev: m[0], reg: reg(), lvl: arguments[1] != null ? Math.max(0, Math.min(999, arguments[1] | 0)) : m[1], mode: m[2] });
