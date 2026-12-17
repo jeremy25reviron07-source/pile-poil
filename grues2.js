@@ -308,7 +308,7 @@ function passClaim(gold, i, quiet) {
   if (r[0] === 'k') setTimeout(() => modal({ title: 'NOUVELLE GRUE ! 🏗️', lines: [`${CRANES.tower.find(q => q.id === r[1]).name} rejoint ton parc.`, 'Équipe-la au garage pour utiliser son pouvoir.'], yes: 'AU GARAGE', onYes: () => { GA.tab = 'tower'; act('garage'); GA.view.tower = r[1]; }, no: 'PLUS TARD' }), 500);
   return true;
 }
-function passGrantGold() { const p = passS(); if (p.gold) return; p.gold = true; p.xp += 5 * PASS.xp; writeSave(save); CELEB.at = performance.now(); sfx.win(); }
+function passGrantGold() { const p = passS(); if (p.gold) return; try { ppTrack('pass_paid', passTier()); } catch (e) {} p.gold = true; p.xp += 5 * PASS.xp; writeSave(save); CELEB.at = performance.now(); sfx.win(); }
 window.passGrantGold = passGrantGold;
 purchaseInfo = (prev => function (id) {
   let m;
@@ -321,21 +321,21 @@ purchaseInfo = (prev => function (id) {
 function passPayEuro() {
   const link = SHOP_LINKS.passor;
   if (!SHOP_OPEN || !link || DEMO) return modal({ title: 'PASS OR · ' + PASS.euros, lines: ['Le paiement par carte arrive très bientôt.', `En attendant, le Pass Or s'obtient avec ${PASS.coinsGold.toLocaleString('fr-FR')} pièces.`], yes: 'AVEC MES PIÈCES', onYes: () => act('g2pass_coins'), no: 'PLUS TARD' });
-  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '2 peintures, 51 renforts et 2 750 pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
+  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '26 objets exclusifs, des renforts et des pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
     onYes: () => { const u = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(save.pid); if (window.top !== window) { const w = window.open(u, '_blank'); if (w) return; } location.href = u; } });
 }
 act = (prev => function (id) {
   let m;
-  if (id === 'g2pass') { sfx.click(); if (G.screen !== 'g2pass') G2.from = G.screen; G.screen = 'g2pass'; const t = passTier(); G2.pp = Math.max(0, Math.min(PASS.tiers - 7, t - 2)); return; }
+  if (id === 'g2pass') { sfx.click(); if (G.screen !== 'g2pass') { G2.from = G.screen; try { ppTrack('pass_open', passTier()); } catch (e) {} } G.screen = 'g2pass'; const t = passTier(); G2.pp = Math.max(0, Math.min(PASS.tiers - 7, t - 2)); return; }
   if (id === 'g2back') { sfx.click(); G.screen = ['shop', 'garage'].includes(G2.from) ? G2.from : 'title'; return; }
   if (id === 'g2pl') { sfx.click(); G2.pp = Math.max(0, G2.pp - 6); return; }
   if (id === 'g2pr') { sfx.click(); G2.pp = Math.min(PASS.tiers - 7, G2.pp + 6); return; }
-  if (id === 'g2gold') return passPayEuro();
+  if (id === 'g2gold') { try { ppTrack('pass_gold', passTier()); } catch (e) {} return passPayEuro(); }
   if ((m = id.match(/^g2c_([fg])_(\d+)$/))) { const gold = m[1] === 'g', i = +m[2]; if (gold && !passS().gold) return passPayEuro(); if (i > passTier()) { sfx.click(); return toast(`Palier ${i} : encore ${((i * PASS.xp) - passS().xp).toLocaleString('fr-FR')} XP`, '#9fd6ff'); } passClaim(gold, i); return; }
   if (id === 'g2claimall') { const t = passTier(), c0 = save.coins; let n = 0; for (let i = 1; i <= t; i++) { if (passClaim(false, i, 1)) n++; if (passS().gold && passClaim(true, i, 1)) n++; } if (!n) sfx.click(); else { sfx.perfect(); toast(`${n} récompense${n > 1 ? 's' : ''} récupérée${n > 1 ? 's' : ''}${save.coins > c0 ? ` · +${(save.coins - c0).toLocaleString('fr-FR')} pièces` : ''}`, '#ffd447'); } return; }
   if (id.startsWith('g2st_')) { sfx.click(); G2.st = id.slice(5); return; }
   if (SH.confirmed) {
-    if (id === 'g2pass_coins') { if (passS().gold || save.coins < PASS.coinsGold) return; save.coins -= PASS.coinsGold; passGrantGold(); toast('Pass Or activé : +5 paliers !', '#ffd447'); return; }
+    if (id === 'g2pass_coins') { if (passS().gold || save.coins < PASS.coinsGold) return; save.coins -= PASS.coinsGold; passGrantGold(); try { ppTrack('pass_coins', passTier()); } catch (e) {} toast('Pass Or activé : +5 paliers !', '#ffd447'); return; }
     if ((m = id.match(/^g2r_(\w+)_(\d)$/))) { const R = RENF.find(r => r.id === m[1]), pr = R.p[+m[2]]; if (save.coins < pr) return; save.coins -= pr; save.inv[R.id] = (save.inv[R.id] || 0) + PACK_Q[+m[2]]; writeSave(save); sfx.perfect(); toast(`+${PACK_Q[+m[2]]} ${R.n}`, R.col); return; }
     if ((m = id.match(/^g2gr_(\w+)$/))) { const g = grOf(m[1]); if (save.grutiers.includes(g.id) || save.coins < g.price) return; save.coins -= g.price; save.grutiers.push(g.id); save.grutier = g.id; writeSave(save); sfx.perfect(); gaMsg(`${g.n} rejoint ton équipe !`, true); return; }
   }
@@ -405,8 +405,6 @@ function drawPass() {
   // flèches
   const arrow = (id, x, dir, on) => { ell(x, 620, 34, 34, on ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.06)'); c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(x + dir * 12, 620); c.lineTo(x - dir * 8, 606); c.lineTo(x - dir * 8, 634); c.fill(); if (on) G.buttons.push({ id, x: x - 40, y: 580, w: 80, h: 80 }); };
   arrow('g2pl', 140, -1, G2.pp > 0); arrow('g2pr', 1880, 1, G2.pp < PASS.tiers - 7);
-  const rd = passReady(); if (rd) smallBtn('g2claimall', 760, 950, 400, 64, `TOUT RÉCUPÉRER (${rd})`, 'go');
-  else txt('Le pass se remplit simplement en jouant : chaque chantier réussi rapporte de l\'XP.', 960, 990, 'rgba(255,255,255,.6)', 20, 700, 'center');
 }
 drawOnline = (prev => function () { if (G.screen === 'g2pass') return drawPass(); return prev(); })(drawOnline);
 
@@ -516,7 +514,7 @@ function shopUne() {
   c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(80, 200, 1100, 560, rg(960, 600, 20, 380, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1860, 880, 720, 330, 1860 * .245, 880 * .245); c.restore();
   rarChip('L', 110, 226); txt(`SAISON ${PASS.s} · ${passDays()} JOURS RESTANTS`, 290, 249, '#e3d9ff', 17, 900);
   T('PASS CHANTIER OR', 110, 330, '#fff', 64);
-  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel, Le Chef et Nadia', '2 peintures exclusives · 51 renforts', '2 750 pièces sur la saison · +5 paliers tout de suite'];
+  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel, Le Chef et Nadia', '3 tenues · 3 effets « Pile Poil » · 3 crochets · 2 traces', 'Peintures, sons, décors, titre · renforts et pièces · +5 paliers'];
   pts.forEach((s, i) => { txt('✓', 112, 392 + i * 44, '#3cf29b', 24, 900); txt(s, 146, 392 + i * 44, '#fff', 22, 800); });
   if (p.gold) smallBtn('g2pass', 110, 600, 420, 76, '✓ ACTIVÉ · VOIR LE PASS', 'go');
   else { smallBtn('g2gold', 110, 600, 300, 76, PASS.euros, 'buy'); rr(426, 600, 260, 76, 38); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(466, 638, 16); txt(PASS.coinsGold.toLocaleString('fr-FR'), 570, 648, '#ffd447', 28, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 426, y: 600, w: 260, h: 76 }); }
@@ -582,3 +580,217 @@ drawTitle = (prev => function () {
 Object.assign(EN, { 'PASS CHANTIER': 'SITE PASS', 'ÉQUIPE & RENFORTS': 'CREW & BOOSTS', 'GRUTIERS': 'OPERATORS', 'MES RENFORTS': 'MY BOOSTS', '★ À LA UNE': '★ FEATURED', 'RENFORTS': 'BOOSTS', 'PIÈCES': 'COINS',
   'ACHETER DES RENFORTS': 'BUY BOOSTS', 'ÉQUIPEMENT DE LA GRUE': 'CRANE EQUIPMENT', 'CHOISIR': 'PICK', '✓ AUX COMMANDES': '✓ AT THE CONTROLS', 'GRATUIT': 'FREE', 'pour tous': 'for everyone', 'exclusif': 'exclusive', 'RÉCUPÉRER': 'CLAIM', '✓ RÉCUPÉRÉ': '✓ CLAIMED',
   'CAISSE À OUTILS': 'TOOLBOX', 'PASS CHANTIER OR': 'GOLD SITE PASS', 'GRUTIERS À TALENT': 'SKILLED OPERATORS', '★ VOIR LE PASS CHANTIER': '★ SEE THE SITE PASS', 'POUVOIR · 1 fois par chantier': 'POWER · once per site' });
+
+// =====================================================================
+//  PASS SAISON 1 « LUMIÈRES DE ROUEN » : objets cosmétiques (aucun avantage en jeu)
+//  tenues · effets « Pile Poil » · traces de charge · crochets · titres · cadre · bulles du grutier · sons de pose · décors de chantier
+// =====================================================================
+const COS = {
+  effet: [{ id: 'boulons', n: 'Pluie de boulons', em: '🔩' }, { id: 'confettis', n: 'Confettis dorés', em: '🎊' }, { id: 'cathedrale', n: 'Feu de la cathédrale', em: '🔔' }, { id: 'eclair', n: 'Éclair néon', em: '⚡' }],
+  trace: [{ id: 'flocons', n: 'Flocons', em: '❄️' }, { id: 'or', n: 'Traînée dorée', em: '✨' }, { id: 'comete', n: 'Comète néon', em: '☄️' }],
+  crochet: [{ id: 'dore', n: 'Crochet doré', em: '🪝', col: '#e8b923' }, { id: 'neon', n: 'Crochet néon', em: '🪝', col: '#ff3fb4' }, { id: 'sapin', n: 'Crochet sapin', em: '🎄', col: '#1d8a4c' }],
+  titre: [{ id: 'rouen', n: 'Grutier de Rouen', em: '🏷️' }, { id: 'ppor', n: 'Pile Poil d\'or', em: '🏷️' }, { id: 'legende', n: 'Légende du chantier', em: '👑' }],
+  cadre: [{ id: 'vitrail', n: 'Cadre vitrail', em: '🖼️' }],
+  bulle: [{ id: 'bienjoue', n: '« Bien joué ! »', em: '💬' }, { id: 'pilepoil', n: '« Pile poil ! »', em: '💬' }, { id: 'tropcourt', n: '« Large, chef ! »', em: '💬' }],
+  son: [{ id: 'cloche', n: 'Cloche de la cathédrale', em: '🔔' }, { id: 'klaxon', n: 'Klaxon de chantier', em: '📯' }],
+  decor: [{ id: 'sapin', n: 'Sapin géant illuminé', em: '🎄' }, { id: 'statue', n: 'Statue de grue dorée', em: '🗿' }, { id: 'minicath', n: 'Mini-cathédrale', em: '⛪' }],
+};
+const COS_CAT = [['effet', 'Effet « Pile Poil »'], ['trace', 'Trace de charge'], ['crochet', 'Crochet'], ['bulle', 'Bulle du grutier'], ['son', 'Son de pose'], ['decor', 'Décor de chantier'], ['titre', 'Titre'], ['cadre', 'Cadre de profil']];
+OUTFITS.push(
+  { id: 'bleurouen', name: 'Bleu de Rouen', helm: '#f3f5f7', jacket: '#1f4fa0', stripe: '#ffd447', vest: '#1f4fa0', price: -3, pass: 1 },
+  { id: 'gilet_or', name: 'Gilet d\'or', helm: '#ffd447', jacket: '#2b2f36', stripe: '#fff1b0', vest: '#e8b923', price: -3, pass: 1 },
+  { id: 'combi_neon', name: 'Combi néon', helm: '#ff3fb4', jacket: '#141826', stripe: '#3fe8ff', vest: '#2a2650', price: -3, pass: 1 },
+  { id: 'pull_noel', name: 'Pull de Noël', helm: '#d8343a', jacket: '#1d8a4c', stripe: '#ffffff', vest: '#c2272d', price: -3, pass: 1 });
+if (!SKINS.find(k => k.id === 'rougerouen')) SKINS.push({ id: 'rougerouen', name: 'Rouge Rouen', col: '#a8322a', dark: '#3a1410', trolley: '#1d2026', price: 0, shop: 1, pass: 1 });
+save.cos = save.cos || { own: [], eq: {} };
+const cosOwn = (cat, id) => save.cos.own.includes(cat + ':' + id);
+const cosEq = cat => { const id = (save.cos.eq || {})[cat]; return id && cosOwn(cat, id) ? id : null; };
+const cosItem = (cat, id) => (COS[cat] || []).find(o => o.id === id);
+
+// parcours du Pass (remplace les tableaux précédents) : un objet fort tous les 5 paliers
+PASS_F.splice(0, 30,
+  ['c', 20], ['r', 'ralenti', 1], ['c', 20], ['r', 'viseur', 1], ['x', 'bulle', 'bienjoue'], ['r', 'aimant', 1], ['c', 30], ['r', 'ralenti', 1], ['c', 30], ['g', 'momo'],
+  ['c', 30], ['r', 'viseur', 1], ['t', 'bleurouen'], ['r', 'aimant', 1], ['s', 'givre'], ['c', 40], ['r', 'ralenti', 1], ['x', 'effet', 'boulons'], ['r', 'viseur', 1], ['x', 'titre', 'rouen'],
+  ['r', 'aimant', 1], ['c', 50], ['x', 'trace', 'flocons'], ['r', 'ralenti', 1], ['x', 'decor', 'sapin'], ['r', 'viseur', 1], ['c', 50], ['r', 'aimant', 1], ['c', 80], ['r', 'viseur', 3]);
+PASS_G.splice(0, 30,
+  ['k', 'cathedrale'], ['c', 250], ['x', 'effet', 'confettis'], ['t', 'gilet_or'], ['s', 'or'], ['r', 'ralenti', 5], ['x', 'crochet', 'dore'], ['x', 'trace', 'or'], ['c', 300], ['g', 'chef'],
+  ['x', 'bulle', 'pilepoil'], ['r', 'viseur', 5], ['x', 'son', 'cloche'], ['x', 'cadre', 'vitrail'], ['k', 'neon'], ['t', 'combi_neon'], ['x', 'effet', 'eclair'], ['x', 'trace', 'comete'], ['x', 'crochet', 'neon'], ['g', 'nadia'],
+  ['s', 'rougerouen'], ['x', 'titre', 'ppor'], ['x', 'son', 'klaxon'], ['x', 'bulle', 'tropcourt'], ['x', 'effet', 'cathedrale'], ['t', 'pull_noel'], ['x', 'decor', 'statue'], ['x', 'crochet', 'sapin'], ['x', 'decor', 'minicath'], ['g', 'marcel']);
+// chaque palier Or donne aussi un bonus (pièces ou renforts) en plus de son objet
+const PASS_GB = [0, 0, 50, 0, 50, 0, 100, 0, 0, 100, 100, 0, 100, 100, 0, 150, 0, 150, 150, 0, 150, 150, 150, 0, 0, 200, 200, 200, 200, 200];
+const PASS_GR = [null, null, null, ['ralenti', 2], null, null, null, ['viseur', 2], null, null, null, null, null, null, ['aimant', 3], null, ['ralenti', 3], null, null, ['viseur', 3], null, null, null, ['aimant', 3], ['viseur', 3], null, null, null, null, ['ralenti', 5]];
+rwLabel = (prev => function (r) {
+  if (r[0] === 't') { const o = OUTFITS.find(q => q.id === r[1]); return [`Tenue ${o ? o.name : r[1]}`, '🦺']; }
+  if (r[0] === 'x') { const o = cosItem(r[1], r[2]); return [o ? o.n : r[2], o ? o.em : '🎁']; }
+  if (r[0] === 'g' && r[1] === 'marcel') return ['Pépé Marcel + titre « Légende »', 'gr'];
+  return prev(r);
+})(rwLabel);
+rwGive = (prev => function (r) {
+  if (r[0] === 't') { save.outfits = save.outfits || ['classique']; if (!save.outfits.includes(r[1])) save.outfits.push(r[1]); return; }
+  if (r[0] === 'x') { const k = r[1] + ':' + r[2]; if (!save.cos.own.includes(k)) save.cos.own.push(k); save.cos.eq = save.cos.eq || {}; if (!save.cos.eq[r[1]]) save.cos.eq[r[1]] = r[2]; return; }
+  return prev(r);
+})(rwGive);
+passClaim = (prev => function (gold, i, quiet) {
+  const ok = prev(gold, i, quiet); if (!ok || !gold) return ok;
+  if (i === 30) rwGive(['x', 'titre', 'legende']);
+  const b = PASS_GB[i - 1], rr2 = PASS_GR[i - 1]; if (b) save.coins += b; if (rr2) save.inv[rr2[0]] = (save.inv[rr2[0]] || 0) + rr2[1]; writeSave(save);
+  try { const r = PASS_G[i - 1]; if (r[0] === 'x' && !quiet) setTimeout(() => toast(`Équipé : ${rwLabel(r)[0]} · change-le dans « Mon style »`, '#ffd447'), 900); } catch (e) {}
+  try { ppTrack('pass_claim', i); } catch (e) {}
+  return ok;
+})(passClaim);
+
+// ---------- effets « Pile Poil », bulles et sons ----------
+const G2FX = [];
+finish = (prev => function (lvl, res) {
+  prev(lvl, res);
+  try { if (res !== 'perfect' || !lvl || !lvl.target) return; const x = lvl.target.x + lvl.target.w / 2, y = GY;
+    const e = cosEq('effet'), b = cosEq('bulle'), s = cosEq('son');
+    if (e) G2FX.push({ k: e, x, y, t: G.t, p: Array.from({ length: e === 'boulons' ? 26 : 60 }, () => ({ a: -Math.PI * Math.random(), v: 300 + Math.random() * 700, r: Math.random() * 6.3, s: 4 + Math.random() * 8 })) });
+    if (b) G2FX.push({ k: 'bulle', b, x, y: GY - 150, t: G.t });
+    if (s === 'cloche') { tone(1046, .6, 'sine', .07); tone(1318, .6, 'sine', .05, .18); tone(1568, .9, 'sine', .05, .36); }
+    if (s === 'klaxon') { tone(392, .16, 'square', .05); tone(392, .22, 'square', .05, .22); }
+  } catch (er) {}
+})(finish);
+const BULLE_TXT = { bienjoue: 'Bien joué !', pilepoil: 'Pile poil, chef !', tropcourt: 'Large, chef ! On est larges !' };
+function g2DrawFx() {
+  for (let i = G2FX.length - 1; i >= 0; i--) {
+    const f = G2FX[i], a = G.t - f.t; if (a > 1.8 || a < 0) { G2FX.splice(i, 1); continue; }
+    const al = Math.max(0, 1 - Math.max(0, a - 1.2) / .6);
+    c.save(); c.globalAlpha = al;
+    if (f.k === 'bulle') { const g = grOf(save.grutier), txt0 = BULLE_TXT[f.b]; c.font = '900 26px Inter'; const w = c.measureText(txt0).width + 110, x = f.x - w / 2, y = f.y - 40 - Math.min(1, a * 4) * 20;
+      rr(x, y, w, 64, 32); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.moveTo(f.x - 10, y + 62); c.lineTo(f.x, y + 82); c.lineTo(f.x + 12, y + 62); c.fill(); grPortrait(g, x + 38, y + 30, .38); txt(txt0, x + 76, y + 42, '#121a2c', 26, 900); }
+    else if (f.k === 'eclair') { if (a < .3) fillR(0, 0, W, H, `rgba(255,63,180,${.25 * (1 - a / .3)})`); c.lineWidth = 6; c.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 4; k++) { c.strokeStyle = k % 2 ? '#3fe8ff' : '#ff3fb4'; c.beginPath(); let x = f.x + (k - 1.5) * 120, y = f.y - 600; c.moveTo(x, y); while (y < f.y) { y += 60; x += (Math.sin(k * 7 + y) * 40); c.lineTo(x, y); } c.globalAlpha = al * (1 - a / 1.8); c.stroke(); } }
+    else {
+      const col = f.k === 'boulons' ? ['#9aa3ad', '#6c747e', '#c8ced6'] : f.k === 'confettis' ? ['#ffd447', '#fff1b0', '#ff9a3c', '#ffe27a'] : ['#ffe27a', '#fff6c8', '#ffb300'];
+      if (f.k === 'cathedrale') { c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 14; k++) { const ang = -Math.PI * (k / 13); c.strokeStyle = `rgba(255,226,122,${.5 * (1 - a / 1.8)})`; c.lineWidth = 4; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x + Math.cos(ang) * (200 + a * 260), f.y + Math.sin(ang) * (200 + a * 260)); c.stroke(); } c.globalCompositeOperation = 'source-over';
+        c.font = "84px 'Noto Color Emoji', 'Apple Color Emoji', sans-serif"; c.textAlign = 'center'; const sw = Math.sin(a * 12) * .3; [[-130, -1], [130, 1]].forEach(([dx, d]) => { c.save(); c.translate(f.x + dx, f.y - 300 - a * 30); c.rotate(sw * d); c.fillText('🔔', 0, 0); c.restore(); }); c.textAlign = 'left'; }
+      f.p.forEach((p, k) => { const t = a, x = f.x + Math.cos(p.a) * p.v * t, y = f.y + Math.sin(p.a) * p.v * t + 600 * t * t; c.fillStyle = col[k % col.length];
+        if (f.k === 'boulons') { c.save(); c.translate(x, y); c.rotate(p.r + t * 8); fillR(-p.s, -p.s / 2, p.s * 2, p.s, col[k % 3]); ell(-p.s, 0, p.s * .7, p.s * .7, col[(k + 1) % 3]); c.restore(); }
+        else if (f.k === 'confettis') { c.save(); c.translate(x, y); c.rotate(p.r + t * 10); fillR(-p.s / 2, -p.s / 4, p.s, p.s / 2, col[k % col.length]); c.restore(); }
+        else ell(x, y, p.s * .5, p.s * .5, col[k % col.length]); });
+    }
+    c.restore();
+  }
+}
+// ---------- trace de charge ----------
+updateFlight = (prev => function (lvl, dt) { const r = prev(lvl, dt); try { const tr0 = cosEq('trace'); if (tr0 && lvl.fly) { const T0 = lvl.g2tr || (lvl.g2tr = []); T0.push([lvl.fly.x, lvl.fly.y]); if (T0.length > 36) T0.shift(); } } catch (e) {} return r; })(updateFlight);
+function g2DrawTrail(lvl) {
+  const k = cosEq('trace'), T0 = lvl.g2tr; if (!k || !T0 || T0.length < 2) return; const fade = lvl.phase === 'done' ? Math.max(0, 1 - (lvl.doneT || 0) / .8) : 1; if (!fade) return;
+  c.save(); c.globalAlpha = fade;
+  if (k === 'comete') { c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (let i = 1; i < T0.length; i++) { const u = i / T0.length; c.strokeStyle = `rgba(${Math.round(255 - 190 * u)},${Math.round(63 + 170 * u)},${Math.round(180 + 75 * u)},${u * .8})`; c.lineWidth = 4 + u * 18; c.beginPath(); c.moveTo(T0[i - 1][0], T0[i - 1][1]); c.lineTo(T0[i][0], T0[i][1]); c.stroke(); } }
+  else T0.forEach((p, i) => { const u = i / T0.length; if (k === 'or') { ell(p[0] + Math.sin(i * 3) * 6, p[1] + Math.cos(i * 2) * 6, 2 + u * 5, 2 + u * 5, i % 2 ? '#ffd447' : '#fff1b0'); } else { c.globalAlpha = fade * u; txt('❄', p[0], p[1], '#ffffff', 12 + u * 14, 900, 'center'); } });
+  c.restore();
+}
+// ---------- décor de chantier ----------
+function g2DrawDecor(lvl) {
+  const d = cosEq('decor'); if (!d || !lvl || lvl.C.t === 5) return; const x = 130, y = GY - 2;
+  if (d === 'sapin') { for (let k = 0; k < 4; k++) { const w = 90 - k * 18, yy = y - 30 - k * 46; c.fillStyle = '#1d6a3c'; c.beginPath(); c.moveTo(x - w, yy); c.lineTo(x, yy - 70); c.lineTo(x + w, yy); c.fill(); }
+    fillR(x - 10, y - 30, 20, 30, '#5a3a1a'); for (let i = 0; i < 14; i++) { const on = Math.sin(G.t * 4 + i) > 0; ell(x + Math.sin(i * 2.3) * (60 - i * 3), y - 50 - i * 12, 5, 5, on ? ['#ffd447', '#ff4a5a', '#3fe8ff'][i % 3] : '#2a3a2a'); } txt('★', x, y - 236, '#ffd447', 40, 900, 'center'); }
+  if (d === 'statue') { fillR(x - 50, y - 40, 100, 40, '#8a8f96'); fillR(x - 40, y - 50, 80, 12, '#a8aeb5'); c.fillStyle = lg(x - 20, 0, x + 20, 0, [[0, '#a8780c'], [.5, '#ffe27a'], [1, '#a8780c']]); fillR(x - 8, y - 210, 16, 160, '#d9a92a'); fillR(x - 60, y - 214, 150, 10, '#e8b923'); fillR(x + 70, y - 204, 3, 50, '#2b2f36'); fillR(x + 64, y - 158, 16, 12, '#e8b923'); withShadow('rgba(255,210,80,.8)', 18, 0, 0, () => ell(x, y - 222, 6, 6, '#fff1b0')); }
+  if (d === 'minicath') { const st = '#e6dcc4', sh = '#b9ab8c', dk = '#6e6250', rf = '#55606e';
+    const tower = (tx, w, h) => { c.fillStyle = lg(tx - w / 2, 0, tx + w / 2, 0, [[0, sh], [.35, st], [1, sh]]); c.fillRect(tx - w / 2, y - h, w, h);
+      c.fillStyle = rf; c.beginPath(); c.moveTo(tx - w / 2 - 3, y - h); c.lineTo(tx, y - h - w * 1.5); c.lineTo(tx + w / 2 + 3, y - h); c.fill();
+      for (let k = 0; k < 3; k++) { c.fillStyle = dk; c.beginPath(); const wy = y - h + 26 + k * 40; c.moveTo(tx - 6, wy + 22); c.lineTo(tx - 6, wy + 6); c.quadraticCurveTo(tx, wy - 4, tx + 6, wy + 6); c.lineTo(tx + 6, wy + 22); c.fill(); } };
+    c.fillStyle = rf; c.beginPath(); c.moveTo(x - 8, y - 150); c.lineTo(x, y - 300); c.lineTo(x + 8, y - 150); c.fill();
+    for (let k = 0; k < 6; k++) fillR(x - 6 + k * .4, y - 170 - k * 22, 12 - k * 1.4, 2, '#8a96a6');
+    withShadow('rgba(255,220,120,.9)', 14, 0, 0, () => ell(x, y - 302, 4, 4, '#ffe9a8'));
+    c.fillStyle = lg(x - 46, 0, x + 46, 0, [[0, sh], [.5, st], [1, sh]]); c.fillRect(x - 46, y - 150, 92, 150);
+    c.fillStyle = st; c.beginPath(); c.moveTo(x - 46, y - 150); c.lineTo(x, y - 190); c.lineTo(x + 46, y - 150); c.fill();
+    tower(x - 62, 34, 170); tower(x + 62, 34, 160);
+    const g = c.createRadialGradient(x, y - 108, 2, x, y - 108, 22); g.addColorStop(0, '#fff1b8'); g.addColorStop(.5, '#f0a030'); g.addColorStop(1, '#8a3a1a'); c.fillStyle = g; c.beginPath(); c.arc(x, y - 108, 20, 0, 7); c.fill();
+    c.strokeStyle = dk; c.lineWidth = 2; for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4; c.beginPath(); c.moveTo(x, y - 108); c.lineTo(x + Math.cos(an) * 20, y - 108 + Math.sin(an) * 20); c.stroke(); } c.beginPath(); c.arc(x, y - 108, 20, 0, 7); c.stroke();
+    c.fillStyle = dk; c.beginPath(); c.moveTo(x - 16, y); c.lineTo(x - 16, y - 46); c.quadraticCurveTo(x, y - 70, x + 16, y - 46); c.lineTo(x + 16, y); c.fill();
+    c.fillStyle = 'rgba(255,210,120,.35)'; c.fillRect(x - 12, y - 40, 24, 40); }
+}
+drawLevel = (prev => function (lvl) { prev(lvl); try { g2DrawDecor(lvl); g2DrawTrail(lvl); g2DrawFx(); } catch (e) {} })(drawLevel);
+// ---------- crochet ----------
+hookBlock = (prev => function (x, y, col) { const k = cosEq('crochet'), o = k && cosItem('crochet', k); if (!o || G.screen !== 'play') return prev(x, y, col);
+  const r = prev(x, y, o.col);
+  if (k === 'dore') withShadow('rgba(255,210,80,.9)', 14, 0, 0, () => { c.strokeStyle = '#fff1b0'; c.lineWidth = 2; rr(x - 26, y, 52, 46, 8); c.stroke(); });
+  if (k === 'neon') withShadow('#ff3fb4', 18, 0, 0, () => { c.strokeStyle = '#3fe8ff'; c.lineWidth = 3; rr(x - 26, y, 52, 46, 8); c.stroke(); });
+  if (k === 'sapin') for (let i = 0; i < 5; i++) ell(x - 20 + i * 10, y + 4 + (i % 2) * 4, 3, 3, Math.sin(G.t * 5 + i) > 0 ? ['#ffd447', '#ff4a5a', '#3fe8ff'][i % 3] : '#22302a');
+  return r; })(hookBlock);
+// ---------- titre et cadre sur l'accueil ----------
+function g2Title() { const t = cosEq('titre'), o = t && cosItem('titre', t); return o ? o.n : ''; }
+window.g2Title = g2Title;
+topBarUI = (prev => function () { prev(); try { if (cosEq('cadre') === 'vitrail') { c.save(); c.lineWidth = 6; const g = c.createLinearGradient(54, 50, 106, 102); ['#ff4a5a', '#ffd447', '#3fe8ff', '#7a5cff', '#3fe39a'].forEach((col, i) => g.addColorStop(i / 4, col)); c.strokeStyle = g; c.beginPath(); c.arc(80, 76, 31, 0, 7); c.stroke(); c.restore(); } } catch (e) {} })(topBarUI);
+
+// ---------- écran « MON STYLE » ----------
+function drawCos() {
+  screenBg(); button('g2back', 40, 30, 220, 64, '◀ RETOUR', 'rgba(255,255,255,.2)', 'rgba(255,255,255,.1)', '#fff'); T('MON STYLE', 960, 92, '#ffd447', 64, 'center');
+  txt('Effets visibles en jeu · aucun avantage en partie · les objets se gagnent dans le Pass Chantier', 960, 140, '#cfe0ff', 19, 700, 'center');
+  COS_CAT.forEach(([cat, lab], i) => {
+    const col = i % 2, row = Math.floor(i / 2), x = 60 + col * 910, y = 170 + row * 214, w = 890, h = 200;
+    rr(x, y, w, h, 22); c.fillStyle = 'rgba(12,18,32,.86)'; c.fill(); txt(lab.toUpperCase(), x + 24, y + 38, '#ffc21a', 20, 900);
+    const items = [{ id: null, n: 'Aucun', em: '⛔' }].concat(COS[cat]); const cw = Math.min(200, (w - 40 - (items.length - 1) * 12) / items.length);
+    items.forEach((o, j) => { const ix = x + 20 + j * (cw + 12), iy = y + 56, own = !o.id || cosOwn(cat, o.id), eq = (cosEq(cat) || null) === o.id;
+      rr(ix, iy, cw, 124, 16); c.fillStyle = eq ? 'rgba(60,242,155,.18)' : 'rgba(255,255,255,.06)'; c.fill(); rr(ix, iy, cw, 124, 16); c.strokeStyle = eq ? '#3cf29b' : own ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.08)'; c.lineWidth = eq ? 3 : 1.5; c.stroke();
+      c.save(); c.globalAlpha = own ? 1 : .35; c.font = "44px 'Noto Color Emoji', 'Apple Color Emoji', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.em, ix + cw / 2, iy + 44); c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.restore();
+      let fs = 16; c.font = `800 ${fs}px Inter`; while (c.measureText(o.n).width > cw - 12 && fs > 11) { fs--; c.font = `800 ${fs}px Inter`; } txt(o.n, ix + cw / 2, iy + 92, own ? '#fff' : 'rgba(255,255,255,.5)', fs, 800, 'center');
+      txt(eq ? '✓ ÉQUIPÉ' : own ? 'ÉQUIPER' : '🔒 PASS', ix + cw / 2, iy + 114, eq ? '#3cf29b' : own ? '#9fd6ff' : '#ffb300', 13, 900, 'center');
+      G.buttons.push({ id: `g2cos_${cat}_${o.id || 'none'}`, x: ix, y: iy, w: cw, h: 124 }); });
+  });
+}
+drawOnline = (prev => function () { if (G.screen === 'g2cos') return drawCos(); return prev(); })(drawOnline);
+act = (prev => function (id) {
+  let m;
+  if (id === 'g2cos') { sfx.click(); G2.from = G.screen === 'g2cos' ? G2.from : G.screen; G.screen = 'g2cos'; return; }
+  if (id === 'g2back' && G.screen === 'g2cos') { sfx.click(); G.screen = ['garage', 'g2pass'].includes(G2.from) ? G2.from : 'title'; if (G.screen === 'g2pass') G2.from = 'title'; return; }
+  if ((m = id.match(/^g2cos_(\w+)_(\w+)$/))) { const cat = m[1], it = m[2];
+    if (it === 'none') { save.cos.eq[cat] = null; writeSave(save); sfx.click(); return; }
+    if (!cosOwn(cat, it)) { sfx.click(); return modal({ title: 'OBJET DU PASS CHANTIER', lines: [`${cosItem(cat, it).n} se gagne dans le Pass Chantier.`], yes: 'VOIR LE PASS', onYes: () => act('g2pass'), no: 'OK' }); }
+    save.cos.eq[cat] = it; writeSave(save); sfx.win(); if (cat === 'son') act('g2cosTest'); return; }
+  if (id === 'g2cosTest') { const s = cosEq('son'); if (s === 'cloche') { tone(1046, .6, 'sine', .07); tone(1318, .6, 'sine', .05, .18); tone(1568, .9, 'sine', .05, .36); } if (s === 'klaxon') { tone(392, .16, 'square', .05); tone(392, .22, 'square', .05, .22); } return; }
+  if (id.startsWith('of_')) { const o = OUTFITS.find(q => q.id === id.slice(3)); if (o && o.pass && !save.outfits.includes(o.id)) return modal({ title: 'TENUE DU PASS CHANTIER', lines: [`La tenue ${o.name} se gagne dans le Pass Chantier.`], yes: 'VOIR LE PASS', onYes: () => act('g2pass'), no: 'OK' }); }
+  return prev(id);
+})(act);
+// accès : bouton « MON STYLE » dans le garage (onglet peinture & tenue) et sur l'écran du Pass
+drawGarage = (prev => function () { prev(); if (GA.tab === 'style') { smallBtn('g2cos', 1440, 196, 420, 56, '✨ MON STYLE · effets & décors', 'buy'); } })(drawGarage);
+
+// ---------- défis du Pass (3 par semaine, gros paquets d'XP) ----------
+function weekKey() { const d = new Date(), t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-' + Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+const DEFIS = [
+  { id: 'pp', n: 'Fais 8 « Pile Poil »', goal: 8, xp: 300 }, { id: 'nuit', n: 'Réussis 5 chantiers de nuit', goal: 5, xp: 300 }, { id: 'pow', n: 'Utilise 6 pouvoirs de grue', goal: 6, xp: 250 },
+  { id: 'win', n: 'Réussis 25 chantiers', goal: 25, xp: 350 }, { id: 'duel', n: 'Réussis 5 chantiers en duel', goal: 5, xp: 250 }, { id: 'noel', n: 'Livre 4 chantiers de Noël', goal: 4, xp: 300 }];
+function defisWeek() { const wk = weekKey(); if (!save.defis || save.defis.wk !== wk) { let h = 0; for (const ch of wk) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const pick = [0, 1, 2, 3, 4, 5].sort((a, b) => ((a * 7 + h) % 11) - ((b * 7 + h) % 11)).slice(0, 3); save.defis = { wk, ids: pick.map(i => DEFIS[i].id), n: {}, done: [] }; writeSave(save); } return save.defis; }
+function defiAdd(id, k = 1) { try { if (passEnded()) return; const D = defisWeek(); if (!D.ids.includes(id) || D.done.includes(id)) return; D.n[id] = (D.n[id] || 0) + k; const d = DEFIS.find(q => q.id === id); if (D.n[id] >= d.goal) { D.done.push(id); passAddXp(d.xp); setTimeout(() => toast(`Défi du Pass réussi : ${d.n} · +${d.xp} XP`, '#3cf29b'), 1600); } writeSave(save); } catch (e) {} }
+finish = (prev => function (lvl, res) { prev(lvl, res); try { if (res === 'in' || res === 'perfect') { if (res === 'perfect') defiAdd('pp'); if (lvl && lvl.C && lvl.C.night) defiAdd('nuit'); defiAdd('win'); if (lvl && (lvl.noel || G.noelRun)) defiAdd('noel'); if (G.mode === 'duel') defiAdd('duel'); } } catch (e) {} })(finish);
+g2Use = (prev => function (kind) { const l = L, before = l && l.g2 ? l.g2.pw : 0; prev(kind); try { if (kind === 'pow' && l && l.g2 && l.g2.pw > before) defiAdd('pow'); } catch (e) {} })(g2Use);
+
+// ---------- essai gratuit de la Grue Cathédrale (1 chantier par saison) ----------
+function g2Trial() {
+  if (save.g2trial === PASS.s || save.owned.includes('cathedrale')) return;
+  save.g2trial = PASS.s; G2.trial = { prev: save.crane.tower }; save.crane.tower = 'cathedrale'; if (!save.owned.includes('cathedrale')) save.owned.push('cathedrale'); save.g2trialOwn = 1; writeSave(save); invalidateCrane();
+  const n = Math.max(4, Math.min(save.maxLevel || 4, 19)); G.mode = 'career'; G.runSeed = 0; G.replay = true; G.lives = 3; G.score = 0; G.checkpoint = n; MO = null; startLevel(n); G.screen = 'play';
+  setTimeout(() => toast('Essai : Grue Cathédrale · touche P ou bouton doré pour le Coup de cloche', '#ffd447'), 800);
+}
+function g2TrialEnd() { if (!G2.trial) return; save.crane.tower = G2.trial.prev; if (save.g2trialOwn) { save.owned = save.owned.filter(q => q !== 'cathedrale'); save.g2trialOwn = 0; } G2.trial = null; writeSave(save); invalidateCrane();
+  modal({ title: 'ELLE TE PLAÎT ? 🔔', lines: ['La Grue Cathédrale est à toi dès le palier 1 du Pass Or,', 'avec Le Chef, Nadia, Pépé Marcel et 20 objets exclusifs.'], yes: 'VOIR LE PASS OR', onYes: () => act('g2pass'), no: 'PLUS TARD' }); }
+afterResult = (prev => function () { const t = !!G2.trial; prev(); if (t) { G.screen = 'title'; g2TrialEnd(); } })(afterResult);
+if (save.g2trialOwn && !G2.trial) { save.owned = save.owned.filter(q => q !== 'cathedrale' || (save.pass && save.pass.cg && save.pass.cg.includes(1))); if (save.crane.tower === 'cathedrale' && !save.owned.includes('cathedrale')) save.crane.tower = 'elements'; save.g2trialOwn = 0; writeSave(save); }
+act = (prev => function (id) { if (id === 'g2try') { try { ppTrack('pass_try', passTier()); } catch (e) {} return g2Trial(); } return prev(id); })(act);
+
+// ---------- caisses bonus après le palier 30 ----------
+function bonusReady() { const p = passS(); const over = Math.max(0, p.xp - PASS.tiers * PASS.xp); return Math.floor(over / PASS.xp) - (p.bx || 0); }
+act = (prev => function (id) { if (id === 'g2bonus') { const n = bonusReady(); if (n <= 0) return; const p = passS(); p.bx = (p.bx || 0) + 1; const gold = p.gold; save.coins += gold ? 150 : 50; if (gold) { const r = RENF[Math.floor(Math.random() * 3)]; save.inv[r.id] = (save.inv[r.id] || 0) + 1; } writeSave(save); sfx.perfect(); toast(gold ? 'Caisse bonus : +150 pièces + 1 renfort' : 'Caisse bonus : +50 pièces', '#ffd447'); return; } return prev(id); })(act);
+
+// ---------- écran du Pass : défis, essai, mon style, bonus ----------
+drawPass = (prev => function () {
+  prev();
+  const D = defisWeek(), p = passS();
+  // défis de la semaine (bas de l'écran)
+  fillR(0, 930, W, 150, 'rgba(8,12,24,.0)');
+  txt('DÉFIS DE LA SEMAINE', 210, 962, '#3cf29b', 18, 900);
+  D.ids.forEach((id, i) => { const d = DEFIS.find(q => q.id === id), n = Math.min(d.goal, D.n[id] || 0), ok = D.done.includes(id), x = 210 + i * 420, y = 976;
+    rr(x, y, 400, 74, 18); c.fillStyle = ok ? 'rgba(60,242,155,.16)' : 'rgba(255,255,255,.07)'; c.fill(); txt(d.n, x + 18, y + 30, '#fff', 17, 800); txt(ok ? '✓ FAIT' : `+${d.xp} XP`, x + 382, y + 30, ok ? '#3cf29b' : '#ffd447', 16, 900, 'right');
+    rr(x + 18, y + 46, 364, 12, 6); c.fillStyle = 'rgba(0,0,0,.4)'; c.fill(); rr(x + 18, y + 46, Math.max(12, 364 * n / d.goal), 12, 6); c.fillStyle = ok ? '#3cf29b' : '#ffd447'; c.fill(); });
+  // boutons à droite (jusqu'à 3)
+  const rd = passReady(), bn = bonusReady(), B = [];
+  if (rd) B.push(['g2claimall', `TOUT RÉCUPÉRER (${rd})`, 'go']);
+  B.push(['g2cos', '✨ MON STYLE', 'blue']);
+  if (bn > 0) B.push(['g2bonus', `🎁 CAISSE BONUS (${bn})`, 'go']);
+  else if (!p.gold && save.g2trial !== PASS.s && !save.owned.includes('cathedrale')) B.push(['g2try', '🔔 ESSAYER LA CATHÉDRALE', 'buy']);
+  B.forEach(([id, lab, k], i) => smallBtnF(id, 1480, 946 + i * 44, 400, 38, lab, k === 'buy' ? 'go' : k === 'blue' ? 'go' : k, 17));
+})(drawPass);
+// la ligne « tout récupérer » et l'aide passent au-dessus des défis
