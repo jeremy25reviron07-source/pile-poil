@@ -10,6 +10,6 @@ window.PP_CONFIG = {
     p2: 'https://buy.stripe.com/cNi9AS57o1ju7YyazH8k803',        // Sac de pièces · 4,99 €
     p3: 'https://buy.stripe.com/14AdR87fwaU4diS23b8k800',        // Coffre de chantier · 9,99 €
     p4: 'https://buy.stripe.com/bJecN49nE8LWbaK37f8k801',        // Benne de pièces · 19,99 €
-    passor: '',                                                  // Pass Chantier Or · 3,99 € (lien à créer dans Stripe, même réglage de retour que les autres)
+    passor: 'https://buy.stripe.com/00w14mfM20fq92C23b8k805',     // Pass Chantier Or · 3,99 €
   },
 };
