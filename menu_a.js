@@ -19,18 +19,20 @@ function titleMenuA() {
   try { const r = lastCountry(); pays = r === 'fr' ? 'France' : RTHEME[r].name; pays = pays.charAt(0) + pays.slice(1).toLowerCase(); } catch (er) {}
   const st = String(totalStars());
   const lab = `${en ? 'Career' : 'Carrière'}${pays ? ' ' + tr(pays) : ''} · ${en ? 'level' : 'niveau'} ${cur} / 50 · ${tr(trancheName(trancheOf(cur)))}`;
-  // bouton bien visible (retours joueurs : on ne trouvait pas la carrière sur téléphone)
-  const big = en ? 'CHOOSE A LEVEL' : 'CHOISIR UN NIVEAU', small = `${en ? 'Career' : 'Carrière'}${pays ? ' ' + tr(pays) : ''} · ${en ? 'lvl' : 'niv.'} ${cur}/50`;
-  c.font = '900 30px Inter'; const bwT = c.measureText(big).width; c.font = '800 22px Inter'; const swT = c.measureText(small).width + c.measureText(st).width + 60;
-  const wS = Math.max(640, bwT + swT + 170), xS = 960 - wS / 2, hS = 68, yB = yS - 6;
-  const hv = hov(xS, yB, wS, hS); rr(xS, yB, wS, hS, hS / 2); c.fillStyle = hv ? '#3a7bea' : '#2f6fd1'; c.fill(); rr(xS, yB, wS, hS, hS / 2); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
-  rr(xS + 4, yB + 4, wS - 8, hS / 2 - 4, hS / 2 - 4); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill();
-  txt('🗺️', xS + 44, yB + 45, '#fff', 30, 900, 'center'); txt(big, xS + 78, yB + 45, '#fff', 30, 900);
-  const sx = xS + 78 + bwT + 26; rr(sx - 12, yB + 14, wS - (sx - xS) - 50, hS - 28, (hS - 28) / 2); c.fillStyle = 'rgba(8,20,60,.35)'; c.fill();
-  txt(small, sx + 4, yB + 42, '#dbe7ff', 22, 800); c.font = '800 22px Inter'; const sw2 = c.measureText(small).width;
-  icon('star', sx + sw2 + 24, yB + 34, 22, PAL.yellow); txt(st, sx + sw2 + 40, yB + 42, '#fff', 22, 900);
-  icon('chev', xS + wS - 30, yB + 34, 26, '#fff');
-  G.buttons.push({ id: 'career', x: xS, y: yB, w: wS, h: hS });
+  // bouton Carrière bien visible (retours joueurs : on ne la trouvait pas sur téléphone)
+  if (!SVGI.map) SVGI.map = ['M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', 's', 2.2];
+  const xS = 560, wS = 800, hS = 84, yB = yS - 10, d = relief(xS, yB, wS, hS, CARD.blue[0], CARD.blue[1], hS / 2, 8), yC = yB + d;
+  const IB = 62; rr(xS + 12, yC + 11, IB, IB, IB / 2); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); icon('map', xS + 12 + IB / 2, yC + 11 + IB / 2, 36, '#fff');
+  T(en ? 'CAREER' : 'CARRIÈRE', xS + 96, yC + 44, '#fff', 38);
+  txt(`${en ? 'Choose a level' : 'Choisir un niveau'}${pays ? ' · ' + tr(pays) : ''}`, xS + 98, yC + 70, 'rgba(255,255,255,.85)', 20, 800);
+  // progression : niveau + barre + étoiles
+  const px = xS + wS - 330, pw = 200;
+  txt(`${en ? 'LVL' : 'NIV.'} ${cur}/50`, px, yC + 36, '#fff', 22, 900);
+  icon('star', px + pw - 46, yC + 28, 22, PAL.yellow); txt(st, px + pw - 32, yC + 36, '#fff', 22, 900);
+  rr(px, yC + 50, pw, 14, 7); c.fillStyle = 'rgba(8,20,70,.45)'; c.fill();
+  rr(px, yC + 50, Math.max(14, pw * Math.min(1, cur / 50)), 14, 7); c.fillStyle = lg(px, 0, px + pw, 0, [[0, '#ffe066'], [1, '#ffa41a']]); c.fill();
+  const cx = xS + wS - 52 + Math.sin(t * 3) * 3; ell(cx, yC + hS / 2, 26, 26, 'rgba(255,255,255,.22)'); icon('chev', cx + 2, yC + hS / 2, 30, '#fff');
+  G.buttons.push({ id: 'career', x: xS, y: yB, w: wS, h: hS + 8 });
   // ---- bannière de l'évènement (Noël…) ----
   if (ev) {
     const [id, col, ic, title, sub, badge] = ev, xE = 460, wE = 1000, hE = 118, d = relief(xE, yE, wE, hE, CARD[col][0], CARD[col][1], RAD, 10);
