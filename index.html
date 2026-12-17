@@ -15457,7 +15457,7 @@ const POWERS = {
   ancrage: { n: 'Ancrage', em: '⚓', d: 'Coupe le vent pendant 4 s', fx: { calm: 4 } },
   visee: { n: 'Visée laser', em: '🔴', d: 'Laser de visée 3 s pour ce lancer', fx: { aim: 3 } },
   contrepoids: { n: 'Main lourde', em: '🏋️', d: 'Ralenti 3 s et charge figée 2 s', fx: { slow: 3, still: 2 } },
-  cloche: { n: 'Coup de cloche', em: '🔔', d: 'Fige le balancement ET coupe le vent 3 s', fx: { still: 3, calm: 3 } },
+  cloche: { n: 'Coup de cloche', em: '🔔', d: 'Fige la charge et coupe le vent 3 s, avec un éclair de visée', fx: { still: 3, calm: 3, aim: 1 } },
   neon: { n: 'Vision néon', em: '💡', d: 'Laser de visée 2,5 s pour ce lancer', fx: { aim: 2.5 } },
 };
 const CR_POW = { elements: 'reglage', treillis: 'reglage', automontante: 'stabil', flattop: 'turbo', xxl: 'ancrage', telescopique: 'visee', superlift: 'contrepoids', cathedrale: 'cloche', neon: 'neon' };
@@ -15467,7 +15467,7 @@ CRANES.tower.push(
   { id: 'neon', name: 'Grue Néon de nuit', st: [4.5, 3.5, 3.5], req: 1, price: 0, pass: 'neon',
     desc: 'Structure noire entièrement soulignée de néons roses, cyan et violets. Faite pour les chantiers de nuit : le pouvoir allume un laser de visée pendant 2,5 s.' },
   { id: 'cathedrale', name: 'Grue Cathédrale', st: [4, 4.5, 4], req: 1, price: 0, pass: 'cathedrale',
-    desc: 'Pilier gothique aux vitraux, flèche en arcades dorées, rosace et lanterne, en hommage à la cathédrale de Rouen. La grue la plus précise du jeu : son coup de cloche fige la charge.' });
+    desc: 'Pilier gothique aux vitraux, flèche en arcades dorées, rosace et lanterne, en hommage à la cathédrale de Rouen. La grue la plus complète du jeu : son coup de cloche fige la charge, coupe le vent et éclaire la visée.' });
 Object.assign(CR_CAP, { neon: 9, cathedrale: 12 });
 Object.assign(CR_SIG, { neon: 'Vive et précise, reine des chantiers de nuit', cathedrale: 'Légendaire : stable, précise, presque insensible au vent' });
 const SK_PASS = [
