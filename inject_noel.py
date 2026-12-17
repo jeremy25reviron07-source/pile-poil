@@ -78,3 +78,9 @@ n = "const tip = lv < 10 ? `Ta ${m.name.replace(/^Grue /, 'grue ')} est au nivea
 if n not in s: s = s.replace(o, n)
 assert n in s
 open('index.html','w').write(s)
+
+o = "['N', AU.music ? 'Musique' : 'Musique coupée']];"
+n = "['N', AU.music ? 'Musique' : 'Musique coupée'], ...(typeof g2Unlocked === 'function' && g2Unlocked() && g2Can() ? [['P', 'Pouvoir de la grue'], ['1 2 3', 'Renforts']] : [])];"
+if n not in s: s = s.replace(o, n)
+assert n in s
+open('index.html','w').write(s)

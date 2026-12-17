@@ -3384,7 +3384,7 @@ drawVictory = withSoundBtns(drawVictory); drawPause = withSoundBtns(drawPause); 
 // barre des commandes : ajoute la touche N pour la musique
 controlsBar = function () {
   if (TOUCH) return;
-  const items = [['← →', 'Déplacer'], ['↑ ↓', 'Câble'], ['ESPACE maintenu', 'Puissance'], ['ESPACE relâché', 'Lâcher'], ['ÉCHAP', 'Pause'], ['M', AU.sound ? 'Sons' : 'Sons coupés'], ['N', AU.music ? 'Musique' : 'Musique coupée']];
+  const items = [['← →', 'Déplacer'], ['↑ ↓', 'Câble'], ['ESPACE maintenu', 'Puissance'], ['ESPACE relâché', 'Lâcher'], ['ÉCHAP', 'Pause'], ['M', AU.sound ? 'Sons' : 'Sons coupés'], ['N', AU.music ? 'Musique' : 'Musique coupée'], ...(typeof g2Unlocked === 'function' && g2Unlocked() && g2Can() ? [['P', 'Pouvoir de la grue'], ['1 2 3', 'Renforts']] : [])];
   let total = 0; const ws = items.map(([k, l]) => { c.font = '900 18px Inter'; const kw = c.measureText(k).width + 28; c.font = '700 20px Inter'; const lw = c.measureText(l).width; total += kw + lw + 34; return [kw, lw]; });
   let x = 960 - total / 2; rr(x - 16, 1004, total + 12, 56, 22); c.fillStyle = 'rgba(12,18,32,.74)'; c.fill();
   items.forEach(([k, l], i) => { const [kw, lw] = ws[i]; rr(x, 1015, kw, 34, 8); c.fillStyle = 'rgba(255,255,255,.92)'; c.fill(); txt(k, x + kw / 2, 1039, '#121a2c', 18, 900, 'center'); txt(l, x + kw + 10, 1040, '#e6eef8', 20, 700); x += kw + lw + 34; });
@@ -9714,7 +9714,7 @@ controlsBar = function () {
   if (TOUCH) return;
   if (!save.keysSeen && G.screen === 'play') { save.keysSeen = true; writeSave(save); KEYS.open = true; KEYS.autoUntil = G.t + 8; }   // première partie : ouvert 8 s
   if (KEYS.autoUntil && G.t > KEYS.autoUntil) { KEYS.open = false; KEYS.autoUntil = 0; }
-  const items = [['← →', 'Déplacer'], ['↑ ↓', 'Câble'], ['ESPACE maintenu', 'Puissance'], ['ESPACE relâché', 'Lâcher'], ['ÉCHAP', 'Pause'], ['M', AU.sound ? 'Sons' : 'Sons coupés'], ['N', AU.music ? 'Musique' : 'Musique coupée']];
+  const items = [['← →', 'Déplacer'], ['↑ ↓', 'Câble'], ['ESPACE maintenu', 'Puissance'], ['ESPACE relâché', 'Lâcher'], ['ÉCHAP', 'Pause'], ['M', AU.sound ? 'Sons' : 'Sons coupés'], ['N', AU.music ? 'Musique' : 'Musique coupée'], ...(typeof g2Unlocked === 'function' && g2Unlocked() && g2Can() ? [['P', 'Pouvoir de la grue'], ['1 2 3', 'Renforts']] : [])];
   const bx = 76, by = 1008, r = 34, hv = hov(bx - r, by - r, 2 * r, 2 * r);
   if (KEYS.open) {
     const ph = 40 + items.length * 48, px = 36, py = by - r - 16 - ph, pw = 380;
@@ -15440,6 +15440,7 @@ finish = (prev => function (lvl, res) {
 const G2 = { st: 'une', pp: 0, from: 'title', flash: null };
 const g2Can = () => (isCareer() || !!G.noelRun || !!G.hwRun) && G.mode !== 'live';
 const g2Lang = () => save.lang === 'en';
+const g2Unlocked = () => (save.maxLevel || 1) >= 4 || !!G.noelRun || !!G.hwRun;   // débloqué au niveau 4 : le début reste simple
 
 // ---------- 1. raretés ----------
 const RAR = {
@@ -15452,12 +15453,12 @@ const CR_RAR = { elements: 'C', treillis: 'C', automontante: 'R', flattop: 'R', 
 const POWERS = {
   reglage: { n: 'Réglage fin', em: '📐', d: 'Zone « parfait » +60 % pour ce chantier', fx: { prec: 1 } },
   stabil: { n: 'Lest express', em: '🪨', d: 'Fige le balancement pendant 3 s', fx: { still: 3 } },
-  turbo: { n: 'Chariot turbo', em: '⚡', d: 'Chariot ×1,7 et balayage ralenti pendant 5 s', fx: { turbo: 5 } },
+  turbo: { n: 'Coup de frein', em: '⚡', d: 'Le balayage ralentit fort pendant 3 s : visée facile', fx: { turbo: 3 } },
   ancrage: { n: 'Ancrage', em: '⚓', d: 'Coupe le vent pendant 4 s', fx: { calm: 4 } },
-  visee: { n: 'Visée laser', em: '🔴', d: 'Laser de visée pour ce lancer', fx: { aim: 1 } },
-  contrepoids: { n: 'Contrepoids', em: '🏋️', d: 'Plus aucun vent jusqu\'à la pose', fx: { calm: 9, still: 1.5 } },
-  cloche: { n: 'Coup de cloche', em: '🔔', d: 'Fige le balancement ET le vent 2,5 s', fx: { still: 2.5, calm: 2.5 } },
-  neon: { n: 'Vision néon', em: '💡', d: 'Laser de visée + ralenti 2 s', fx: { aim: 1, slow: 2 } },
+  visee: { n: 'Visée laser', em: '🔴', d: 'Laser de visée 3 s pour ce lancer', fx: { aim: 3 } },
+  contrepoids: { n: 'Main lourde', em: '🏋️', d: 'Ralenti 3 s et charge figée 2 s', fx: { slow: 3, still: 2 } },
+  cloche: { n: 'Coup de cloche', em: '🔔', d: 'Fige le balancement ET coupe le vent 3 s', fx: { still: 3, calm: 3 } },
+  neon: { n: 'Vision néon', em: '💡', d: 'Laser de visée 2,5 s pour ce lancer', fx: { aim: 2.5 } },
 };
 const CR_POW = { elements: 'reglage', treillis: 'reglage', automontante: 'stabil', flattop: 'turbo', xxl: 'ancrage', telescopique: 'visee', superlift: 'contrepoids', cathedrale: 'cloche', neon: 'neon' };
 
@@ -15524,9 +15525,9 @@ function star5(x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a 
 // ---------- 4. grutiers ----------
 const GRUTIERS = [
   { id: 'leo', n: 'Léo', r: 'C', t: 'Motivé', d: '+10 % d\'XP de Pass', how: 'Offert', skin: '#e3ae86', helm: '#f3f5f7', vest: '#ff7a1a' },
-  { id: 'lucie', n: 'Lucie', r: 'R', t: 'Œil de vent', d: 'Vent −20 % sur ses chantiers', price: 1500, skin: '#c98d6b', helm: '#ffd21a', vest: '#2f6fd1', hair: '#3a2416', long: 1 },
-  { id: 'momo', n: 'Momo', r: 'R', t: 'Main sûre', d: 'Balancement −15 %', price: 1500, pass: 'f10', skin: '#8a5a3c', helm: '#3cf29b', vest: '#1f3a5f' },
-  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +25 %', price: 4000, pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
+  { id: 'lucie', n: 'Lucie', r: 'R', t: 'Œil de vent', d: 'Vent −40 % et rafales −60 %', price: 1500, skin: '#c98d6b', helm: '#ffd21a', vest: '#2f6fd1', hair: '#3a2416', long: 1 },
+  { id: 'momo', n: 'Momo', r: 'R', t: 'Main sûre', d: 'Balancement −40 %', price: 1500, pass: 'f10', skin: '#8a5a3c', helm: '#3cf29b', vest: '#1f3a5f' },
+  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +50 %, pose plus tolérante', price: 4000, pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
   { id: 'nadia', n: 'Nadia', r: 'E', t: 'Double tour', d: 'Pouvoir de la grue utilisable 2 fois', pass: 'f20', skin: '#b07a55', helm: '#ff3fb4', vest: '#2a2650', hair: '#120c0a', long: 1 },
   { id: 'marcel', n: 'Pépé Marcel', r: 'L', t: 'Vieux briscard', d: '+1 vie à chaque checkpoint', pass: 'g30', skin: '#f0c4a0', helm: '#e8b923', vest: '#7a1d2a', mous: 1 },
 ];
@@ -15546,12 +15547,12 @@ function grPortrait(g, x, y, s, dim) {
   fillR(-3, -40, 6, 22, 'rgba(0,0,0,.15)');
   c.restore();
 }
-gotoCheckpointScreen = (prev => function (n) { prev(n); try { if (isCareer() && grEq('marcel')) G.lives += 1; } catch (e) {} })(gotoCheckpointScreen);
+gotoCheckpointScreen = (prev => function (n) { const rp = G.replay; prev(n); try { if (!rp && isCareer() && grEq('marcel')) G.lives += 1; } catch (e) {} })(gotoCheckpointScreen);
 
 // ---------- 5 & 6. pouvoirs et renforts en jeu ----------
 const RENF = [
   { id: 'ralenti', n: 'Ralenti', em: '⏱️', col: '#3f8cff', d: 'Tout ralentit pendant 4 s', key: '1', fx: { slow: 4 }, p: [120, 500, 1350] },
-  { id: 'viseur', n: 'Viseur', em: '🎯', col: '#17b56b', d: 'Laser de visée pour ce lancer', key: '2', fx: { aim: 1 }, p: [150, 600, 1600] },
+  { id: 'viseur', n: 'Viseur', em: '🎯', col: '#17b56b', d: 'Laser de visée 6 s pour ce lancer', key: '2', fx: { aim: 6 }, p: [150, 600, 1600] },
   { id: 'aimant', n: 'Aimant', em: '🧲', col: '#ff7a2f', d: 'Attire la charge vers la fouille', key: '3', fx: { mag: 1 }, p: [200, 800, 2100] },
 ];
 const PACK_Q = [1, 5, 15];
@@ -15561,9 +15562,9 @@ function g2PowMax() { return grEq('nadia') ? 2 : 1; }
 function g2Apply(lvl, fx) {
   const f = g2(lvl);
   if (fx.prec && !f.prec) { f.prec = true; lvl.perfK = (lvl.perfK || .3) * 1.6; lvl.tolK = (lvl.tolK || 1) * 1.15; }
-  if (fx.aim) { f.aim = true; lvl.lzBat = Math.max(lvl.lzBat || 0, 6); }
+  if (fx.aim) { f.aim = true; lvl.lzBat = Math.max(lvl.lzBat || 0, fx.aim); }
   if (fx.mag) f.mag = true;
-  if (fx.turbo && !(f.t.turbo > 0)) { f.tb = { m: lvl.manK || 1, s: lvl.cr ? lvl.cr.speedK : 1 }; lvl.manK = (lvl.manK || 1) * 1.7; if (lvl.cr) lvl.cr.speedK *= .55; }
+  if (fx.turbo && !(f.t.turbo > 0)) { f.tb = { m: lvl.manK || 1, s: lvl.cr ? lvl.cr.speedK : 1 }; if (lvl.cr) lvl.cr.speedK *= .35; }
   if (fx.calm && !(f.t.calm > 0)) { f.w0 = { w: lvl.C.wind, wb: lvl.windBase, g: lvl.gust }; lvl.C.wind = 0; if (lvl.windBase !== undefined) lvl.windBase = 0; lvl.gust = null; }
   if (fx.slow && !(f.t.slow > 0)) { f.gk = lvl.gaugeK || 1; lvl.gaugeK = f.gk * .45; }
   ['still', 'calm', 'slow', 'turbo'].forEach(k => { if (fx[k]) f.t[k] = Math.max(f.t[k] || 0, fx[k]); });
@@ -15591,7 +15592,7 @@ updateFlight = (prev => function (lvl, dt) {
   const r = prev(lvl, dt * g2Slow(lvl)); if (f.t.calm > 0) lvl.C.wind = 0;
   const fl = lvl.fly; if (f.mag && fl && lvl.target) {   // l'aimant corrige la trajectoire, mais pas tout (360 px/s max)
     const tx = lvl.target.x + lvl.target.w / 2, ttg = Math.max(.12, (GY - fl.y) / Math.max(260, fl.vy)), want = (tx - fl.x) / ttg;
-    const dv = clamp(want - fl.vx, -900, 900) * Math.min(1, 2.4 * dt), room = 360 - (f.magV || 0), use = clamp(dv, -room, room);
+    const dv = clamp(want - fl.vx, -900, 900) * Math.min(1, 2.4 * dt), room = 450 - (f.magV || 0), use = clamp(dv, -room, room);
     if (room > 0) { fl.vx += use; f.magV = (f.magV || 0) + Math.abs(use); }
   }
   return r;
@@ -15599,7 +15600,7 @@ updateFlight = (prev => function (lvl, dt) {
 laserOn = (prev => function () { return prev() || !!(L && L.g2 && L.g2.aim && G.screen === 'play'); })(laserOn);
 
 function g2Use(kind) {
-  const lvl = L; if (!lvl || G.screen !== 'play' || G.paused || MO || !g2Can() || lvl.C.t === 5) return;
+  const lvl = L; if (!lvl || G.screen !== 'play' || G.paused || MO || !g2Can() || lvl.C.t === 5 || G.tuto || !g2Unlocked()) return;
   const f = g2(lvl);
   if (kind === 'pow') {
     if (lvl.phase !== 'hang' || f.pw >= g2PowMax()) return;
@@ -15623,22 +15624,34 @@ addEventListener('keydown', e => {
 });
 act = (prev => function (id) { if (id.startsWith('g2u_')) { g2Use(id.slice(4)); return; } return prev(id); })(act);
 
-// barre d'actions en jeu (pouvoir + 3 renforts)
+// barre d'actions en jeu (pouvoir + 3 renforts) — boutons précalculés (ombres et émojis coûtent cher à chaque image)
+const G2_SPR = new Map();
+function g2Sprite(it, cell, badge, act2) {
+  const key = [it.k, it.em, cell, badge, !!it.ok, act2, it.lab].join('|'); let k = G2_SPR.get(key); if (k) return k;
+  if (G2_SPR.size > 80) G2_SPR.clear();
+  k = document.createElement('canvas'); k.width = cell + 60; k.height = cell + 60;
+  onCanvas(k, () => { c.translate(30, 30); const cx = cell / 2, cy = cell / 2, R = it.big ? cell / 2 : 22;
+    c.globalAlpha = it.ok || act2 ? 1 : .45;
+    withShadow(it.ok && it.big ? 'rgba(255,190,40,.85)' : 'rgba(0,0,0,.45)', it.ok && it.big ? 24 : 10, 0, 4, () => { rr(0, 0, cell, cell, R); c.fillStyle = it.big ? rg(cx, cy - 10, 6, cell * .7, [[0, '#fff3c0'], [.55, '#ffb300'], [1, '#b36b00']]) : it.col; c.fill(); });
+    rr(0, 0, cell, cell, R); c.strokeStyle = act2 ? '#3cf29b' : 'rgba(255,255,255,.55)'; c.lineWidth = act2 ? 5 : 2.5; c.stroke();
+    c.font = `${Math.round(cell * .5)}px 'Noto Color Emoji', 'Apple Color Emoji', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(it.em, cx, cy + 2); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    c.globalAlpha = 1;
+    if (badge) { rr(cell - 34, -10, 44, 26, 13); c.fillStyle = '#0b1020'; c.fill(); txt(badge, cell - 12, 9, '#fff', 16, 900, 'center'); }
+    if (it.lab) { rr(-6, cell - 20, 26, 26, 8); c.fillStyle = 'rgba(255,255,255,.92)'; c.fill(); txt(it.lab, 7, cell - 1, '#121a2c', 16, 900, 'center'); }
+  });
+  G2_SPR.set(key, k); return k;
+}
 function g2Bar(lvl) {
-  if (!g2Can() || !lvl || lvl.C.t === 5 || G.paused || lvl.phase === 'done' || (G.tuto && !(save.maxLevel > 2))) return;
+  if (!g2Can() || !lvl || lvl.C.t === 5 || G.paused || lvl.phase === 'done' || G.tuto || !g2Unlocked()) return;
+  if (!save.g2seen) { save.g2seen = 1; writeSave(save); setTimeout(() => toast(TOUCH ? 'Nouveau : le pouvoir de ta grue (bouton doré) et tes renforts !' : 'Nouveau : touche P = pouvoir de ta grue · 1 2 3 = renforts', '#ffd447'), 600); }
   const f = g2(lvl), ph = lvl.phase, touch = TOUCH, k = touch ? (window.CROP || 0) : 0;
-  const cell = touch ? 100 : 86, gap = 12, x0 = touch ? 1880 - 2 * cell - gap : 40, y0 = (touch ? 236 : 330) + k;
+  const cell = touch ? 100 : 74, gap = 10, x0 = touch ? 1880 - 2 * cell - gap : 40, y0 = (touch ? 236 : 330) + k;
   const { id, p } = g2Pow(lvl), pwLeft = g2PowMax() - f.pw, pwOk = ph === 'hang' && pwLeft > 0;
   const items = [{ k: 'pow', em: p.em, col: '#ffb300', ok: pwOk, n: pwLeft, lab: touch ? '' : 'P', big: 1 }].concat(RENF.map(r => ({ k: r.id, em: r.em, col: r.col, n: (save.inv || {})[r.id] || 0, ok: !f.used[r.id] && ((save.inv || {})[r.id] || 0) > 0 && (r.id === 'aimant' ? (ph === 'hang' || ph === 'fly') : ph === 'hang'), on: f.used[r.id], lab: touch ? '' : r.key })));
   items.forEach((it, i) => {
-    const x = x0 + (i % 2) * (cell + gap), y = y0 + Math.floor(i / 2) * (cell + gap), cx = x + cell / 2, cy = y + cell / 2, act2 = it.k === 'pow' ? (lvl.g2 && (lvl.g2.t.still > 0 || lvl.g2.t.calm > 0 || lvl.g2.t.turbo > 0 || lvl.g2.prec)) : it.on;
-    c.save(); c.globalAlpha = it.ok || act2 ? 1 : .5;
-    withShadow(it.ok && it.big ? 'rgba(255,190,40,.8)' : 'rgba(0,0,0,.45)', it.ok && it.big ? 26 + 8 * Math.sin(G.t * 5) : 12, 0, 4, () => { rr(x, y, cell, cell, it.big ? cell / 2 : 24); c.fillStyle = it.big ? rg(cx, cy - 10, 6, cell * .7, [[0, '#fff3c0'], [.55, '#ffb300'], [1, '#b36b00']]) : it.col; c.fill(); });
-    rr(x, y, cell, cell, it.big ? cell / 2 : 24); c.strokeStyle = act2 ? '#3cf29b' : 'rgba(255,255,255,.55)'; c.lineWidth = act2 ? 5 : 2.5; c.stroke();
-    c.font = `${Math.round(cell * .5)}px 'Noto Color Emoji', 'Apple Color Emoji', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(it.em, cx, cy + 2); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-    const badge = it.k === 'pow' ? (pwLeft > 1 ? '×' + pwLeft : '') : '×' + it.n; if (badge) { rr(x + cell - 40, y - 8, 46, 28, 14); c.fillStyle = '#0b1020'; c.fill(); txt(badge, x + cell - 17, y + 12, '#fff', 17, 900, 'center'); }
-    if (it.lab) { rr(x - 6, y + cell - 22, 28, 28, 8); c.fillStyle = 'rgba(255,255,255,.92)'; c.fill(); txt(it.lab, x + 8, y + cell - 1, '#121a2c', 17, 900, 'center'); }
-    c.restore();
+    const x = x0 + (i % 2) * (cell + gap), y = y0 + Math.floor(i / 2) * (cell + gap), act2 = it.k === 'pow' ? !!(lvl.g2 && (lvl.g2.t.still > 0 || lvl.g2.t.calm > 0 || lvl.g2.t.turbo > 0 || lvl.g2.t.slow > 0 || lvl.g2.prec || lvl.g2.aim)) : !!it.on;
+    const badge = it.k === 'pow' ? (pwLeft > 1 ? '×' + pwLeft : '') : '×' + it.n, spr = g2Sprite(it, cell, badge, act2);
+    c.drawImage(spr, x - 30, y - 30);
     G.buttons.unshift({ id: 'g2u_' + it.k, x: x - 6, y: y - 6, w: cell + 12, h: cell + 12 });
   });
   if (!touch) { const t = `${p.n}`; txt(t, x0, y0 + 2 * cell + gap + 30, '#ffe27a', 17, 900); }
@@ -15658,11 +15671,26 @@ startLevel = (prev => function (n) {
 buildLevel = (prev => function (n) {
   const lvl = prev(n); if (!g2Can() || lvl.C.t === 5) return lvl;
   const g = save.grutier;
-  if (g === 'lucie') { lvl.C.wind *= .8; if (lvl.windBase !== undefined) lvl.windBase *= .8; if (lvl.gust) lvl.gust.amp *= .8; }
-  if (g === 'momo') { lvl.C.swing *= .85; lvl.th *= .85; }
-  if (g === 'chef') lvl.perfK = (lvl.perfK || .3) * 1.25;
+  if (g === 'lucie') { lvl.C.wind *= .6; if (lvl.windBase !== undefined) lvl.windBase *= .6; if (lvl.gust) lvl.gust.amp *= .4; }
+  if (g === 'momo') { lvl.C.swing *= .6; lvl.th *= .6; }
+  if (g === 'chef') { lvl.perfK = (lvl.perfK || .3) * 1.5; lvl.tolK = (lvl.tolK || 1) * 1.15; }
   return lvl;
 })(buildLevel);
+
+
+// ---------- comptes : sauvegardes venues d'une ancienne version (améliorations sur 3) et fusion des nouveautés ----------
+function g2Up(o) { if (o && typeof o === 'object' && !o.g2) { o.clvl = o.clvl || {}; for (const k in o.clvl) o.clvl[k] = Math.min(G2_MAX, (o.clvl[k] || 0) * 3); o.g2 = { v: 1 }; } return o; }
+mergeSaves = (prev => function (local, remote, baseCoins) {
+  g2Up(local); g2Up(remote); const m = prev(local, remote, baseCoins); m.g2 = { v: 1 };
+  const li = local.inv || {}, ri = remote.inv || {}; m.inv = {}; RENF.forEach(r => { m.inv[r.id] = Math.max(li[r.id] || 0, ri[r.id] || 0); });
+  m.grutiers = [...new Set([...(remote.grutiers || ['leo']), ...(local.grutiers || [])])]; m.grutier = local.grutier || remote.grutier || 'leo';
+  const lp = local.pass, rp = remote.pass;
+  if (lp || rp) { const a = lp && lp.s === PASS.s ? lp : null, b = rp && rp.s === PASS.s ? rp : null;
+    if (a || b) { const x = a || b, y = (a && b) ? b : null; m.pass = { s: PASS.s, xp: Math.max(x.xp || 0, y ? y.xp || 0 : 0), gold: !!(x.gold || (y && y.gold)), cf: [...new Set([...(x.cf || []), ...(y ? y.cf || [] : [])])], cg: [...new Set([...(x.cg || []), ...(y ? y.cg || [] : [])])] }; } }
+  m.g2free = Object.assign({}, remote.g2free || {}, local.g2free || {}); m.g2seen = local.g2seen || remote.g2seen;
+  return m;
+})(mergeSaves);
+importSave = (prev => function (remote) { g2Up(remote); const r = prev(remote); save.inv = save.inv || { ralenti: 1, viseur: 1, aimant: 1 }; save.grutiers = save.grutiers || ['leo']; save.grutier = save.grutier || 'leo'; if (!save.g2) save.g2 = { v: 1 }; return r; })(importSave);
 
 // ---------- 7. PASS CHANTIER ----------
 const PASS = { s: 1, from: '2026-12-17', to: '2027-01-17', tiers: 30, xp: 250, coinsGold: 4500, euros: '3,99 €' };
@@ -15721,7 +15749,7 @@ purchaseInfo = (prev => function (id) {
 function passPayEuro() {
   const link = SHOP_LINKS.passor;
   if (!SHOP_OPEN || !link || DEMO) return modal({ title: 'PASS OR · ' + PASS.euros, lines: ['Le paiement par carte arrive très bientôt.', `En attendant, le Pass Or s'obtient avec ${PASS.coinsGold.toLocaleString('fr-FR')} pièces.`], yes: 'AVEC MES PIÈCES', onYes: () => act('g2pass_coins'), no: 'PLUS TARD' });
-  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef,', '2 peintures, 40 renforts et 11 000 pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
+  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef,', '2 peintures, 51 renforts et 5 400 pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
     onYes: () => { const u = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(save.pid); if (window.top !== window) { const w = window.open(u, '_blank'); if (w) return; } location.href = u; } });
 }
 act = (prev => function (id) {
@@ -15913,10 +15941,10 @@ function shopUne() {
   const p = passS();
   // Pass Or : la grande vitrine
   rr(80, 200, 1100, 560, 30); c.fillStyle = lg(80, 200, 1180, 760, [[0, '#6a35e6'], [1, '#21114f']]); c.fill(); rr(80, 200, 1100, 560, 30); c.strokeStyle = '#ffd447'; c.lineWidth = 3; c.stroke();
-  c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(560, 300, 620, 460, rg(870, 640, 20, 420, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 0, 0, 1900, 880, 520, 300, 1900 * .36, 880 * .36); c.restore();
+  c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(80, 200, 1100, 560, rg(960, 600, 20, 380, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1860, 880, 720, 330, 1860 * .245, 880 * .245); c.restore();
   rarChip('L', 110, 226); txt(`SAISON ${PASS.s} · ${passDays()} JOURS RESTANTS`, 290, 249, '#e3d9ff', 17, 900);
   T('PASS CHANTIER OR', 110, 330, '#fff', 64);
-  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel et Le Chef', '2 peintures exclusives · 40 renforts', '11 000 pièces sur la saison · +5 paliers tout de suite'];
+  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel et Le Chef', '2 peintures exclusives · 51 renforts', '5 400 pièces sur la saison · +5 paliers tout de suite'];
   pts.forEach((s, i) => { txt('✓', 112, 392 + i * 44, '#3cf29b', 24, 900); txt(s, 146, 392 + i * 44, '#fff', 22, 800); });
   if (p.gold) smallBtn('g2pass', 110, 600, 420, 76, '✓ ACTIVÉ · VOIR LE PASS', 'go');
   else { smallBtn('g2gold', 110, 600, 300, 76, PASS.euros, 'buy'); rr(426, 600, 260, 76, 38); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(466, 638, 16); txt(PASS.coinsGold.toLocaleString('fr-FR'), 570, 648, '#ffd447', 28, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 426, y: 600, w: 260, h: 76 }); }
@@ -15956,20 +15984,25 @@ function shopRenforts() {
 }
 purchaseInfo = (prev => function (id) { if (id === 'g2kit') return { name: 'Caisse à outils · 5 Ralenti + 5 Viseur + 5 Aimant', price: 1650 }; return prev(id); })(purchaseInfo);
 act = (prev => function (id) { if (id === 'g2kit' && SH.confirmed) { if (save.coins < 1650) return; save.coins -= 1650; RENF.forEach(r => save.inv[r.id] = (save.inv[r.id] || 0) + 5); writeSave(save); sfx.perfect(); toast('Caisse à outils : +5 de chaque renfort', '#3cf29b'); return; } return prev(id); })(act);
-act = (prev => function (id) { if (id === 'shop' && G.screen !== 'shop') G2.st = G.screen === 'garage' ? G2.st : 'une'; return prev(id); })(act);
+act = (prev => function (id) { if (id === 'shop' && G.screen !== 'shop') G2.st = G.screen === 'garage' ? 'pieces' : 'une'; return prev(id); })(act);
 
-// ---------- 10. ACCUEIL : carte du Pass ----------
+// ---------- 10. ACCUEIL : carte du Pass (précalculée : redessinée seulement quand elle change) ----------
+let G2_CARD = null, G2_CARDK = '';
 drawTitle = (prev => function () {
   prev();
   try { if (!window.MENU_A || G.screen !== 'title' || passEnded()) return;
-    const p = passS(), t = passTier(), rd = passReady(), x = 1620, y = 420, w = 260, h = 210, hv = hov(x, y, w, h);
-    withShadow('rgba(0,0,0,.45)', 24, 0, 8, () => { rr(x, y, w, h, 28); c.fillStyle = lg(x, y, x + w, y + h, [[0, '#6a35e6'], [1, '#24135e']]); c.fill(); });
-    rr(x, y, w, h, 28); c.strokeStyle = hv ? '#fff' : '#ffd447'; c.lineWidth = hv ? 4 : 2.5; c.stroke();
-    c.save(); rr(x, y, w, h, 28); c.clip(); fillR(x, y + 60, w, 90, rg(x + w / 2, y + 140, 5, 150, [[0, 'rgba(255,200,80,.45)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 0, 0, 1900, 880, x + 6, y + 50, 250, 116); c.restore();
-    T('PASS CHANTIER', x + 20, y + 44, '#ffd447', 28);
-    rr(x + 20, y + 150, w - 40, 16, 8); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(); const into = t >= PASS.tiers ? 1 : (p.xp - t * PASS.xp) / PASS.xp; rr(x + 20, y + 150, Math.max(16, (w - 40) * into), 16, 8); c.fillStyle = '#ffd447'; c.fill();
-    txt(`Palier ${t}/${PASS.tiers}`, x + 20, y + 192, '#fff', 20, 900); txt(`${passDays()} j`, x + w - 20, y + 192, '#cbb8ff', 18, 800, 'right');
-    if (rd) sideBadge(x + w - 10, y + 10, String(rd));
+    const p = passS(), t = passTier(), rd = passReady(), x = 1620, y = 420, w = 260, h = 210, hv = hov(x, y, w, h), into = t >= PASS.tiers ? 1 : (p.xp - t * PASS.xp) / PASS.xp;
+    const key = [t, Math.round(into * 40), rd, passDays(), hv, save.lang].join('|');
+    if (key !== G2_CARDK || !G2_CARD) { G2_CARDK = key; G2_CARD = G2_CARD || document.createElement('canvas'); G2_CARD.width = w + 60; G2_CARD.height = h + 60;
+      onCanvas(G2_CARD, () => { c.clearRect(0, 0, w + 60, h + 60); c.translate(30 - x, 30 - y);
+        withShadow('rgba(0,0,0,.45)', 24, 0, 8, () => { rr(x, y, w, h, 28); c.fillStyle = lg(x, y, x + w, y + h, [[0, '#6a35e6'], [1, '#24135e']]); c.fill(); });
+        rr(x, y, w, h, 28); c.strokeStyle = hv ? '#fff' : '#ffd447'; c.lineWidth = hv ? 4 : 2.5; c.stroke();
+        c.save(); rr(x, y, w, h, 28); c.clip(); fillR(x, y + 60, w, 90, rg(x + w / 2, y + 140, 5, 150, [[0, 'rgba(255,200,80,.45)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 0, 0, 1900, 880, x + 6, y + 50, 250, 116); c.restore();
+        T('PASS CHANTIER', x + 20, y + 44, '#ffd447', 28);
+        rr(x + 20, y + 150, w - 40, 16, 8); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(); rr(x + 20, y + 150, Math.max(16, (w - 40) * into), 16, 8); c.fillStyle = '#ffd447'; c.fill();
+        txt(`Palier ${t}/${PASS.tiers}`, x + 20, y + 192, '#fff', 20, 900); txt(`${passDays()} j`, x + w - 20, y + 192, '#cbb8ff', 18, 800, 'right');
+      }); }
+    c.drawImage(G2_CARD, x - 30, y - 30); if (rd) sideBadge(x + w - 10, y + 10, String(rd));
     G.buttons.unshift({ id: 'g2pass', x, y, w, h });
   } catch (e) {}
 })(drawTitle);
