@@ -326,7 +326,7 @@ purchaseInfo = (prev => function (id) {
 function passPayEuro() {
   const link = SHOP_LINKS.passor;
   if (!SHOP_OPEN || !link || DEMO) return modal({ title: 'PASS OR · ' + PASS.euros, lines: ['Le paiement par carte arrive très bientôt.', `En attendant, le Pass Or s'obtient avec ${PASS.coinsGold.toLocaleString('fr-FR')} pièces.`], yes: 'AVEC MES PIÈCES', onYes: () => act('g2pass_coins'), no: 'PLUS TARD' });
-  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '26 objets exclusifs · XP +20 % · badge PASS OR visible par tous · +5 paliers', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
+  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '22 objets exclusifs · XP +20 % · badge PASS OR visible par tous · +5 paliers', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
     onYes: () => { const u = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(save.pid); if (window.top !== window) { const w = window.open(u, '_blank'); if (w) return; } location.href = u; } });
 }
 act = (prev => function (id) {
@@ -519,7 +519,7 @@ function shopUne() {
   c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(80, 200, 1100, 560, rg(960, 600, 20, 380, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1860, 880, 720, 330, 1860 * .245, 880 * .245); c.restore();
   rarChip('L', 110, 226); txt(`SAISON ${PASS.s} · ${passDays()} JOURS RESTANTS`, 290, 249, '#e3d9ff', 17, 900);
   T('PASS CHANTIER OR', 110, 330, '#fff', 64);
-  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel, Le Chef et Nadia', '3 tenues · 3 effets « Pile Poil » · 3 crochets · 2 traces', 'Peintures, sons, décors, titre · renforts et pièces · +5 paliers'];
+  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel, Le Chef et Nadia', '3 tenues · 3 effets « Pile Poil » · 3 crochets · 2 traces', '4 peintures · 2 sons · 2 bulles · 2 titres · cadre · XP +20 % · +5 paliers'];
   pts.forEach((s, i) => { txt('✓', 112, 392 + i * 44, '#3cf29b', 24, 900); txt(s, 146, 392 + i * 44, '#fff', 22, 800); });
   if (p.gold) smallBtn('g2pass', 110, 600, 420, 76, '✓ ACTIVÉ · VOIR LE PASS', 'go');
   else { smallBtn('g2gold', 110, 600, 300, 76, PASS.euros, 'buy'); rr(426, 600, 260, 76, 38); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(466, 638, 16); txt(PASS.coinsGold.toLocaleString('fr-FR'), 570, 648, '#ffd447', 28, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 426, y: 600, w: 260, h: 76 }); }
@@ -750,7 +750,7 @@ function g2Trial() {
   setTimeout(() => toast('Essai : Grue Cathédrale · touche P ou bouton doré pour le Coup de cloche', '#ffd447'), 800);
 }
 function g2TrialEnd() { if (!G2.trial) return; save.crane.tower = G2.trial.prev; if (save.g2trialOwn) { save.owned = save.owned.filter(q => q !== 'cathedrale'); save.g2trialOwn = 0; } G2.trial = null; writeSave(save); invalidateCrane();
-  modal({ title: 'ELLE TE PLAÎT ? 🔔', lines: ['La Grue Cathédrale est à toi dès le palier 1 du Pass Or,', 'avec Le Chef, Nadia, Pépé Marcel et 20 objets exclusifs.'], yes: 'VOIR LE PASS OR', onYes: () => act('g2pass'), no: 'PLUS TARD' }); }
+  modal({ title: 'ELLE TE PLAÎT ? 🔔', lines: ['La Grue Cathédrale est à toi dès le palier 1 du Pass Or,', 'avec Le Chef, Nadia, Pépé Marcel et 22 objets exclusifs.'], yes: 'VOIR LE PASS OR', onYes: () => act('g2pass'), no: 'PLUS TARD' }); }
 afterResult = (prev => function () { const t = !!G2.trial; prev(); if (t) { G.screen = 'title'; g2TrialEnd(); } })(afterResult);
 if (save.g2trialOwn && !G2.trial) { save.owned = save.owned.filter(q => q !== 'cathedrale' || (save.pass && save.pass.cg && save.pass.cg.includes(1))); if (save.crane.tower === 'cathedrale' && !save.owned.includes('cathedrale')) save.crane.tower = 'elements'; save.g2trialOwn = 0; writeSave(save); }
 act = (prev => function (id) { if (id === 'g2try') { try { ppTrack('pass_try', passTier()); } catch (e) {} return g2Trial(); } return prev(id); })(act);
