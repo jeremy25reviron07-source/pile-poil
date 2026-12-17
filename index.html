@@ -15694,12 +15694,12 @@ importSave = (prev => function (remote) { g2Up(remote); const r = prev(remote); 
 
 // ---------- 7. PASS CHANTIER ----------
 const PASS = { s: 1, from: '2026-12-17', to: '2027-01-17', tiers: 30, xp: 250, coinsGold: 4500, euros: '3,99 €' };
-const PASS_F = [['c', 100], ['r', 'ralenti', 1], ['c', 150], ['r', 'viseur', 1], ['c', 200], ['r', 'aimant', 1], ['c', 200], ['r', 'ralenti', 2], ['c', 250], ['g', 'momo'],
-  ['c', 250], ['r', 'viseur', 2], ['c', 300], ['r', 'aimant', 2], ['s', 'givre'], ['c', 300], ['r', 'ralenti', 2], ['c', 350], ['r', 'viseur', 2], ['g', 'nadia'],
-  ['c', 350], ['r', 'aimant', 2], ['c', 400], ['r', 'ralenti', 3], ['c', 400], ['r', 'viseur', 3], ['c', 450], ['r', 'aimant', 3], ['c', 500], ['c', 1000]];
-const PASS_G = [['k', 'cathedrale'], ['c', 300], ['r', 'ralenti', 3], ['s', 'or'], ['c', 300], ['r', 'viseur', 3], ['c', 300], ['r', 'aimant', 3], ['c', 300], ['g', 'chef'],
-  ['c', 350], ['r', 'ralenti', 4], ['c', 350], ['r', 'viseur', 4], ['k', 'neon'], ['c', 400], ['r', 'aimant', 4], ['c', 400], ['r', 'ralenti', 5], ['c', 500],
-  ['r', 'viseur', 5], ['c', 500], ['r', 'aimant', 5], ['c', 500], ['r', 'ralenti', 5], ['c', 600], ['r', 'viseur', 5], ['c', 600], ['r', 'aimant', 5], ['g', 'marcel']];
+const PASS_F = [['c', 50], ['r', 'ralenti', 1], ['c', 50], ['r', 'viseur', 1], ['c', 50], ['r', 'aimant', 1], ['c', 75], ['r', 'ralenti', 2], ['c', 75], ['g', 'momo'],
+  ['c', 75], ['r', 'viseur', 2], ['c', 100], ['r', 'aimant', 2], ['s', 'givre'], ['c', 100], ['r', 'ralenti', 2], ['c', 100], ['r', 'viseur', 2], ['g', 'nadia'],
+  ['c', 100], ['r', 'aimant', 2], ['c', 125], ['r', 'ralenti', 3], ['c', 125], ['r', 'viseur', 3], ['c', 150], ['r', 'aimant', 3], ['c', 150], ['c', 300]];
+const PASS_G = [['k', 'cathedrale'], ['c', 150], ['r', 'ralenti', 3], ['s', 'or'], ['c', 150], ['r', 'viseur', 3], ['c', 200], ['r', 'aimant', 3], ['c', 200], ['g', 'chef'],
+  ['c', 200], ['r', 'ralenti', 4], ['c', 200], ['r', 'viseur', 4], ['k', 'neon'], ['c', 250], ['r', 'aimant', 4], ['c', 250], ['r', 'ralenti', 5], ['c', 250],
+  ['r', 'viseur', 5], ['c', 250], ['r', 'aimant', 5], ['c', 300], ['r', 'ralenti', 5], ['c', 300], ['r', 'viseur', 5], ['c', 300], ['r', 'aimant', 5], ['g', 'marcel']];
 function passS() { const p = save.pass; if (!p || p.s !== PASS.s) save.pass = { s: PASS.s, xp: 0, gold: false, cf: [], cg: [] }; return save.pass; }
 const passTier = () => Math.min(PASS.tiers, Math.floor(passS().xp / PASS.xp));
 const passEnded = () => (typeof todayKey === 'function' ? todayKey() : new Date().toISOString().slice(0, 10)) > PASS.to;
@@ -15749,7 +15749,7 @@ purchaseInfo = (prev => function (id) {
 function passPayEuro() {
   const link = SHOP_LINKS.passor;
   if (!SHOP_OPEN || !link || DEMO) return modal({ title: 'PASS OR · ' + PASS.euros, lines: ['Le paiement par carte arrive très bientôt.', `En attendant, le Pass Or s'obtient avec ${PASS.coinsGold.toLocaleString('fr-FR')} pièces.`], yes: 'AVEC MES PIÈCES', onYes: () => act('g2pass_coins'), no: 'PLUS TARD' });
-  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef,', '2 peintures, 51 renforts et 5 400 pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
+  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef,', '2 peintures, 51 renforts et 3 000 pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
     onYes: () => { const u = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(save.pid); if (window.top !== window) { const w = window.open(u, '_blank'); if (w) return; } location.href = u; } });
 }
 act = (prev => function (id) {
@@ -15944,7 +15944,7 @@ function shopUne() {
   c.save(); rr(80, 200, 1100, 560, 30); c.clip(); fillR(80, 200, 1100, 560, rg(960, 600, 20, 380, [[0, 'rgba(255,200,80,.5)'], [1, 'rgba(255,200,80,0)']])); c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1860, 880, 720, 330, 1860 * .245, 880 * .245); c.restore();
   rarChip('L', 110, 226); txt(`SAISON ${PASS.s} · ${passDays()} JOURS RESTANTS`, 290, 249, '#e3d9ff', 17, 900);
   T('PASS CHANTIER OR', 110, 330, '#fff', 64);
-  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel et Le Chef', '2 peintures exclusives · 51 renforts', '5 400 pièces sur la saison · +5 paliers tout de suite'];
+  const pts = ['Grue Cathédrale (légendaire) + Grue Néon (épique)', 'Grutiers Pépé Marcel et Le Chef', '2 peintures exclusives · 51 renforts', '3 000 pièces sur la saison · +5 paliers tout de suite'];
   pts.forEach((s, i) => { txt('✓', 112, 392 + i * 44, '#3cf29b', 24, 900); txt(s, 146, 392 + i * 44, '#fff', 22, 800); });
   if (p.gold) smallBtn('g2pass', 110, 600, 420, 76, '✓ ACTIVÉ · VOIR LE PASS', 'go');
   else { smallBtn('g2gold', 110, 600, 300, 76, PASS.euros, 'buy'); rr(426, 600, 260, 76, 38); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(466, 638, 16); txt(PASS.coinsGold.toLocaleString('fr-FR'), 570, 648, '#ffd447', 28, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 426, y: 600, w: 260, h: 76 }); }
