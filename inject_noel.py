@@ -110,7 +110,6 @@ for o, n in [
   ("960, 300, '#e6eef8', 40, 800, 'center');", "960, 300, '#e6eef8', 40, 800, 'center'); if (window.oppTag) oppTag(352);"),
   ("960, 530, LV.opp ? '#3cf29b' : '#cfe0ff', 28, 800, 'center');", "960, 530, LV.opp ? '#3cf29b' : '#cfe0ff', 28, 800, 'center'); if (window.oppTag) oppTag(580);"),
   ("txt('ADVERSAIRE', x0 + 20, y0 + 30, '#ff6a55', 16, 900); txt(oname, x0 + 130, y0 + 30, '#fff', 18, 800);", "txt('ADVERSAIRE', x0 + 20, y0 + 30, '#ff6a55', 16, 900); txt(oname, x0 + 130, y0 + 30, '#fff', 18, 800); if (window.nameDeco) nameDeco(oname, x0 + 130, y0 + 30, 18, 800, 1);"),
-  ("  if (VI.noUi) return;   // capture vidéo : ville seule", "  if (window.g2VilleMon) g2VilleMon();\n  if (VI.noUi) return;   // capture vidéo : ville seule"),
   ("if (opp) { LV.opp = opp; LV.absentSince = 0; }", "if (opp) { LV.opp = opp; LV.absentSince = 0; if (window.lookSet && opp.look) lookSet(opp.name, opp.look); }"),
 ]:
     if n not in s:
