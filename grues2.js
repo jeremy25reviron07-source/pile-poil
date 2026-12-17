@@ -874,7 +874,7 @@ function g2NeonFrame(mx, jt, jr, night) { const mw = 70, top = jt + 50, base = G
 
 /* ---------- POP-UP DE LANCEMENT : Noël + Pass Chantier (une fois par joueur, jusqu'à la fin de l'événement) ---------- */
 const PROMO = { id: 'noelpass1', until: '2027-01-01', snow: null };
-function promoDue() { try { const d = (typeof todayKey === 'function') ? todayKey() : ''; return save.promo !== PROMO.id && d <= PROMO.until && !G.tuto && !MO && (save.maxLevel || 1) > 1 && (typeof NOEL_SHOW === 'undefined' || !NOEL_SHOW.length); } catch (e) { return false; } }
+function promoDue() { return false; /* pop-up retiré du jeu : il est sur le site vitrine */ try { const d = (typeof todayKey === 'function') ? todayKey() : ''; return save.promo !== PROMO.id && d <= PROMO.until && !G.tuto && !MO && (save.maxLevel || 1) > 1 && (typeof NOEL_SHOW === 'undefined' || !NOEL_SHOW.length); } catch (e) { return false; } }
 function drawPromo() { const t = G.t || 0, noel = typeof noelActive === 'function' && noelActive();
   if (G2.promoT === undefined) G2.promoT = t; const u = Math.min(1, (t - G2.promoT) / .28), e = 1 - Math.pow(1 - u, 3);
   fillR(0, 0, W, H, `rgba(4,6,16,${.62 * e})`); G.buttons = [];
