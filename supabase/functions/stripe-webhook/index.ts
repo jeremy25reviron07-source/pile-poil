@@ -13,6 +13,7 @@ const PACKS: Record<number, { coins: number; item?: string }> = {
   499: { coins: 3000 },                 // Sac de pièces
   999: { coins: 6500 },                 // Coffre de chantier
   1999: { coins: 14000 },               // Benne de pièces
+  399: { coins: 0, item: "passor" },    // Pass Chantier Or (saison en cours)
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -1,6 +1,6 @@
 # Injecte noel_src.js dans index.html (remplace l'ancien bloc s'il existe) — à relancer après chaque modif de noel_src.js
 import re
-s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read()
+s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
 A, B = '/* NOEL-DEBUT */', '/* NOEL-FIN */'
 block = A + '\n' + src + '\n' + B + '\n'
 if A in s:
@@ -11,7 +11,7 @@ s = s.replace("/[?&](duel|salle|tour|ami|achat)=/.test(q)) return;", "/[?&](duel
 old = "'hwmap', 'ville'].includes(G.screen)) drawOnline();"
 if old in s: s = s.replace(old, "'hwmap', 'ville', 'noelmap', 'noelsapin', 'noelvilles', 'noelgift', 'noelwrap', 'ppaccueil'].includes(G.screen)) drawOnline();")
 s = s.replace("'noelgift', 'noelwrap'].includes(G.screen)) drawOnline();", "'noelgift', 'noelwrap', 'ppaccueil'].includes(G.screen)) drawOnline();")
-assert "'ppaccueil'].includes(G.screen)) drawOnline();" in s
+assert "'ppaccueil'].includes(G.screen)) drawOnline();" in s or "'ppaccueil', 'g2pass'].includes(G.screen)) drawOnline();" in s
 old = "c.beginPath(); c.ellipse(1, -70 + breath, 12.5, 11.5, 0, Math.PI, 0); c.fill();"
 hat = old + " if (look.santa || window.__noelSanta) { c.fillStyle = '#d8343a'; c.beginPath(); c.moveTo(-12, -76 + breath); c.quadraticCurveTo(0, -104 + breath, 20, -94 + breath); c.lineTo(13, -77 + breath); c.closePath(); c.fill(); ell(20, -94 + breath, 4.6, 4.6, '#ffffff'); fillR(-13, -78 + breath, 27, 6, '#ffffff'); }"
 if hat not in s: s = s.replace(old, hat)
@@ -60,3 +60,21 @@ for a, b in [
     if b not in s and a in s: s = s.replace(a, b)
     assert b in s, b
 open('index.html', 'w').write(s); print('ok', len(s))
+
+# ---- GRUES 2.0 ----
+o = "'ppaccueil'].includes(G.screen)) drawOnline();"
+if "'ppaccueil', 'g2pass'].includes" not in s: s = s.replace(o, "'ppaccueil', 'g2pass'].includes(G.screen)) drawOnline();")
+assert "'ppaccueil', 'g2pass'].includes(G.screen)) drawOnline();" in s
+o = "items.forEach(it => { if (it === 'chrome' && !save.skins.includes('chrome')) save.skins.push('chrome'); if (it === 'chrome') save.starterBought = true; });"
+n = "items.forEach(it => { if (it === 'chrome' && !save.skins.includes('chrome')) save.skins.push('chrome'); if (it === 'chrome') save.starterBought = true; if (it === 'passor' && window.passGrantGold) window.passGrantGold(); });"
+if n not in s: s = s.replace(o, n)
+assert n in s
+o = "  if (SHOP_OPEN) txt('Fais avancer ton parc de grues plus vite"
+n = "  if (window.SHOPTABS) shopTabs(); else if (SHOP_OPEN) txt('Fais avancer ton parc de grues plus vite"
+if n not in s: s = s.replace(o, n)
+assert n in s
+o = "const tip = lv < 3 ? `Ta ${m.name.replace(/^Grue /, 'grue ')} est au niveau ${lv}/3"
+n = "const tip = lv < 10 ? `Ta ${m.name.replace(/^Grue /, 'grue ')} est au niveau ${lv}/10"
+if n not in s: s = s.replace(o, n)
+assert n in s
+open('index.html','w').write(s)
