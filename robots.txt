@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /migrer.html
+
+Sitemap: https://pilepoiljeu.fr/sitemap.xml
