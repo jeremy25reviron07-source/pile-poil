@@ -933,3 +933,6 @@ function drawDefiCard() { if (!G2.defi || G2.defi.on || G.tuto || MO || G2.promo
   smallBtnF('g2defi_go', x + w - 220, y + 7, 160, h - 14, 'RELEVER', 'go', 21); G.buttons.push({ id: 'g2defi_go', x, y, w: w - 60, h });
   txt('✕', x + w - 30, y + h / 2 + 8, 'rgba(255,255,255,.55)', 20, 900, 'center'); G.buttons.push({ id: 'g2defi_x', x: x + w - 56, y, w: 56, h }); }
 drawTitle = (prev => function () { prev(); try { drawDefiCard(); } catch (e) {} })(drawTitle);
+
+// accueil : le chantier de démonstration ne compte jamais (pas de pièces, pas de son, pas de progression)
+finish = (prev => function (lvl, res) { if (lvl && lvl.demo) { lvl.phase = 'done'; lvl.result = res; lvl.doneT = 0; return; } return prev.apply(this, arguments); })(finish);

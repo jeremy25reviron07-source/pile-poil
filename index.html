@@ -15140,64 +15140,53 @@ Object.assign(EN, { 'CHANTIER SECRET': 'SECRET SITE', 'Rudolph, ton renne': 'Rud
 const ACCUEIL = { on: false, depuis: 0 };
 function drawAccueil() {
   const en = save.lang === 'en', t = G.t, noel = typeof noelActive === 'function' && noelActive();
-  if (noel) noelMapBg(); else { fillR(0, 0, W, H, lg(0, 0, 0, H, [[0, '#14306a'], [1, '#081226']])); }
   G.buttons = G.buttons || [];
-  drawLogo(960, 250, 1.25);
-  txt(en ? 'The free crane game · no download' : 'Le jeu de grue gratuit · sans téléchargement', 960, 372, '#fff', 34, 800, 'center');
-  txt(en ? 'Drop the load right in the pit. Easy to learn, hard to master.' : 'Lâche la charge pile poil dans la fouille. Facile à comprendre, dur à maîtriser.', 960, 420, 'rgba(255,255,255,.8)', 24, 700, 'center');
-  const pulse = 1 + .03 * Math.sin(t * 4), bw = 620, bh = 132, bx = 960 - bw / 2, by = 470;
+  // 1. le vrai jeu tourne tout seul derrière (mode démo, comme une borne d'arcade)
+  if (!accDemoRun()) fillR(0, 0, W, H, lg(0, 0, 0, H, [[0, '#14306a'], [1, '#081226']]));
+  // voiles haut et bas pour la lisibilité, le chantier reste visible au centre
+  fillR(0, 0, W, 360, lg(0, 0, 0, 360, [[0, 'rgba(6,10,30,.92)'], [.6, 'rgba(6,10,30,.55)'], [1, 'rgba(6,10,30,0)']]));
+  fillR(0, 780, W, 300, lg(0, 780, 0, H, [[0, 'rgba(6,10,30,0)'], [.35, 'rgba(6,10,30,.8)'], [1, 'rgba(6,10,30,.95)']]));
+  drawLogo(960, 150, 1.05);
+  { const tl = en ? 'The free crane game · no download' : 'Le jeu de grue gratuit · sans téléchargement'; c.font = '900 30px Inter'; const tw = c.measureText(tl).width + 60; rr(960 - tw / 2, 236, tw, 50, 25); c.fillStyle = 'rgba(8,12,34,.82)'; c.fill(); txt(tl, 960, 271, '#fff', 30, 900, 'center'); }
+  // gros « PILE POIL ! » quand la démo réussit
+  const D = ACCUEIL.D;
+  if (D && D.phase === 'done' && D.result === 'perfect') { const k = Math.min(1, D.doneT / .25), a = Math.min(1, (2.3 - D.doneT) / .4);
+    c.save(); c.globalAlpha = Math.max(0, a); c.translate(960, 420); c.scale(.6 + .4 * k, .6 + .4 * k); c.rotate(-.05);
+    withShadow('rgba(60,242,155,.9)', 30, 0, 0, () => T(en ? 'SPOT ON!' : 'PILE POIL !', 0, 0, '#3cf29b', 110, 'center')); c.restore(); }
+  // 2. bouton JOUER bien en bas, avec halo
+  const pulse = 1 + .035 * Math.sin(t * 4), bw = 620, bh = 124, bx = 960 - bw / 2, by = 850;
+  withShadow('rgba(255,194,26,.75)', 40 + 14 * Math.sin(t * 4), 0, 0, () => { rr(bx + 10, by + 10, bw - 20, bh - 20, 60); c.fillStyle = 'rgba(255,194,26,.25)'; c.fill(); });
   c.save(); c.translate(960, by + bh / 2); c.scale(pulse, pulse); c.translate(-960, -by - bh / 2);
-  iconBtn('accJouer', bx, by, bw, bh, 'play', en ? 'PLAY' : 'JOUER', PAL.gold[0], PAL.gold[1], '#2a1a00', 58); c.restore();
-  accStats();
-  const ST = ACCUEIL.st, nf = v => Number(v).toLocaleString('fr-FR');
-  if (ST && ST.chantiers) { const l = en ? `${nf(ST.auj || 0)} sites built today · ${nf(ST.chantiers)} in total` : `${nf(ST.auj || 0)} chantiers posés aujourd'hui · ${nf(ST.chantiers)} au total`;
-    c.font = '800 23px Inter'; const tw = c.measureText(l).width + 70, px = 960 - tw / 2; rr(px, 612, tw, 44, 22); c.fillStyle = 'rgba(8,14,36,.72)'; c.fill();
-    const k = .55 + .45 * Math.sin(t * 3.2); withShadow('rgba(60,242,155,.9)', 12 * k, 0, 0, () => ell(px + 30, 634, 8, 8, `rgba(60,242,155,${.6 + .4 * k})`)); txt(l, px + 50, 642, '#fff', 23, 800); }
-  else txt(en ? '1-minute practice to learn the controls' : '1 minute d\'entraînement pour apprendre les commandes', 960, 640, 'rgba(255,255,255,.85)', 22, 700, 'center');
-  accDemo(1548, 420, 340, 250, t, en);
-  if (noel) {   // l'événement dont parlent les médias
-    const x = 410, y = 690, w = 1100, h = 150;
-    withShadow('rgba(255,190,60,.55)', 30, 0, 0, () => { rr(x, y, w, h, 30); c.fillStyle = 'rgba(120,16,30,.88)'; c.fill(); });
-    c.strokeStyle = '#ffd447'; c.lineWidth = 3; rr(x, y, w, h, 30); c.stroke();
-    noelTree(x + 92, y + h - 18, 104, t, true);
-    T(en ? 'THE GREAT CHRISTMAS SITE' : 'LE GRAND CHANTIER DE NOËL', x + 180, y + 62, '#ffd447', 40);
-    txt(en ? 'A new Christmas site every day until the 24th' : 'Un nouveau chantier de Noël chaque jour jusqu\'au 24', x + 180, y + 102, '#fff', 24, 800);
-    txt(en ? 'From Rouen to Lapland · right after the practice' : 'De Rouen à la Laponie · accessible juste après l\'entraînement', x + 180, y + 133, 'rgba(255,255,255,.8)', 20, 700);
-  }
-  // déjà joueur ? on récupère sa progression
-  const ly = noel ? 900 : 720, lw = 560, lx = 960 - lw / 2;
-  rr(lx, ly, lw, 70, 35); c.fillStyle = 'rgba(10,18,48,.75)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; rr(lx, ly, lw, 70, 35); c.stroke();
-  txt(en ? 'Already have an account? Sign in' : 'Déjà un compte ? Se connecter', 960, ly + 45, '#fff', 26, 800, 'center');
-  G.buttons.push({ id: 'accLogin', x: lx, y: ly, w: lw, h: 70 });
+  iconBtn('accJouer', bx, by, bw, bh, 'play', en ? 'PLAY' : 'JOUER', PAL.gold[0], PAL.gold[1], '#2a1a00', 62); c.restore();
+  accStats(); const ST = ACCUEIL.st, nf = v => Number(v).toLocaleString('fr-FR');
+  const sub = ST && ST.chantiers ? (en ? `${nf(ST.chantiers)} sites built by players` : `${nf(ST.chantiers)} chantiers déjà posés par les joueurs`) : (en ? '1-minute practice to start' : '1 minute pour apprendre');
+  txt(sub, 960, 1028, 'rgba(255,255,255,.9)', 23, 800, 'center');
+  // 3. Noël : une étiquette compacte en haut à gauche (plus de grande bannière)
+  if (noel) { const x = 36, y = 30, w = 360, h = 92; rr(x, y, w, h, 24); c.fillStyle = 'rgba(150,20,40,.92)'; c.fill(); rr(x, y, w, h, 24); c.strokeStyle = '#ffd447'; c.lineWidth = 3; c.stroke();
+    noelTree(x + 52, y + h - 10, 70, t, true); txt(en ? 'CHRISTMAS EVENT' : 'ÉVÉNEMENT DE NOËL', x + 100, y + 40, '#ffd447', 22, 900); txt(en ? '15 snowy sites' : '15 chantiers enneigés', x + 100, y + 70, '#fff', 19, 800); }
+  // 4. déjà joueur : lien discret en haut à droite
+  const lw = 290, lx = W - lw - 36, ly = 44; rr(lx, ly, lw, 62, 31); c.fillStyle = 'rgba(10,18,48,.8)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; rr(lx, ly, lw, 62, 31); c.stroke();
+  txt(en ? 'Sign in' : 'Déjà un compte ?', lx + lw / 2, ly + 40, '#fff', 22, 800, 'center');
+  G.buttons.push({ id: 'accLogin', x: lx, y: ly, w: lw, h: 62 });
   G.buttons.push({ id: 'accJouer', x: 0, y: 0, w: W, h: H });   // un toucher n'importe où lance l'entraînement
 }
 // chiffres en direct (mêmes compteurs que le site vitrine)
 function accStats() { if (ACCUEIL.stAsk) return; ACCUEIL.stAsk = 1; try { if (typeof SB !== 'undefined' && SB) SB.rpc('site_stats_get').then(r => { if (r && r.data) ACCUEIL.st = r.data; }).catch(() => {}); } catch (e) {} }
-// mini-démo en boucle : la grue avance, on lâche, la charge tombe PILE POIL dans la fouille
-function accDemo(x, y, w, h, t, en) {
-  const L = 4.6, u = t % L, gy = y + h - 58, hx = x + w * .72, hw = 74, jy = y + 66;
-  withShadow('rgba(0,0,0,.45)', 24, 0, 10, () => { rr(x, y, w, h, 26); c.fillStyle = '#16306a'; c.fill(); });
-  c.save(); rr(x, y, w, h, 26); c.clip();
-  fillR(x, y, w, h, lg(0, y, 0, y + h, [[0, '#3f7fd0'], [1, '#9fd0f0']]));
-  fillR(x, gy, w, h, lg(0, gy, 0, y + h, [[0, '#8a5a32'], [1, '#5a3a20']])); fillR(x, gy - 4, w, 6, '#e9f2ff');
-  fillR(hx - hw / 2, gy, hw, 40, '#2a1a10');
-  c.setLineDash([7, 6]); c.strokeStyle = '#3cf29b'; c.lineWidth = 3; c.strokeRect(hx - hw / 2, gy - 2, hw, 42); c.setLineDash([]);
-  fillR(x + 34, jy - 6, 14, gy - jy + 6, '#f2b81e'); fillR(x + 20, jy - 14, w - 30, 12, '#f2b81e');
-  for (let k = x + 52; k < x + w - 16; k += 22) { c.strokeStyle = '#c98f0a'; c.lineWidth = 2; c.beginPath(); c.moveTo(k, jy - 2); c.lineTo(k + 11, jy - 13); c.lineTo(k + 22, jy - 2); c.stroke(); }
-  const rel = 2.15, land = 2.75, tx0 = x + 70, vx = (hx - 26 - tx0) / rel;
-  const trol = u < rel ? tx0 + vx * u : tx0 + vx * rel, sw = Math.sin(u * 5.2) * .16 * (u < rel ? 1 : 0), cable = 78;
-  fillR(trol - 12, jy - 2, 24, 10, '#d23a3a');
-  let lx, ly; const bw = 52, bh = 32;
-  if (u < rel) { lx = trol + Math.sin(sw) * cable; ly = jy + 8 + Math.cos(sw) * cable; c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.moveTo(trol, jy + 8); c.lineTo(lx, ly - bh / 2); c.stroke(); }
-  else { const k = Math.min(1, (u - rel) / (land - rel)); lx = trol + (hx - trol) * k; const y0 = jy + 8 + cable, y1 = gy + 16; ly = y0 + (y1 - y0) * k * k; c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.moveTo(trol, jy + 8); c.lineTo(trol, jy + 8 + cable * .6); c.stroke(); }
-  fillR(lx - bw / 2, ly - bh / 2, bw, bh, '#c9cdd3'); fillR(lx - bw / 2, ly - bh / 2, bw, 5, '#e8ebef');
-  if (u > rel - .5 && u < rel + .35) { const a = 1 - Math.abs(u - rel) / .5; c.globalAlpha = a; rr(x + w - 150, y + 12, 136, 30, 15); c.fillStyle = '#ffd447'; c.fill(); txt(en ? 'TAP!' : '👆 LÂCHE !', x + w - 82, y + 33, '#2a1a00', 17, 900, 'center'); c.globalAlpha = 1; }
-  if (u >= land) { const k = Math.min(1, (u - land) / .25), fade = Math.min(1, (L - u) / .35);
-    c.globalAlpha = fade; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, d = 16 + (u - land) * 70; ell(hx + Math.cos(a) * d, gy - 6 + Math.sin(a) * d * .6, 3, 3, i % 2 ? '#ffd447' : '#fff'); }
-    c.save(); c.translate(x + w / 2, y + 108); c.scale(.6 + .4 * k, .6 + .4 * k); withShadow('rgba(60,242,155,.9)', 18, 0, 0, () => T(en ? 'SPOT ON!' : 'PILE POIL !', 0, 0, '#3cf29b', 40, 'center')); c.restore(); c.globalAlpha = 1; }
-  c.restore(); rr(x, y, w, h, 26); c.strokeStyle = 'rgba(255,212,71,.9)'; c.lineWidth = 3; c.stroke();
-  rr(x + 14, y + 12, 150, 28, 14); c.fillStyle = 'rgba(8,14,36,.7)'; c.fill(); txt(en ? 'HOW TO PLAY' : 'COMMENT JOUER', x + 89, y + 32, '#ffd447', 14, 900, 'center');
-}
+// démo : un vrai chantier joué automatiquement, la charge part pile poil à chaque fois
+const ACC_DEMO_LV = [2, 3, 6];
+function accDemoRun() { try {
+  let D = ACCUEIL.D; const dt = Math.min(.033, G.dt || .016);
+  if (!D || (D.phase === 'done' && D.doneT > 2.4)) { ACCUEIL.k = ((ACCUEIL.k || 0) + (D ? 1 : 0)) % ACC_DEMO_LV.length; const keep = G.level;
+    D = ACCUEIL.D = buildLevel(ACC_DEMO_LV[ACCUEIL.k]); G.level = keep; D.demo = true; D.C.wind = 0; if (D.gust) D.gust.amp = 0; D.relAt = 1.2 + Math.random() * .8; }
+  D.time += dt;
+  if (D.phase === 'hang') { updateCrane(D, dt); updatePendulum(D, dt);
+    const s = loadState(D), tc = D.target.x + D.target.w / 2;
+    if (D.time > D.relAt && Math.abs(s.x - tc) < 160 && Math.sign(tc - s.x) === Math.sign(s.vx || 1)) { D.power = 0; const so = sfx.drop; sfx.drop = () => {}; try { release(D); } finally { sfx.drop = so; }
+      const f = D.fly, hgt = GY - D.loadH / 2 - f.y, tt = (-f.vy + Math.sqrt(f.vy * f.vy + 2 * GRAV * Math.max(1, hgt))) / GRAV; f.vx = (tc - f.x) / tt; f.vr = 0; } }
+  else if (D.phase === 'fly') { updateCrane(D, dt); updateFlight(D, dt); }
+  else if (D.phase === 'done') { D.doneT = (D.doneT || 0) + dt; updateCrane(D, dt); }
+  try { updateWorkers(D, dt); updCity(D, dt); } catch (e) {}
+  c.save(); c.translate(0, -150); drawLevel(D); c.restore(); return true; } catch (e) { ACCUEIL.D = null; return false; } }
 drawOnline = (prev => function () { if (G.screen === 'ppaccueil') return drawAccueil(); return prev(); })(drawOnline);
 act = (prev => function (id) {
   if (id === 'accJouer') { try { sfx.click(); } catch (e) {} ACCUEIL.on = false; G.accueilTuto = true; ppTrack && ppTrack('accueil_jouer'); return lancerTuto(); }
@@ -15320,12 +15309,18 @@ function titleMenuA() {
   try { const r = lastCountry(); pays = r === 'fr' ? 'France' : RTHEME[r].name; pays = pays.charAt(0) + pays.slice(1).toLowerCase(); } catch (er) {}
   const st = String(totalStars());
   const lab = `${en ? 'Career' : 'Carrière'}${pays ? ' ' + tr(pays) : ''} · ${en ? 'level' : 'niveau'} ${cur} / 50 · ${tr(trancheName(trancheOf(cur)))}`;
-  c.font = '800 28px Inter'; const lw = c.measureText(lab).width, sw = c.measureText(st).width, wS = lw + sw + 170, xS = 960 - wS / 2;
-  const hv = hov(xS, yS, wS, 58); chip(xS, yS, wS, 58); if (hv) { rr(xS, yS, wS, 58, 29); c.fillStyle = 'rgba(255,255,255,.07)'; c.fill(); }
-  txt(lab, xS + 32, yS + 39, '#dbe7ff', 28, 800);
-  icon('star', xS + 32 + lw + 30, yS + 29, 26, PAL.yellow); txt(st, xS + 32 + lw + 50, yS + 39, '#fff', 28, 900);
-  icon('chev', xS + wS - 36, yS + 29, 28, 'rgba(255,255,255,.75)');
-  G.buttons.push({ id: 'career', x: xS, y: yS, w: wS, h: 58 });
+  // bouton bien visible (retours joueurs : on ne trouvait pas la carrière sur téléphone)
+  const big = en ? 'CHOOSE A LEVEL' : 'CHOISIR UN NIVEAU', small = `${en ? 'Career' : 'Carrière'}${pays ? ' ' + tr(pays) : ''} · ${en ? 'lvl' : 'niv.'} ${cur}/50`;
+  c.font = '900 30px Inter'; const bwT = c.measureText(big).width; c.font = '800 22px Inter'; const swT = c.measureText(small).width + c.measureText(st).width + 60;
+  const wS = Math.max(640, bwT + swT + 170), xS = 960 - wS / 2, hS = 68, yB = yS - 6;
+  const hv = hov(xS, yB, wS, hS); rr(xS, yB, wS, hS, hS / 2); c.fillStyle = hv ? '#3a7bea' : '#2f6fd1'; c.fill(); rr(xS, yB, wS, hS, hS / 2); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.stroke();
+  rr(xS + 4, yB + 4, wS - 8, hS / 2 - 4, hS / 2 - 4); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill();
+  txt('🗺️', xS + 44, yB + 45, '#fff', 30, 900, 'center'); txt(big, xS + 78, yB + 45, '#fff', 30, 900);
+  const sx = xS + 78 + bwT + 26; rr(sx - 12, yB + 14, wS - (sx - xS) - 50, hS - 28, (hS - 28) / 2); c.fillStyle = 'rgba(8,20,60,.35)'; c.fill();
+  txt(small, sx + 4, yB + 42, '#dbe7ff', 22, 800); c.font = '800 22px Inter'; const sw2 = c.measureText(small).width;
+  icon('star', sx + sw2 + 24, yB + 34, 22, PAL.yellow); txt(st, sx + sw2 + 40, yB + 42, '#fff', 22, 900);
+  icon('chev', xS + wS - 30, yB + 34, 26, '#fff');
+  G.buttons.push({ id: 'career', x: xS, y: yB, w: wS, h: hS });
   // ---- bannière de l'évènement (Noël…) ----
   if (ev) {
     const [id, col, ic, title, sub, badge] = ev, xE = 460, wE = 1000, hE = 118, d = relief(xE, yE, wE, hE, CARD[col][0], CARD[col][1], RAD, 10);
@@ -16396,6 +16391,9 @@ function drawDefiCard() { if (!G2.defi || G2.defi.on || G.tuto || MO || G2.promo
   smallBtnF('g2defi_go', x + w - 220, y + 7, 160, h - 14, 'RELEVER', 'go', 21); G.buttons.push({ id: 'g2defi_go', x, y, w: w - 60, h });
   txt('✕', x + w - 30, y + h / 2 + 8, 'rgba(255,255,255,.55)', 20, 900, 'center'); G.buttons.push({ id: 'g2defi_x', x: x + w - 56, y, w: 56, h }); }
 drawTitle = (prev => function () { prev(); try { drawDefiCard(); } catch (e) {} })(drawTitle);
+
+// accueil : le chantier de démonstration ne compte jamais (pas de pièces, pas de son, pas de progression)
+finish = (prev => function (lvl, res) { if (lvl && lvl.demo) { lvl.phase = 'done'; lvl.result = res; lvl.doneT = 0; return; } return prev.apply(this, arguments); })(finish);
 
 /* NOEL-FIN */
 </script>
