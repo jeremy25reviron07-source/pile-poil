@@ -102,9 +102,9 @@ function star5(x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a 
 // ---------- 4. grutiers ----------
 const GRUTIERS = [
   { id: 'leo', n: 'Léo', r: 'C', t: 'Motivé', d: '+10 % d\'XP de Pass', how: 'Offert', skin: '#e3ae86', helm: '#f3f5f7', vest: '#ff7a1a' },
-  { id: 'lucie', n: 'Lucie', r: 'R', t: 'Œil de vent', d: 'Vent −40 % et rafales −60 %', price: 1500, skin: '#c98d6b', helm: '#ffd21a', vest: '#2f6fd1', hair: '#3a2416', long: 1 },
-  { id: 'momo', n: 'Momo', r: 'R', t: 'Main sûre', d: 'Balancement −40 %', price: 1500, pass: 'f10', skin: '#8a5a3c', helm: '#3cf29b', vest: '#1f3a5f' },
-  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +50 %, pose plus tolérante', pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
+  { id: 'lucie', n: 'Lucie', r: 'R', t: 'Œil de vent', d: 'Vent −70 % et rafales −80 %', price: 1500, skin: '#c98d6b', helm: '#ffd21a', vest: '#2f6fd1', hair: '#3a2416', long: 1 },
+  { id: 'momo', n: 'Momo', r: 'R', t: 'Main sûre', d: 'Balancement −60 %', price: 1500, pass: 'f10', skin: '#8a5a3c', helm: '#3cf29b', vest: '#1f3a5f' },
+  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +80 %, pose bien plus tolérante', pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
   { id: 'nadia', n: 'Nadia', r: 'E', t: 'Double tour', d: 'Pouvoir de la grue utilisable 2 fois', pass: 'g20', skin: '#b07a55', helm: '#ff3fb4', vest: '#2a2650', hair: '#120c0a', long: 1 },
   { id: 'marcel', n: 'Pépé Marcel', r: 'L', t: 'Vieux briscard', d: '+1 vie à chaque checkpoint', pass: 'g30', skin: '#f0c4a0', helm: '#e8b923', vest: '#7a1d2a', mous: 1 },
 ];
@@ -248,9 +248,9 @@ startLevel = (prev => function (n) {
 buildLevel = (prev => function (n) {
   const lvl = prev(n); if (!g2Can() || lvl.C.t === 5) return lvl;
   const g = save.grutier;
-  if (g === 'lucie') { lvl.C.wind *= .6; if (lvl.windBase !== undefined) lvl.windBase *= .6; if (lvl.gust) lvl.gust.amp *= .4; }
-  if (g === 'momo') { lvl.C.swing *= .6; lvl.th *= .6; }
-  if (g === 'chef') { lvl.perfK = (lvl.perfK || .3) * 1.5; lvl.tolK = (lvl.tolK || 1) * 1.15; }
+  if (g === 'lucie') { lvl.C.wind *= .3; if (lvl.windBase !== undefined) lvl.windBase *= .3; if (lvl.gust) lvl.gust.amp *= .2; }
+  if (g === 'momo') { lvl.C.swing *= .4; lvl.th *= .4; }
+  if (g === 'chef') { lvl.perfK = (lvl.perfK || .3) * 1.8; lvl.tolK = (lvl.tolK || 1) * 1.35; }
   return lvl;
 })(buildLevel);
 
