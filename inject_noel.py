@@ -100,3 +100,19 @@ n = "    const m = TRK[e]; if (m && Q.length < 200) Q.push({ did, src: first, ev
 if n not in s: s = s.replace(o, n)
 assert n in s
 open('index.html','w').write(s)
+
+# ---- LOOKS (badge Pass Or / titre visibles par les autres) ----
+for o, n in [
+  ("      txt(s.name, x + 84, yy, '#fff', 24, 800);\n", "      txt(s.name, x + 84, yy, '#fff', 24, 800); if (window.nameDeco) nameDeco(s.name, x + 84, yy, 24, 800);\n"),
+  ("txt(s.name, x + 60, yy, '#fff', 22, 800);", "txt(s.name, x + 60, yy, '#fff', 22, 800); if (window.nameDeco) nameDeco(s.name, x + 60, yy, 22, 800);"),
+  ("    txt(f.name, x0 + 128, y + 50, '#fff', 30, 900);\n", "    txt(f.name, x0 + 128, y + 50, '#fff', 30, 900); if (window.nameDeco) nameDeco(f.name, x0 + 128, y + 50, 30, 900);\n"),
+  ("LV.me = { id: Math.random().toString(36).slice(2, 10), name };", "LV.me = { id: Math.random().toString(36).slice(2, 10), name, look: window.myLook ? myLook() : null };"),
+  ("960, 300, '#e6eef8', 40, 800, 'center');", "960, 300, '#e6eef8', 40, 800, 'center'); if (window.oppTag) oppTag(352);"),
+  ("960, 530, LV.opp ? '#3cf29b' : '#cfe0ff', 28, 800, 'center');", "960, 530, LV.opp ? '#3cf29b' : '#cfe0ff', 28, 800, 'center'); if (window.oppTag) oppTag(580);"),
+  ("txt('ADVERSAIRE', x0 + 20, y0 + 30, '#ff6a55', 16, 900); txt(oname, x0 + 130, y0 + 30, '#fff', 18, 800);", "txt('ADVERSAIRE', x0 + 20, y0 + 30, '#ff6a55', 16, 900); txt(oname, x0 + 130, y0 + 30, '#fff', 18, 800); if (window.nameDeco) nameDeco(oname, x0 + 130, y0 + 30, 18, 800, 1);"),
+  ("if (opp) { LV.opp = opp; LV.absentSince = 0; }", "if (opp) { LV.opp = opp; LV.absentSince = 0; if (window.lookSet && opp.look) lookSet(opp.name, opp.look); }"),
+]:
+    if n not in s:
+        assert s.count(o) == 1, o
+        s = s.replace(o, n)
+open('index.html', 'w').write(s); print('looks ok')

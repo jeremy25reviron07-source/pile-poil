@@ -99,7 +99,7 @@ const GRUTIERS = [
   { id: 'leo', n: 'Léo', r: 'C', t: 'Motivé', d: '+10 % d\'XP de Pass', how: 'Offert', skin: '#e3ae86', helm: '#f3f5f7', vest: '#ff7a1a' },
   { id: 'lucie', n: 'Lucie', r: 'R', t: 'Œil de vent', d: 'Vent −40 % et rafales −60 %', price: 1500, skin: '#c98d6b', helm: '#ffd21a', vest: '#2f6fd1', hair: '#3a2416', long: 1 },
   { id: 'momo', n: 'Momo', r: 'R', t: 'Main sûre', d: 'Balancement −40 %', price: 1500, pass: 'f10', skin: '#8a5a3c', helm: '#3cf29b', vest: '#1f3a5f' },
-  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +50 %, pose plus tolérante', price: 4000, pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
+  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +50 %, pose plus tolérante', pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
   { id: 'nadia', n: 'Nadia', r: 'E', t: 'Double tour', d: 'Pouvoir de la grue utilisable 2 fois', pass: 'g20', skin: '#b07a55', helm: '#ff3fb4', vest: '#2a2650', hair: '#120c0a', long: 1 },
   { id: 'marcel', n: 'Pépé Marcel', r: 'L', t: 'Vieux briscard', d: '+1 vie à chaque checkpoint', pass: 'g30', skin: '#f0c4a0', helm: '#e8b923', vest: '#7a1d2a', mous: 1 },
 ];
@@ -278,7 +278,7 @@ const passEnded = () => (typeof todayKey === 'function' ? todayKey() : new Date(
 function passDays() { return Math.max(0, Math.ceil((new Date(PASS.to + 'T23:59:59+01:00') - Date.now()) / 864e5)); }
 function passReady() { const p = passS(), t = passTier(); let n = 0; for (let i = 1; i <= t; i++) { if (!p.cf.includes(i)) n++; if (p.gold && !p.cg.includes(i)) n++; } return n; }
 function passAddXp(x) {
-  if (passEnded()) return; const p = passS(), t0 = passTier(); p.xp += Math.round(x * (grEq('leo') ? 1.1 : 1)); writeSave(save);
+  if (passEnded()) return; const p = passS(), t0 = passTier(); p.xp += Math.round(x * (grEq('leo') ? 1.1 : 1) * (p.gold ? 1.2 : 1)); writeSave(save);
   const t1 = passTier(); if (t1 > t0) setTimeout(() => toast(`Pass Chantier : palier ${t1} atteint ! Récompense à récupérer`, '#ffd447'), 1300);
 }
 finish = (prev => function (lvl, res) {
@@ -321,7 +321,7 @@ purchaseInfo = (prev => function (id) {
 function passPayEuro() {
   const link = SHOP_LINKS.passor;
   if (!SHOP_OPEN || !link || DEMO) return modal({ title: 'PASS OR · ' + PASS.euros, lines: ['Le paiement par carte arrive très bientôt.', `En attendant, le Pass Or s'obtient avec ${PASS.coinsGold.toLocaleString('fr-FR')} pièces.`], yes: 'AVEC MES PIÈCES', onYes: () => act('g2pass_coins'), no: 'PLUS TARD' });
-  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '26 objets exclusifs, des renforts et des pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
+  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '26 objets exclusifs · XP +20 % · badge PASS OR visible par tous · +5 paliers', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
     onYes: () => { const u = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(save.pid); if (window.top !== window) { const w = window.open(u, '_blank'); if (w) return; } location.href = u; } });
 }
 act = (prev => function (id) {
@@ -375,7 +375,7 @@ function drawPass() {
   txt(t >= PASS.tiers ? 'Pass terminé, bravo !' : `${Math.round(into * PASS.xp)} / ${PASS.xp} XP  ·  chantier réussi +40 · Pile Poil +20 · 1er passage +30`, 210, 290, '#9fb7cf', 19, 800);
   // carte Or
   rr(1270, 160, 590, 150, 26); c.fillStyle = lg(1270, 160, 1860, 310, [[0, '#6a35e6'], [1, '#2a1670']]); c.fill();
-  if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt('Toute la ligne dorée est à toi.', 1300, 270, '#e3d9ff', 21, 800); }
+  if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt('Toute la ligne dorée est à toi · XP du pass +20 %', 1300, 270, '#e3d9ff', 21, 800); }
   else { T('PASS OR', 1300, 214, '#fff', 44); txt(t > 0 ? `${t} récompense${t > 1 ? 's' : ''} Or déjà débloquée${t > 1 ? 's' : ''} : à toi tout de suite` : 'Ligne dorée + 5 paliers tout de suite', 1300, 250, t > 0 ? '#ffe27a' : '#e3d9ff', 19, 800); smallBtnF('g2gold', 1300, 262, 270, 40, PASS.euros, 'go', 24);
     rr(1590, 262, 250, 40, 20); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(1618, 282, 12); txt(PASS.coinsGold.toLocaleString('fr-FR'), 1714, 290, '#ffd447', 22, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 1590, y: 262, w: 250, h: 40 }); }
   // piste
@@ -683,8 +683,9 @@ function g2DrawTrail(lvl) {
   c.restore();
 }
 // ---------- décor de chantier ----------
-function g2DrawDecor(lvl) {
-  const d = cosEq('decor'); if (!d || !lvl || lvl.C.t === 5) return; const x = 130, y = GY - 2;
+function g2DrawDecor(lvl) { if (!lvl || lvl.C.t === 5) return; g2DecorAt(130, GY - 2); }
+function g2DecorAt(x, y) {
+  const d = cosEq('decor'); if (!d) return;
   if (d === 'sapin') { for (let k = 0; k < 4; k++) { const w = 90 - k * 18, yy = y - 30 - k * 46; c.fillStyle = '#1d6a3c'; c.beginPath(); c.moveTo(x - w, yy); c.lineTo(x, yy - 70); c.lineTo(x + w, yy); c.fill(); }
     fillR(x - 10, y - 30, 20, 30, '#5a3a1a'); for (let i = 0; i < 14; i++) { const on = Math.sin(G.t * 4 + i) > 0; ell(x + Math.sin(i * 2.3) * (60 - i * 3), y - 50 - i * 12, 5, 5, on ? ['#ffd447', '#ff4a5a', '#3fe8ff'][i % 3] : '#2a3a2a'); } txt('★', x, y - 236, '#ffd447', 40, 900, 'center'); }
   if (d === 'statue') { fillR(x - 50, y - 40, 100, 40, '#8a8f96'); fillR(x - 40, y - 50, 80, 12, '#a8aeb5'); c.fillStyle = lg(x - 20, 0, x + 20, 0, [[0, '#a8780c'], [.5, '#ffe27a'], [1, '#a8780c']]); fillR(x - 8, y - 210, 16, 160, '#d9a92a'); fillR(x - 60, y - 214, 150, 10, '#e8b923'); fillR(x + 70, y - 204, 3, 50, '#2b2f36'); fillR(x + 64, y - 158, 16, 12, '#e8b923'); withShadow('rgba(255,210,80,.8)', 18, 0, 0, () => ell(x, y - 222, 6, 6, '#fff1b0')); }
@@ -794,3 +795,32 @@ drawPass = (prev => function () {
   B.forEach(([id, lab, k], i) => smallBtnF(id, 1480, 946 + i * 44, 400, 38, lab, k === 'buy' ? 'go' : k === 'blue' ? 'go' : k, 17));
 })(drawPass);
 // la ligne « tout récupérer » et l'aide passent au-dessus des défis
+
+/* ---------- LOOKS : ce que les autres voient (badge Pass Or, titre, cadre, décor) ---------- */
+const PLOOK = {}, LOOK_Q = new Set(); let LOOK_OFF = false;
+function myLook() { const p = passS(); return { g: p.gold && !passEnded() ? 1 : 0, t: cosEq('titre') || '', c: cosEq('cadre') || '', d: cosEq('decor') || '' }; }
+window.myLook = myLook;
+function lookOf(name) { if (!name) return null; if (name === playerName() || (window.ACC && ACC.name && name === ACC.name)) return myLook();
+  const k = String(name).trim().toLowerCase(); if (!(k in PLOOK)) { PLOOK[k] = null; if (!LOOK_OFF) LOOK_Q.add(String(name).trim()); } return PLOOK[k]; }
+window.lookSet = (name, l) => { if (name && l && typeof l === 'object') PLOOK[String(name).trim().toLowerCase()] = l; };
+setInterval(async () => { if (!LOOK_Q.size || LOOK_OFF || typeof SB === 'undefined' || !SB) return; const names = [...LOOK_Q].slice(0, 50); names.forEach(n => LOOK_Q.delete(n));
+  try { const { data, error } = await SB.rpc('pp_looks', { p_names: names }); if (error) { if (/function|schema/i.test(error.message || '')) LOOK_OFF = true; return; } Object.keys(data || {}).forEach(k => { PLOOK[k] = data[k]; }); } catch (e) {} }, 1200);
+function lookTitle(l) { const o = l && l.t && cosItem('titre', l.t); return o ? o.n : ''; }
+function orPill(x, y, h) { const w = h * 3.9; rr(x, y - h / 2, w, h, h / 2); c.fillStyle = lg(x, 0, x + w, 0, [[0, '#ffe27a'], [.5, '#ffc21a'], [1, '#e89a0c']]); c.fill(); txt('PASS OR', x + w / 2, y + h * .3, '#3a2300', h * .58, 900, 'center'); return w; }
+// à appeler juste après txt(name, x, y, col, fs, weight) aligné à gauche
+function nameDeco(name, x, y, fs, weight, noTitle) { try { const l = lookOf(name); if (!l || (!l.g && !l.t)) return; c.font = `${weight || 800} ${fs}px Inter`; let xx = x + c.measureText(name).width + 12; const h = Math.round(fs * .9), cy = y - fs * .34;
+  if (l.g) xx += orPill(xx, cy, h) + 10; const t = noTitle ? '' : lookTitle(l); if (t) txt(`« ${t} »`, xx, y - 1, l.g ? '#ffd447' : '#9fd6ff', Math.round(fs * .72), 800); } catch (e) {} }
+window.nameDeco = nameDeco;
+function vitrailRing(x, y, r, lw) { c.save(); c.lineWidth = lw; const g = c.createLinearGradient(x - r, y - r, x + r, y + r); ['#ff4a5a', '#ffd447', '#3fe8ff', '#7a5cff', '#3fe39a'].forEach((col, i) => g.addColorStop(i / 4, col)); c.strokeStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.restore(); }
+// Profil : cadre vitrail, badge Pass Or, titre
+drawProfile = (prev => function () { prev(); try { const l = myLook(); if (l.c === 'vitrail') vitrailRing(152, 265, 86, 9);
+  const g = gradeOf(); c.font = '900 22px Inter'; let xx = 266 + c.measureText(`⭐ ${GRADES[g][1].toUpperCase()}`).width + 36 + 14; if (l.g) { xx += orPill(xx, 276, 34) + 12; } const t = lookTitle(l); if (t) txt(`« ${t} »`, xx, 285, '#ffd447', 22, 900); } catch (e) {} })(drawProfile);
+// Ma ville : vitrine des décors du Pass
+drawVille = (prev => function () { prev(); try { const own = ['sapin', 'statue', 'minicath'].filter(d => save.cos && save.cos.own.includes('decor:' + d)); if (!own.length) return;
+  const w = 90 + own.length * 120, x0 = 30, y0 = H - 250; rr(x0, y0, w, 220, 22); c.fillStyle = 'rgba(10,14,28,.72)'; c.fill(); txt('MONUMENTS DU PASS', x0 + 22, y0 + 34, '#ffd447', 18, 900);
+  own.forEach((d, i) => { c.save(); c.translate(x0 + 90 + i * 120, y0 + 200); c.scale(.55, .55); const keep = save.cos.eq.decor; save.cos.eq.decor = d; try { g2DecorAt(0, 0); } finally { save.cos.eq.decor = keep; } c.restore(); }); } catch (e) {} })(drawVille);
+// Duel en direct : l'adversaire affiche son badge Pass Or / titre
+function oppTag(y) { try { if (typeof LV === 'undefined' || !LV.opp) return; const l = LV.opp.look || lookOf(LV.opp.name); if (!l || (!l.g && !l.t)) return; const t = lookTitle(l);
+  const label = `${LV.opp.name}${t ? ' · « ' + t + ' »' : ''}`; c.font = '800 22px Inter'; const tw = c.measureText(label).width, pw = l.g ? 62 : 0, w = tw + pw + 50, x = 960 - w / 2;
+  rr(x, y - 26, w, 44, 22); c.fillStyle = l.g ? 'rgba(255,194,26,.18)' : 'rgba(255,255,255,.1)'; c.fill(); let xx = x + 22; if (l.g) xx += orPill(xx, y - 4, 26) + 12; txt(label, xx, y + 4, l.g ? '#ffd447' : '#cfe0ff', 22, 800); } catch (e) {} }
+window.oppTag = oppTag;

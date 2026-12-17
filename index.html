@@ -2835,7 +2835,7 @@ function drawBoardList(x, y, w, rows) {
   txt(`CLASSEMENT DU ${todayKey().split('-').reverse().join('/')}`, x + 30, y + 42, '#ffc21a', 24, 900);
   if (!rows.length) txt(ON.board === null ? 'Chargement…' : 'Aucun score aujourd\'hui : sois le premier !', x + 30, y + 90, '#cfe0ff', 20, 700);
   rows.forEach((s, i) => { const yy = y + 90 + i * 40, me = s.name === playerName(); if (me) { rr(x + 14, yy - 28, w - 28, 38, 10); c.fillStyle = 'rgba(255,194,26,.18)'; c.fill(); }
-    txt(String(i + 1).padStart(2, ' '), x + 40, yy, i < 3 ? '#ffd447' : '#9fb7cf', 22, 900, 'right'); txt(s.name, x + 60, yy, '#fff', 22, 800); txt(`${s.passed}/5`, x + w - 190, yy, '#9fb7cf', 20, 700, 'right'); txt(s.score.toLocaleString('fr-FR'), x + w - 30, yy, '#fff', 22, 900, 'right'); });
+    txt(String(i + 1).padStart(2, ' '), x + 40, yy, i < 3 ? '#ffd447' : '#9fb7cf', 22, 900, 'right'); txt(s.name, x + 60, yy, '#fff', 22, 800); if (window.nameDeco) nameDeco(s.name, x + 60, yy, 22, 800); txt(`${s.passed}/5`, x + w - 190, yy, '#9fb7cf', 20, 700, 'right'); txt(s.score.toLocaleString('fr-FR'), x + w - 30, yy, '#fff', 22, 900, 'right'); });
 }
 function drawRunEnd() {
   screenBg();
@@ -2945,13 +2945,13 @@ const LV = { room: null, code: '', host: false, me: null, opp: null, phase: 'off
 function newCode() { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 function liveConnect(code, host) {
   liveLeave(); const name = playerName(); if (name.length < 2) { LV.msg = 'Entre un pseudo (2 à 16 caractères)'; return; }
-  LV.code = code; LV.host = host; LV.me = { id: Math.random().toString(36).slice(2, 10), name }; LV.opp = null; LV.phase = 'lobby'; LV.msg = host ? 'Salon créé · en attente d\'un adversaire' : 'Connexion au salon…';
+  LV.code = code; LV.host = host; LV.me = { id: Math.random().toString(36).slice(2, 10), name, look: window.myLook ? myLook() : null }; LV.opp = null; LV.phase = 'lobby'; LV.msg = host ? 'Salon créé · en attente d\'un adversaire' : 'Connexion au salon…';
   LV.room = openRoom(code, LV.me, {
     ready() { if (!host) LV.msg = 'En attente du lancement…'; },
     error(m) { LV.msg = m; },
     presence(list) {
       const opp = list.find(p => p.id !== LV.me.id);
-      if (opp) { LV.opp = opp; LV.absentSince = 0; } else if (LV.opp && (LV.phase === 'play' || LV.phase === 'count' || LV.phase === 'end')) { LV.absentSince = LV.absentSince || Date.now(); }
+      if (opp) { LV.opp = opp; LV.absentSince = 0; if (window.lookSet && opp.look) lookSet(opp.name, opp.look); } else if (LV.opp && (LV.phase === 'play' || LV.phase === 'count' || LV.phase === 'end')) { LV.absentSince = LV.absentSince || Date.now(); }
       else if (LV.phase === 'lobby') LV.opp = null;
       if (LV.phase === 'lobby' && LV.opp && LV.host && !LV.starting) { LV.starting = true; LV.msg = `${LV.opp.name} a rejoint le salon !`; setTimeout(() => { if (LV.phase === 'lobby' && LV.opp) { const seed = (Math.random() * 1e9) | 0; LV.room.send('start', { seed }); liveCountdown(seed); } LV.starting = false; }, 1500); }
     },
@@ -3059,7 +3059,7 @@ function drawLiveLobby() {
     rr(560, 290, 800, 300, 26); c.fillStyle = 'rgba(12,18,32,.8)'; c.fill();
     txt('CODE DU SALON', 960, 350, '#9fb7cf', 22, 800, 'center'); txt(LV.code, 960, 450, '#ffffff', 96, 900, 'center');
     const dots = '.'.repeat(1 + Math.floor(G.t * 2) % 3);
-    txt(LV.opp ? `${LV.me.name}  contre  ${LV.opp.name}` : `${LV.me.name} attend un adversaire${dots}`, 960, 530, LV.opp ? '#3cf29b' : '#cfe0ff', 28, 800, 'center');
+    txt(LV.opp ? `${LV.me.name}  contre  ${LV.opp.name}` : `${LV.me.name} attend un adversaire${dots}`, 960, 530, LV.opp ? '#3cf29b' : '#cfe0ff', 28, 800, 'center'); if (window.oppTag) oppTag(580);
   } else {
     txt('Crée un salon et envoie le lien, ou entre le code reçu d\'un ami.', 960, 420, '#cfe0ff', 26, 700, 'center');
   }
@@ -3067,7 +3067,7 @@ function drawLiveLobby() {
 }
 function drawLiveCount() {
   screenBg(); const left = Math.ceil((LV.t0 - performance.now()) / 1000);
-  txt(`${LV.me ? LV.me.name : ''}  contre  ${LV.opp ? LV.opp.name : ''}`, 960, 300, '#e6eef8', 40, 800, 'center');
+  txt(`${LV.me ? LV.me.name : ''}  contre  ${LV.opp ? LV.opp.name : ''}`, 960, 300, '#e6eef8', 40, 800, 'center'); if (window.oppTag) oppTag(352);
   withShadow('rgba(255,106,85,.6)', 40, 0, 0, () => txt(left > 0 ? String(left) : 'GO !', 960, 560, '#ff6a55', 220, 900, 'center'));
   txt('Mêmes chantiers, même météo : à toi de jouer pile poil', 960, 680, '#9fb7cf', 24, 700, 'center');
   if (performance.now() >= LV.t0) { LV.phase = 'play'; startRun('live', LV.seed); }
@@ -3093,7 +3093,7 @@ function drawLiveHud() {
   if (G.mode !== 'live' || G.screen !== 'play') return;
   const x0 = 36, y0 = 250, w = 420, h = 214, op = LV.oppProg || {}, oname = LV.opp ? LV.opp.name : 'Adversaire';
   rr(x0, y0, w, h, 20); c.fillStyle = 'rgba(12,18,32,.94)'; c.fill(); rr(x0, y0, w, h, 20); c.strokeStyle = 'rgba(255,106,85,.7)'; c.lineWidth = 2; c.stroke();
-  txt('ADVERSAIRE', x0 + 20, y0 + 30, '#ff6a55', 16, 900); txt(oname, x0 + 130, y0 + 30, '#fff', 18, 800);
+  txt('ADVERSAIRE', x0 + 20, y0 + 30, '#ff6a55', 16, 900); txt(oname, x0 + 130, y0 + 30, '#fff', 18, 800); if (window.nameDeco) nameDeco(oname, x0 + 130, y0 + 30, 18, 800, 1);
   txt((op.score || 0).toLocaleString('fr-FR'), x0 + w - 20, y0 + 30, '#fff', 20, 900, 'right');
   txt(op.done ? 'Terminé' : `Chantier ${Math.min(5, (op.i || 0) + 1)}/5`, x0 + 20, y0 + 56, '#9fb7cf', 15, 700);
   for (let i = 0; i < 3; i++) ell(x0 + w - 70 + i * 22, y0 + 50, 8, 7, i < (op.lives ?? 3) ? '#ffc21a' : 'rgba(255,255,255,.2)');
@@ -3561,7 +3561,7 @@ drawBoard = function () {
       const medal = rank === 1 ? '#ffd447' : rank === 2 ? '#d7dee8' : rank === 3 ? '#e09a5a' : null;
       if (medal) ell(x + 46, yy - 8, 17, 17, medal);
       txt(String(rank), x + 46, yy, medal ? '#1a1300' : '#9fb7cf', 20, 900, 'center');
-      txt(s.name, x + 84, yy, '#fff', 24, 800);
+      txt(s.name, x + 84, yy, '#fff', 24, 800); if (window.nameDeco) nameDeco(s.name, x + 84, yy, 24, 800);
       { const pg = Math.max(s.prog || 0, s.level || 0), done = (s.prog || 0) >= 51; txt(done ? 'MASTER ✓' : pg >= 50 ? 'MASTER' : `${pg}/50`, x + w - 260, yy, done ? '#3cf29b' : pg >= 50 ? '#ffd447' : '#9fb7cf', 20, 800, 'right'); }
       txt(s.score.toLocaleString('fr-FR'), x + w - 30, yy, '#fff', 24, 900, 'right');
     });
@@ -10984,7 +10984,7 @@ function drawFrList(d) {
     if (hv) { rr(x0 + 10, y, w0 - 20, rh - 8, 22); c.fillStyle = 'rgba(255,255,255,.05)'; c.fill(); }
     if (i) fillR(x0 + 30, y - 4, w0 - 60, 1, 'rgba(255,255,255,.07)');
     frAv(x0 + 70, y + 55, 40, f.av);
-    txt(f.name, x0 + 128, y + 50, '#fff', 30, 900);
+    txt(f.name, x0 + 128, y + 50, '#fff', 30, 900); if (window.nameDeco) nameDeco(f.name, x0 + 128, y + 50, 30, 900);
     ell(x0 + 136, y + 80, 7, 7, on ? '#3cf29b' : td && td.myTurn ? '#ffa14a' : '#6b7894');
     const st = td && td.myTurn ? `À ton tour dans votre duel` : on ? `En ligne · ${f.where || 'dans les menus'}` : frAgo(f.seen);
     txt(st, x0 + 152, y + 87, on ? '#9ff5c8' : td && td.myTurn ? '#ffc98a' : PAL.sub, 21, 800);
@@ -15527,7 +15527,7 @@ const GRUTIERS = [
   { id: 'leo', n: 'Léo', r: 'C', t: 'Motivé', d: '+10 % d\'XP de Pass', how: 'Offert', skin: '#e3ae86', helm: '#f3f5f7', vest: '#ff7a1a' },
   { id: 'lucie', n: 'Lucie', r: 'R', t: 'Œil de vent', d: 'Vent −40 % et rafales −60 %', price: 1500, skin: '#c98d6b', helm: '#ffd21a', vest: '#2f6fd1', hair: '#3a2416', long: 1 },
   { id: 'momo', n: 'Momo', r: 'R', t: 'Main sûre', d: 'Balancement −40 %', price: 1500, pass: 'f10', skin: '#8a5a3c', helm: '#3cf29b', vest: '#1f3a5f' },
-  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +50 %, pose plus tolérante', price: 4000, pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
+  { id: 'chef', n: 'Le Chef', r: 'E', t: 'Coup d\'œil', d: 'Zone « parfait » +50 %, pose plus tolérante', pass: 'g10', skin: '#e8b48f', helm: '#2f6fd1', vest: '#ffd21a', glasses: 1 },
   { id: 'nadia', n: 'Nadia', r: 'E', t: 'Double tour', d: 'Pouvoir de la grue utilisable 2 fois', pass: 'g20', skin: '#b07a55', helm: '#ff3fb4', vest: '#2a2650', hair: '#120c0a', long: 1 },
   { id: 'marcel', n: 'Pépé Marcel', r: 'L', t: 'Vieux briscard', d: '+1 vie à chaque checkpoint', pass: 'g30', skin: '#f0c4a0', helm: '#e8b923', vest: '#7a1d2a', mous: 1 },
 ];
@@ -15706,7 +15706,7 @@ const passEnded = () => (typeof todayKey === 'function' ? todayKey() : new Date(
 function passDays() { return Math.max(0, Math.ceil((new Date(PASS.to + 'T23:59:59+01:00') - Date.now()) / 864e5)); }
 function passReady() { const p = passS(), t = passTier(); let n = 0; for (let i = 1; i <= t; i++) { if (!p.cf.includes(i)) n++; if (p.gold && !p.cg.includes(i)) n++; } return n; }
 function passAddXp(x) {
-  if (passEnded()) return; const p = passS(), t0 = passTier(); p.xp += Math.round(x * (grEq('leo') ? 1.1 : 1)); writeSave(save);
+  if (passEnded()) return; const p = passS(), t0 = passTier(); p.xp += Math.round(x * (grEq('leo') ? 1.1 : 1) * (p.gold ? 1.2 : 1)); writeSave(save);
   const t1 = passTier(); if (t1 > t0) setTimeout(() => toast(`Pass Chantier : palier ${t1} atteint ! Récompense à récupérer`, '#ffd447'), 1300);
 }
 finish = (prev => function (lvl, res) {
@@ -15749,7 +15749,7 @@ purchaseInfo = (prev => function (id) {
 function passPayEuro() {
   const link = SHOP_LINKS.passor;
   if (!SHOP_OPEN || !link || DEMO) return modal({ title: 'PASS OR · ' + PASS.euros, lines: ['Le paiement par carte arrive très bientôt.', `En attendant, le Pass Or s'obtient avec ${PASS.coinsGold.toLocaleString('fr-FR')} pièces.`], yes: 'AVEC MES PIÈCES', onYes: () => act('g2pass_coins'), no: 'PLUS TARD' });
-  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '26 objets exclusifs, des renforts et des pièces · +5 paliers tout de suite', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
+  modal({ title: `PASS CHANTIER OR · ${PASS.euros}`, lines: ['Ligne dorée : Grue Cathédrale, Grue Néon, Pépé Marcel, Le Chef, Nadia,', '26 objets exclusifs · XP +20 % · badge PASS OR visible par tous · +5 paliers', 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay).'], yes: 'PAYER ' + PASS.euros, no: 'ANNULER',
     onYes: () => { const u = link + (link.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(save.pid); if (window.top !== window) { const w = window.open(u, '_blank'); if (w) return; } location.href = u; } });
 }
 act = (prev => function (id) {
@@ -15803,7 +15803,7 @@ function drawPass() {
   txt(t >= PASS.tiers ? 'Pass terminé, bravo !' : `${Math.round(into * PASS.xp)} / ${PASS.xp} XP  ·  chantier réussi +40 · Pile Poil +20 · 1er passage +30`, 210, 290, '#9fb7cf', 19, 800);
   // carte Or
   rr(1270, 160, 590, 150, 26); c.fillStyle = lg(1270, 160, 1860, 310, [[0, '#6a35e6'], [1, '#2a1670']]); c.fill();
-  if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt('Toute la ligne dorée est à toi.', 1300, 270, '#e3d9ff', 21, 800); }
+  if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt('Toute la ligne dorée est à toi · XP du pass +20 %', 1300, 270, '#e3d9ff', 21, 800); }
   else { T('PASS OR', 1300, 214, '#fff', 44); txt(t > 0 ? `${t} récompense${t > 1 ? 's' : ''} Or déjà débloquée${t > 1 ? 's' : ''} : à toi tout de suite` : 'Ligne dorée + 5 paliers tout de suite', 1300, 250, t > 0 ? '#ffe27a' : '#e3d9ff', 19, 800); smallBtnF('g2gold', 1300, 262, 270, 40, PASS.euros, 'go', 24);
     rr(1590, 262, 250, 40, 20); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(1618, 282, 12); txt(PASS.coinsGold.toLocaleString('fr-FR'), 1714, 290, '#ffd447', 22, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 1590, y: 262, w: 250, h: 40 }); }
   // piste
@@ -16111,8 +16111,9 @@ function g2DrawTrail(lvl) {
   c.restore();
 }
 // ---------- décor de chantier ----------
-function g2DrawDecor(lvl) {
-  const d = cosEq('decor'); if (!d || !lvl || lvl.C.t === 5) return; const x = 130, y = GY - 2;
+function g2DrawDecor(lvl) { if (!lvl || lvl.C.t === 5) return; g2DecorAt(130, GY - 2); }
+function g2DecorAt(x, y) {
+  const d = cosEq('decor'); if (!d) return;
   if (d === 'sapin') { for (let k = 0; k < 4; k++) { const w = 90 - k * 18, yy = y - 30 - k * 46; c.fillStyle = '#1d6a3c'; c.beginPath(); c.moveTo(x - w, yy); c.lineTo(x, yy - 70); c.lineTo(x + w, yy); c.fill(); }
     fillR(x - 10, y - 30, 20, 30, '#5a3a1a'); for (let i = 0; i < 14; i++) { const on = Math.sin(G.t * 4 + i) > 0; ell(x + Math.sin(i * 2.3) * (60 - i * 3), y - 50 - i * 12, 5, 5, on ? ['#ffd447', '#ff4a5a', '#3fe8ff'][i % 3] : '#2a3a2a'); } txt('★', x, y - 236, '#ffd447', 40, 900, 'center'); }
   if (d === 'statue') { fillR(x - 50, y - 40, 100, 40, '#8a8f96'); fillR(x - 40, y - 50, 80, 12, '#a8aeb5'); c.fillStyle = lg(x - 20, 0, x + 20, 0, [[0, '#a8780c'], [.5, '#ffe27a'], [1, '#a8780c']]); fillR(x - 8, y - 210, 16, 160, '#d9a92a'); fillR(x - 60, y - 214, 150, 10, '#e8b923'); fillR(x + 70, y - 204, 3, 50, '#2b2f36'); fillR(x + 64, y - 158, 16, 12, '#e8b923'); withShadow('rgba(255,210,80,.8)', 18, 0, 0, () => ell(x, y - 222, 6, 6, '#fff1b0')); }
@@ -16222,6 +16223,35 @@ drawPass = (prev => function () {
   B.forEach(([id, lab, k], i) => smallBtnF(id, 1480, 946 + i * 44, 400, 38, lab, k === 'buy' ? 'go' : k === 'blue' ? 'go' : k, 17));
 })(drawPass);
 // la ligne « tout récupérer » et l'aide passent au-dessus des défis
+
+/* ---------- LOOKS : ce que les autres voient (badge Pass Or, titre, cadre, décor) ---------- */
+const PLOOK = {}, LOOK_Q = new Set(); let LOOK_OFF = false;
+function myLook() { const p = passS(); return { g: p.gold && !passEnded() ? 1 : 0, t: cosEq('titre') || '', c: cosEq('cadre') || '', d: cosEq('decor') || '' }; }
+window.myLook = myLook;
+function lookOf(name) { if (!name) return null; if (name === playerName() || (window.ACC && ACC.name && name === ACC.name)) return myLook();
+  const k = String(name).trim().toLowerCase(); if (!(k in PLOOK)) { PLOOK[k] = null; if (!LOOK_OFF) LOOK_Q.add(String(name).trim()); } return PLOOK[k]; }
+window.lookSet = (name, l) => { if (name && l && typeof l === 'object') PLOOK[String(name).trim().toLowerCase()] = l; };
+setInterval(async () => { if (!LOOK_Q.size || LOOK_OFF || typeof SB === 'undefined' || !SB) return; const names = [...LOOK_Q].slice(0, 50); names.forEach(n => LOOK_Q.delete(n));
+  try { const { data, error } = await SB.rpc('pp_looks', { p_names: names }); if (error) { if (/function|schema/i.test(error.message || '')) LOOK_OFF = true; return; } Object.keys(data || {}).forEach(k => { PLOOK[k] = data[k]; }); } catch (e) {} }, 1200);
+function lookTitle(l) { const o = l && l.t && cosItem('titre', l.t); return o ? o.n : ''; }
+function orPill(x, y, h) { const w = h * 3.9; rr(x, y - h / 2, w, h, h / 2); c.fillStyle = lg(x, 0, x + w, 0, [[0, '#ffe27a'], [.5, '#ffc21a'], [1, '#e89a0c']]); c.fill(); txt('PASS OR', x + w / 2, y + h * .3, '#3a2300', h * .58, 900, 'center'); return w; }
+// à appeler juste après txt(name, x, y, col, fs, weight) aligné à gauche
+function nameDeco(name, x, y, fs, weight, noTitle) { try { const l = lookOf(name); if (!l || (!l.g && !l.t)) return; c.font = `${weight || 800} ${fs}px Inter`; let xx = x + c.measureText(name).width + 12; const h = Math.round(fs * .9), cy = y - fs * .34;
+  if (l.g) xx += orPill(xx, cy, h) + 10; const t = noTitle ? '' : lookTitle(l); if (t) txt(`« ${t} »`, xx, y - 1, l.g ? '#ffd447' : '#9fd6ff', Math.round(fs * .72), 800); } catch (e) {} }
+window.nameDeco = nameDeco;
+function vitrailRing(x, y, r, lw) { c.save(); c.lineWidth = lw; const g = c.createLinearGradient(x - r, y - r, x + r, y + r); ['#ff4a5a', '#ffd447', '#3fe8ff', '#7a5cff', '#3fe39a'].forEach((col, i) => g.addColorStop(i / 4, col)); c.strokeStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.restore(); }
+// Profil : cadre vitrail, badge Pass Or, titre
+drawProfile = (prev => function () { prev(); try { const l = myLook(); if (l.c === 'vitrail') vitrailRing(152, 265, 86, 9);
+  const g = gradeOf(); c.font = '900 22px Inter'; let xx = 266 + c.measureText(`⭐ ${GRADES[g][1].toUpperCase()}`).width + 36 + 14; if (l.g) { xx += orPill(xx, 276, 34) + 12; } const t = lookTitle(l); if (t) txt(`« ${t} »`, xx, 285, '#ffd447', 22, 900); } catch (e) {} })(drawProfile);
+// Ma ville : vitrine des décors du Pass
+drawVille = (prev => function () { prev(); try { const own = ['sapin', 'statue', 'minicath'].filter(d => save.cos && save.cos.own.includes('decor:' + d)); if (!own.length) return;
+  const w = 90 + own.length * 120, x0 = 30, y0 = H - 250; rr(x0, y0, w, 220, 22); c.fillStyle = 'rgba(10,14,28,.72)'; c.fill(); txt('MONUMENTS DU PASS', x0 + 22, y0 + 34, '#ffd447', 18, 900);
+  own.forEach((d, i) => { c.save(); c.translate(x0 + 90 + i * 120, y0 + 200); c.scale(.55, .55); const keep = save.cos.eq.decor; save.cos.eq.decor = d; try { g2DecorAt(0, 0); } finally { save.cos.eq.decor = keep; } c.restore(); }); } catch (e) {} })(drawVille);
+// Duel en direct : l'adversaire affiche son badge Pass Or / titre
+function oppTag(y) { try { if (typeof LV === 'undefined' || !LV.opp) return; const l = LV.opp.look || lookOf(LV.opp.name); if (!l || (!l.g && !l.t)) return; const t = lookTitle(l);
+  const label = `${LV.opp.name}${t ? ' · « ' + t + ' »' : ''}`; c.font = '800 22px Inter'; const tw = c.measureText(label).width, pw = l.g ? 62 : 0, w = tw + pw + 50, x = 960 - w / 2;
+  rr(x, y - 26, w, 44, 22); c.fillStyle = l.g ? 'rgba(255,194,26,.18)' : 'rgba(255,255,255,.1)'; c.fill(); let xx = x + 22; if (l.g) xx += orPill(xx, y - 4, 26) + 12; txt(label, xx, y + 4, l.g ? '#ffd447' : '#cfe0ff', 22, 800); } catch (e) {} }
+window.oppTag = oppTag;
 
 /* NOEL-FIN */
 </script>
