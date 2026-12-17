@@ -93,8 +93,8 @@ if n not in s: s = s.replace(o, n)
 assert n in s
 o = "const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done: ['win', 0, 'tuto'] };"
 n = "const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done: ['win', 0, 'tuto'], pass_open: ['shop', 0, 'pass'], pass_gold: ['buy', 0, 'pass'], pass_coins: ['buy', 0, 'passpc'], pass_paid: ['buy', 0, 'passok'], pass_claim: ['win', 0, 'pass'], pass_try: ['start', 0, 'passtry'] };"
-if n not in s: s = s.replace(o, n)
-assert n in s
+if n not in s and 'promo_pass' not in s: s = s.replace(o, n)
+assert n in s or "pass_try: ['start', 0, 'passtry'], promo_pass" in s
 o = "    const m = TRK[e]; if (m && Q.length < 200) Q.push({ did, src: first, ev: m[0], reg: reg(), lvl: m[1], mode: m[2] });\n  };"
 n = "    const m = TRK[e]; if (m && Q.length < 200) Q.push({ did, src: first, ev: m[0], reg: reg(), lvl: arguments[1] != null ? Math.max(0, Math.min(999, arguments[1] | 0)) : m[1], mode: m[2] });\n  };"
 if n not in s: s = s.replace(o, n)

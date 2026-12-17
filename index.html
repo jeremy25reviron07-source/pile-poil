@@ -4837,7 +4837,7 @@ if (ACC.token) setTimeout(accPull, 600);
 setInterval(() => { if (ACC.token && document.visibilityState === 'visible') accPull(); }, 60000);
 // ---------- mise à jour automatique : plus besoin de supprimer/réinstaller le jeu ----------
 // à chaque publication, APP_VER et version.txt changent ; le jeu le voit et se recharge tout seul hors partie
-const APP_VER = '202612171704';
+const APP_VER = '202612171818';
 const UPD_SAFE = new Set(['title', 'regions', 'levels', 'career', 'hwmap', 'jpmap', 'egmap', 'settings', 'profile', 'board', 'friends', 'defis', 'epreuves', 'ville', 'shop', 'parrain', 'gameover', 'victory']);
 let updNew = null, updT = 0;
 async function updCheck(auto) { if (location.protocol !== 'https:' || Date.now() - updT < 20000) return; updT = Date.now();
@@ -16303,25 +16303,33 @@ function g2NeonFrame(mx, jt, jr, night) { const mw = 70, top = jt + 50, base = G
 /* ---------- POP-UP DE LANCEMENT : Noël + Pass Chantier (une fois par joueur, jusqu'à la fin de l'événement) ---------- */
 const PROMO = { id: 'noelpass1', until: '2027-01-01', snow: null };
 function promoDue() { try { const d = (typeof todayKey === 'function') ? todayKey() : ''; return save.promo !== PROMO.id && d <= PROMO.until && !G.tuto && !MO && (save.maxLevel || 1) > 1 && (typeof NOEL_SHOW === 'undefined' || !NOEL_SHOW.length); } catch (e) { return false; } }
-function drawPromo() { const t = G.t || 0, x = 360, y = 150, w = 1200, h = 780, noel = typeof noelActive === 'function' && noelActive();
-  fillR(0, 0, W, H, 'rgba(4,6,16,.78)'); G.buttons = [];
-  rr(x, y, w, h, 36); c.fillStyle = lg(x, y, x + w, y + h, [[0, '#1c2b6e'], [.55, '#2a1460'], [1, '#4a1036']]); c.fill(); rr(x, y, w, h, 36); c.strokeStyle = '#ffd447'; c.lineWidth = 4; c.stroke();
-  c.save(); rr(x, y, w, h, 36); c.clip();
-  fillR(x, y, w, h, rg(x + 300, y + 500, 20, 420, [[0, 'rgba(255,200,80,.35)'], [1, 'rgba(255,200,80,0)']]));
-  try { c.drawImage(cranePreview('tower', 'cathedrale'), 40, 0, 1200, 880, x - 20, y + 230, 1200 * .5, 880 * .5); } catch (e) {}
-  if (!PROMO.snow) { PROMO.snow = []; for (let i = 0; i < 70; i++) PROMO.snow.push([Math.random(), Math.random(), .4 + Math.random()]); }
-  PROMO.snow.forEach(([a, b, s]) => { const sx = x + ((a * w + Math.sin(t + b * 9) * 20) % w), sy = y + ((b * h + t * 40 * s) % h); ell(sx, sy, 2.5 * s, 2.5 * s, 'rgba(255,255,255,.85)'); });
+function drawPromo() { const t = G.t || 0, noel = typeof noelActive === 'function' && noelActive();
+  if (G2.promoT === undefined) G2.promoT = t; const u = Math.min(1, (t - G2.promoT) / .28), e = 1 - Math.pow(1 - u, 3);
+  fillR(0, 0, W, H, `rgba(4,6,16,${.62 * e})`); G.buttons = [];
+  const w = 1040, h = 600, x = 960 - w / 2, y = 540 - h / 2;
+  c.save(); c.globalAlpha = e; c.translate(960, 540); c.scale(.92 + .08 * e, .92 + .08 * e); c.translate(-960, -540);
+  withShadow('rgba(0,0,0,.55)', 40, 0, 14, () => { rr(x, y, w, h, 32); c.fillStyle = '#141a3a'; c.fill(); });
+  rr(x, y, w, h, 32); c.strokeStyle = 'rgba(255,212,71,.85)'; c.lineWidth = 3; c.stroke();
+  // visuel à gauche : la Grue Cathédrale sous la neige
+  const vx = x + 24, vy = y + 24, vw = 360, vh = h - 48;
+  c.save(); rr(vx, vy, vw, vh, 22); c.clip(); c.fillStyle = lg(vx, vy, vx, vy + vh, [[0, '#1c2b6e'], [1, '#3a1450']]); c.fillRect(vx, vy, vw, vh);
+  fillR(vx, vy, vw, vh, rg(vx + vw / 2, vy + vh * .55, 10, 260, [[0, 'rgba(255,200,90,.35)'], [1, 'rgba(255,200,90,0)']]));
+  try { c.drawImage(cranePreview('tower', 'cathedrale'), 120, 0, 560, 880, vx + 10, vy + 40, 560 * .6, 880 * .6); } catch (e2) {}
+  if (!PROMO.snow) { PROMO.snow = []; for (let i = 0; i < 40; i++) PROMO.snow.push([Math.random(), Math.random(), .5 + Math.random()]); }
+  PROMO.snow.forEach(([a, b, s]) => ell(vx + ((a * vw + Math.sin(t + b * 9) * 12) % vw), vy + ((b * vh + t * 30 * s) % vh), 2.2 * s, 2.2 * s, 'rgba(255,255,255,.85)'));
+  c.restore(); rr(vx + 18, vy + 18, 150, 34, 17); c.fillStyle = '#ff3d5a'; c.fill(); txt('NOUVEAU', vx + 93, vy + 41, '#fff', 16, 900, 'center');
+  // texte à droite
+  const tx = x + 420; T('C\'EST NOËL', tx, y + 100, '#ffd447', 52); T('SUR LE CHANTIER !', tx, y + 160, '#fff', 52);
+  const row = (yy, em, col, title, sub) => { ell(tx + 26, yy, 26, 26, col); c.fillStyle = '#fff'; c.font = "26px 'Noto Color Emoji', 'Apple Color Emoji', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(em, tx + 26, yy + 1); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    txt(title, tx + 68, yy - 4, '#fff', 24, 900); txt(sub, tx + 68, yy + 24, '#a9b8d8', 18, 700); };
+  row(y + 236, '🎄', 'rgba(125,211,255,.22)', 'Le Grand Chantier de Noël', noel ? `15 chantiers enneigés · encore ${noelDaysLeft()} jours` : '15 chantiers enneigés');
+  row(y + 320, '⭐', 'rgba(255,212,71,.22)', 'Pass Chantier · Saison 1', 'Grue Cathédrale, Grue Néon et 30 paliers');
+  const bw = noel ? 280 : 580; if (noel) smallBtn('g2pr_noel', tx, y + 410, bw, 72, 'JOUER NOËL', 'go'); smallBtn('g2pr_pass', noel ? tx + 300 : tx, y + 410, bw, 72, 'VOIR LE PASS', 'buy');
+  txt('Plus tard', tx + 290, y + 540, 'rgba(255,255,255,.55)', 19, 800, 'center'); G.buttons.push({ id: 'g2pr_close', x: tx + 200, y: y + 512, w: 180, h: 44 });
+  ell(x + w - 34, y + 34, 20, 20, 'rgba(255,255,255,.12)'); txt('✕', x + w - 34, y + 42, '#fff', 20, 900, 'center'); G.buttons.push({ id: 'g2pr_close', x: x + w - 64, y: y + 4, w: 60, h: 60 });
   c.restore();
-  rr(x + 40, y + 36, 250, 40, 20); c.fillStyle = '#ff3d5a'; c.fill(); txt('NOUVEAU · NOËL 2026', x + 165, y + 63, '#fff', 18, 900, 'center');
-  withShadow('rgba(255,190,60,.8)', 26, 0, 0, () => T('C\'EST NOËL SUR LE CHANTIER !', x + 40, y + 150, '#ffd447', 62));
-  const bx = x + 560, card = (yy, col, title, l1, l2) => { rr(bx, yy, 600, 150, 24); c.fillStyle = 'rgba(10,12,30,.72)'; c.fill(); rr(bx, yy, 600, 150, 24); c.strokeStyle = col; c.lineWidth = 3; c.stroke(); T(title, bx + 28, yy + 54, '#fff', 34); txt(l1, bx + 28, yy + 94, '#e6eef8', 21, 800); txt(l2, bx + 28, yy + 126, col, 19, 800); };
-  card(y + 200, '#7dd3ff', '🎄 LE GRAND CHANTIER DE NOËL', '15 chantiers enneigés, de l\'Alsace à la Laponie', noel ? `Un nouveau chaque jour · J-${noelDaysLeft()} · cadeaux à gagner` : 'Cadeaux à gagner pour toute la France');
-  card(y + 372, '#ffd447', '⭐ PASS CHANTIER · SAISON 1', 'Grue Cathédrale, Grue Néon, grutiers et 30 paliers', 'Ligne gratuite pour tous · Pass Or : 22 objets exclusifs');
-  if (noel) smallBtn('g2pr_noel', bx, y + 560, 290, 80, 'JOUER NOËL', 'go'); smallBtn('g2pr_pass', noel ? bx + 310 : bx, y + 560, noel ? 290 : 600, 80, 'VOIR LE PASS', 'buy');
-  txt('Plus tard', bx + 300, y + 700, 'rgba(255,255,255,.6)', 20, 800, 'center'); G.buttons.push({ id: 'g2pr_close', x: bx + 200, y: y + 670, w: 200, h: 50 });
-  ell(x + w - 40, y + 40, 24, 24, 'rgba(255,255,255,.14)'); txt('✕', x + w - 40, y + 49, '#fff', 24, 900, 'center'); G.buttons.push({ id: 'g2pr_close', x: x + w - 70, y: y + 10, w: 60, h: 60 });
 }
-drawTitle = (prev => function () { prev(); try { if (G2.promo || promoDue()) { G2.promo = true; drawPromo(); } } catch (e) {} })(drawTitle);
+drawTitle = (prev => function () { prev(); try { if (G2.promo || (promoDue() && (G2.promoWait = G2.promoWait || G.t) && G.t - G2.promoWait > 1.2)) { G2.promo = true; drawPromo(); } } catch (e) {} })(drawTitle);
 act = (prev => function (id) {
   if (id === 'g2pr_close' || id === 'g2pr_pass' || id === 'g2pr_noel') { save.promo = PROMO.id; G2.promo = false; writeSave(save); try { ppTrack('promo_' + id.slice(5)); } catch (e) {} sfx.click();
     if (id === 'g2pr_pass') return act('g2pass'); if (id === 'g2pr_noel') return act('noelOpen'); return; }
