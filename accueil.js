@@ -12,7 +12,13 @@ function drawAccueil() {
   const pulse = 1 + .03 * Math.sin(t * 4), bw = 620, bh = 132, bx = 960 - bw / 2, by = 470;
   c.save(); c.translate(960, by + bh / 2); c.scale(pulse, pulse); c.translate(-960, -by - bh / 2);
   iconBtn('accJouer', bx, by, bw, bh, 'play', en ? 'PLAY' : 'JOUER', PAL.gold[0], PAL.gold[1], '#2a1a00', 58); c.restore();
-  txt(en ? '1-minute practice to learn the controls' : '1 minute d\'entraînement pour apprendre les commandes', 960, 640, 'rgba(255,255,255,.85)', 22, 700, 'center');
+  accStats();
+  const ST = ACCUEIL.st, nf = v => Number(v).toLocaleString('fr-FR');
+  if (ST && ST.chantiers) { const l = en ? `${nf(ST.auj || 0)} sites built today · ${nf(ST.chantiers)} in total` : `${nf(ST.auj || 0)} chantiers posés aujourd'hui · ${nf(ST.chantiers)} au total`;
+    c.font = '800 23px Inter'; const tw = c.measureText(l).width + 70, px = 960 - tw / 2; rr(px, 612, tw, 44, 22); c.fillStyle = 'rgba(8,14,36,.72)'; c.fill();
+    const k = .55 + .45 * Math.sin(t * 3.2); withShadow('rgba(60,242,155,.9)', 12 * k, 0, 0, () => ell(px + 30, 634, 8, 8, `rgba(60,242,155,${.6 + .4 * k})`)); txt(l, px + 50, 642, '#fff', 23, 800); }
+  else txt(en ? '1-minute practice to learn the controls' : '1 minute d\'entraînement pour apprendre les commandes', 960, 640, 'rgba(255,255,255,.85)', 22, 700, 'center');
+  accDemo(1548, 420, 340, 250, t, en);
   if (noel) {   // l'événement dont parlent les médias
     const x = 410, y = 690, w = 1100, h = 150;
     withShadow('rgba(255,190,60,.55)', 30, 0, 0, () => { rr(x, y, w, h, 30); c.fillStyle = 'rgba(120,16,30,.88)'; c.fill(); });
@@ -27,6 +33,34 @@ function drawAccueil() {
   rr(lx, ly, lw, 70, 35); c.fillStyle = 'rgba(10,18,48,.75)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; rr(lx, ly, lw, 70, 35); c.stroke();
   txt(en ? 'Already have an account? Sign in' : 'Déjà un compte ? Se connecter', 960, ly + 45, '#fff', 26, 800, 'center');
   G.buttons.push({ id: 'accLogin', x: lx, y: ly, w: lw, h: 70 });
+  G.buttons.push({ id: 'accJouer', x: 0, y: 0, w: W, h: H });   // un toucher n'importe où lance l'entraînement
+}
+// chiffres en direct (mêmes compteurs que le site vitrine)
+function accStats() { if (ACCUEIL.stAsk) return; ACCUEIL.stAsk = 1; try { if (typeof SB !== 'undefined' && SB) SB.rpc('site_stats_get').then(r => { if (r && r.data) ACCUEIL.st = r.data; }).catch(() => {}); } catch (e) {} }
+// mini-démo en boucle : la grue avance, on lâche, la charge tombe PILE POIL dans la fouille
+function accDemo(x, y, w, h, t, en) {
+  const L = 4.6, u = t % L, gy = y + h - 58, hx = x + w * .72, hw = 74, jy = y + 66;
+  withShadow('rgba(0,0,0,.45)', 24, 0, 10, () => { rr(x, y, w, h, 26); c.fillStyle = '#16306a'; c.fill(); });
+  c.save(); rr(x, y, w, h, 26); c.clip();
+  fillR(x, y, w, h, lg(0, y, 0, y + h, [[0, '#3f7fd0'], [1, '#9fd0f0']]));
+  fillR(x, gy, w, h, lg(0, gy, 0, y + h, [[0, '#8a5a32'], [1, '#5a3a20']])); fillR(x, gy - 4, w, 6, '#e9f2ff');
+  fillR(hx - hw / 2, gy, hw, 40, '#2a1a10');
+  c.setLineDash([7, 6]); c.strokeStyle = '#3cf29b'; c.lineWidth = 3; c.strokeRect(hx - hw / 2, gy - 2, hw, 42); c.setLineDash([]);
+  fillR(x + 34, jy - 6, 14, gy - jy + 6, '#f2b81e'); fillR(x + 20, jy - 14, w - 30, 12, '#f2b81e');
+  for (let k = x + 52; k < x + w - 16; k += 22) { c.strokeStyle = '#c98f0a'; c.lineWidth = 2; c.beginPath(); c.moveTo(k, jy - 2); c.lineTo(k + 11, jy - 13); c.lineTo(k + 22, jy - 2); c.stroke(); }
+  const rel = 2.15, land = 2.75, tx0 = x + 70, vx = (hx - 26 - tx0) / rel;
+  const trol = u < rel ? tx0 + vx * u : tx0 + vx * rel, sw = Math.sin(u * 5.2) * .16 * (u < rel ? 1 : 0), cable = 78;
+  fillR(trol - 12, jy - 2, 24, 10, '#d23a3a');
+  let lx, ly; const bw = 52, bh = 32;
+  if (u < rel) { lx = trol + Math.sin(sw) * cable; ly = jy + 8 + Math.cos(sw) * cable; c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.moveTo(trol, jy + 8); c.lineTo(lx, ly - bh / 2); c.stroke(); }
+  else { const k = Math.min(1, (u - rel) / (land - rel)); lx = trol + (hx - trol) * k; const y0 = jy + 8 + cable, y1 = gy + 16; ly = y0 + (y1 - y0) * k * k; c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.moveTo(trol, jy + 8); c.lineTo(trol, jy + 8 + cable * .6); c.stroke(); }
+  fillR(lx - bw / 2, ly - bh / 2, bw, bh, '#c9cdd3'); fillR(lx - bw / 2, ly - bh / 2, bw, 5, '#e8ebef');
+  if (u > rel - .5 && u < rel + .35) { const a = 1 - Math.abs(u - rel) / .5; c.globalAlpha = a; rr(x + w - 150, y + 12, 136, 30, 15); c.fillStyle = '#ffd447'; c.fill(); txt(en ? 'TAP!' : '👆 LÂCHE !', x + w - 82, y + 33, '#2a1a00', 17, 900, 'center'); c.globalAlpha = 1; }
+  if (u >= land) { const k = Math.min(1, (u - land) / .25), fade = Math.min(1, (L - u) / .35);
+    c.globalAlpha = fade; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, d = 16 + (u - land) * 70; ell(hx + Math.cos(a) * d, gy - 6 + Math.sin(a) * d * .6, 3, 3, i % 2 ? '#ffd447' : '#fff'); }
+    c.save(); c.translate(x + w / 2, y + 108); c.scale(.6 + .4 * k, .6 + .4 * k); withShadow('rgba(60,242,155,.9)', 18, 0, 0, () => T(en ? 'SPOT ON!' : 'PILE POIL !', 0, 0, '#3cf29b', 40, 'center')); c.restore(); c.globalAlpha = 1; }
+  c.restore(); rr(x, y, w, h, 26); c.strokeStyle = 'rgba(255,212,71,.9)'; c.lineWidth = 3; c.stroke();
+  rr(x + 14, y + 12, 150, 28, 14); c.fillStyle = 'rgba(8,14,36,.7)'; c.fill(); txt(en ? 'HOW TO PLAY' : 'COMMENT JOUER', x + 89, y + 32, '#ffd447', 14, 900, 'center');
 }
 drawOnline = (prev => function () { if (G.screen === 'ppaccueil') return drawAccueil(); return prev(); })(drawOnline);
 act = (prev => function (id) {

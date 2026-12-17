@@ -120,7 +120,7 @@ open('index.html', 'w').write(s); print('looks ok')
 s = open('index.html').read()
 o = "pass_try: ['start', 0, 'passtry'] };"
 n = "pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_noel: ['start', 0, 'promo'], promo_close: ['open', 0, 'promox'] };"
-if n not in s:
+if 'promo_pass' not in s:
     assert s.count(o) == 1; s = s.replace(o, n)
 open('index.html', 'w').write(s); print('promo ok')
 
