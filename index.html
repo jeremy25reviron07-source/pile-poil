@@ -15465,9 +15465,9 @@ const CR_POW = { elements: 'reglage', treillis: 'reglage', automontante: 'stabil
 // nouvelles grues (dessin : grue à montage par éléments + décor propre)
 CRANES.tower.push(
   { id: 'neon', name: 'Grue Néon de nuit', st: [4.5, 3.5, 3.5], req: 1, price: 0, pass: 'neon',
-    desc: 'Flèche éclairée de tubes néon roses et cyan. Faite pour les chantiers de nuit : le pouvoir allume un laser de visée et ralentit le temps.' },
+    desc: 'Structure noire entièrement soulignée de néons roses, cyan et violets. Faite pour les chantiers de nuit : le pouvoir allume un laser de visée et ralentit le temps.' },
   { id: 'cathedrale', name: 'Grue Cathédrale', st: [4, 4.5, 4], req: 1, price: 0, pass: 'cathedrale',
-    desc: 'Mât doré surmonté d\'une lanterne gothique, en hommage à la flèche de Rouen. La grue la plus précise du jeu : son coup de cloche fige la charge.' });
+    desc: 'Pilier gothique aux vitraux, flèche en arcades dorées, rosace et lanterne, en hommage à la cathédrale de Rouen. La grue la plus précise du jeu : son coup de cloche fige la charge.' });
 Object.assign(CR_CAP, { neon: 9, cathedrale: 12 });
 Object.assign(CR_SIG, { neon: 'Vive et précise, reine des chantiers de nuit', cathedrale: 'Légendaire : stable, précise, presque insensible au vent' });
 const SK_PASS = [
@@ -15502,7 +15502,7 @@ towerStatic = (prev => function (night) {
 })(towerStatic);
 function g2Decor(id, night) {
   const mx = TOWER.mx, jt = TOWER.jt, [bx, by] = towerBeaconPos(), lv = crLv(id), jr = towerJibEnd();
-  if (id === 'cathedrale') {
+  if (id === 'cathedrale') { try { g2Gothic(mx, jt, jr, night); } catch (e) {}
     // flèche gothique dorée + lanterne de rosace
     c.save(); c.fillStyle = lg(bx - 26, 0, bx + 26, 0, [[0, '#a8780c'], [.5, '#ffe27a'], [1, '#a8780c']]);
     c.beginPath(); c.moveTo(bx - 22, by + 8); c.lineTo(bx, by - 60); c.lineTo(bx + 22, by + 8); c.closePath(); c.fill();
@@ -15513,7 +15513,7 @@ function g2Decor(id, night) {
     // liseré doré sous la flèche
     c.save(); c.globalAlpha = night ? .9 : .55; c.strokeStyle = '#ffe27a'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx + 70, jt + 40); c.lineTo(jr - 20, jt + 40); c.stroke(); c.restore();
   }
-  if (id === 'neon') {
+  if (id === 'neon') { try { g2NeonFrame(mx, jt, jr, night); } catch (e) {}
     c.save(); c.lineCap = 'round';
     [[jt + 3, '#ff3fb4'], [jt + 38, '#3fe8ff']].forEach(([y, col]) => { withShadow(col, night ? 26 : 14, 0, 0, () => { c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.moveTo(mx + 70, y); c.lineTo(jr - 16, y); c.stroke(); }); });
     withShadow('#ff3fb4', 20, 0, 0, () => { c.strokeStyle = '#ff3fb4'; c.lineWidth = 4; c.beginPath(); c.moveTo(mx + 12, GY - 20); c.lineTo(mx + 12, jt + 50); c.stroke(); });
@@ -16250,6 +16250,44 @@ const G2BULB = [];
 function g2SkinAnim() { if (save.skin !== 'guirlandes' || !G.screen || G.screen !== 'play' || save.crane.mode === 'crawler') return; const mx = TOWER.mx, jt = TOWER.jt, jr = towerJibEnd(), top = jt + 4, bot = jt + 42, t = G.t || 0;
   let i = 0; for (let x = mx + 74; x < jr - 60; x += 120) for (let k = 1; k < 6; k++, i++) { const u = k / 6, px = x + 120 * u, py = top + (bot + 26 - top) * 2 * u * (1 - u) * 2 * .5 + 4; if (Math.sin(t * 3 + i * 1.3) < -.1) continue;
     const col = ['#ffd447', '#ff4a5a', '#4ab0ff', '#7dff8a'][i % 4], gs = G2BULB[i % 4] || (G2BULB[i % 4] = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 28; const g = cv.getContext('2d'), q = g.createRadialGradient(14, 14, 1, 14, 14, 14); q.addColorStop(0, '#fffbe6'); q.addColorStop(.3, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 28, 28); return cv; })()); c.drawImage(gs, px - 12, py - 12, 24, 24); } }
+
+/* ---------- GRUE CATHÉDRALE : habillage gothique (mât en pilier sculpté + flèche en arcades) ---------- */
+function g2Gothic(mx, jt, jr, night) { const mw = 70, top = jt + 50, base = GY - 58, jh = 46, x0 = mx + mw, x1 = jr - 24;
+  const gold = (a, b) => lg(a, 0, b, 0, [[0, '#8a6208'], [.3, '#e8b923'], [.5, '#ffe58a'], [.7, '#e0ad1c'], [1, '#7a5506']]), glass = ['#c8283c', '#2f6fd1', '#e8b923', '#2a9a55', '#8a3ab8'];
+  c.save();
+  // pilier : fond doré + fenêtres en ogive avec vitraux
+  c.fillStyle = gold(mx - 4, mx + mw + 4); c.fillRect(mx - 4, top, mw + 8, base - top);
+  let k = 0; for (let y = base - 12; y > top + 70; y -= 86, k++) { const wx = mx + 15, ww = 40, wh = 64;
+    c.fillStyle = '#5a3f06'; c.beginPath(); c.moveTo(wx - 4, y + 4); c.lineTo(wx - 4, y - wh + 18); c.quadraticCurveTo(wx + ww / 2, y - wh - 18, wx + ww + 4, y - wh + 18); c.lineTo(wx + ww + 4, y + 4); c.fill();
+    const g1 = c.createLinearGradient(0, y - wh, 0, y); g1.addColorStop(0, glass[k % 5]); g1.addColorStop(.5, glass[(k + 2) % 5]); g1.addColorStop(1, glass[(k + 1) % 5]); c.fillStyle = g1;
+    c.beginPath(); c.moveTo(wx, y); c.lineTo(wx, y - wh + 18); c.quadraticCurveTo(wx + ww / 2, y - wh - 10, wx + ww, y - wh + 18); c.lineTo(wx + ww, y); c.fill();
+    c.strokeStyle = '#5a3f06'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(wx + ww / 2, y); c.lineTo(wx + ww / 2, y - wh + 4); c.moveTo(wx, y - wh / 2); c.lineTo(wx + ww, y - wh / 2); c.stroke();
+    if (night) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,200,120,.35)'; c.fillRect(wx, y - wh + 6, ww, wh - 6); c.globalCompositeOperation = 'source-over'; }
+    c.fillStyle = '#ffe58a'; c.fillRect(mx - 4, y + 8, mw + 8, 5); }
+  // contreforts dorés de chaque côté du pilier
+  [mx - 16, mx + mw + 4].forEach(bx => { c.fillStyle = gold(bx, bx + 12); c.fillRect(bx, top + 40, 12, base - top - 40); for (let y = top + 40; y < base; y += 120) { c.fillStyle = '#ffe58a'; c.beginPath(); c.moveTo(bx - 2, y); c.lineTo(bx + 6, y - 22); c.lineTo(bx + 14, y); c.fill(); } });
+  // flèche : bandeau doré + arcades gothiques ajourées
+  c.fillStyle = gold(0, 1); c.fillStyle = lg(0, jt - 4, 0, jt + jh + 4, [[0, '#ffe58a'], [.35, '#e8b923'], [1, '#8a6208']]); c.fillRect(x0, jt - 4, x1 - x0, jh + 8);
+  const aw = 40; for (let x = x0 + 6; x < x1 - aw; x += aw + 6) { c.fillStyle = night ? '#3a2a10' : '#2a2f3a'; c.beginPath(); c.moveTo(x, jt + jh - 2); c.lineTo(x, jt + 20); c.quadraticCurveTo(x + aw / 2, jt - 6, x + aw, jt + 20); c.lineTo(x + aw, jt + jh - 2); c.fill();
+    if (night) { c.fillStyle = 'rgba(255,190,90,.55)'; c.fill(); }
+    c.fillStyle = '#ffe58a'; c.beginPath(); c.arc(x + aw / 2, jt + 22, 5, 0, 7); c.fill(); c.strokeStyle = '#8a6208'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + aw / 2, jt + 27); c.lineTo(x + aw / 2, jt + jh - 2); c.stroke(); }
+  c.fillStyle = '#ffe58a'; c.fillRect(x0, jt - 6, x1 - x0, 3); c.fillStyle = '#7a5506'; c.fillRect(x0, jt + jh + 2, x1 - x0, 4);
+  // pinacles sur la flèche
+  for (let x = x0 + 26; x < x1 - 20; x += 138) { c.fillStyle = '#e8b923'; c.beginPath(); c.moveTo(x - 7, jt - 4); c.lineTo(x, jt - 30); c.lineTo(x + 7, jt - 4); c.fill(); ell(x, jt - 32, 3, 3, '#fff1b0'); }
+  // contrepoids : rosace
+  const rx = 124, ry = jt + 90, R = 42; c.fillStyle = '#7a5506'; c.beginPath(); c.arc(rx, ry, R + 6, 0, 7); c.fill();
+  const rg = c.createRadialGradient(rx, ry, 3, rx, ry, R); rg.addColorStop(0, '#fff1b0'); rg.addColorStop(.35, '#3d6fb8'); rg.addColorStop(.7, '#a8324a'); rg.addColorStop(1, '#2c3550'); c.fillStyle = rg; c.beginPath(); c.arc(rx, ry, R, 0, 7); c.fill();
+  c.strokeStyle = '#ffe58a'; c.lineWidth = 2.5; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(rx + Math.cos(a) * 9, ry + Math.sin(a) * 9); c.lineTo(rx + Math.cos(a) * R, ry + Math.sin(a) * R); c.stroke(); } c.beginPath(); c.arc(rx, ry, 9, 0, 7); c.stroke(); c.beginPath(); c.arc(rx, ry, R * .6, 0, 7); c.stroke();
+  if (night) withShadow('rgba(255,200,120,.9)', 30, 0, 0, () => { c.globalAlpha = .35; ell(rx, ry, R, R, '#ffd27a'); c.globalAlpha = 1; });
+  c.restore(); }
+/* ---------- GRUE NÉON : structure sombre entièrement soulignée de néons ---------- */
+function g2NeonFrame(mx, jt, jr, night) { const mw = 70, top = jt + 50, base = GY - 58, jh = 46, x0 = mx + mw, x1 = jr - 24, P = '#ff3fb4', C = '#3fe8ff', V = '#9a5cff';
+  c.save(); c.fillStyle = '#10142a'; c.fillRect(mx - 2, top, mw + 4, base - top); c.fillRect(x0, jt - 3, x1 - x0, jh + 6);
+  const tube = (col, w, f) => withShadow(col, night ? 22 : 12, 0, 0, () => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); f(); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = w * .35; c.beginPath(); f(); c.stroke(); });
+  tube(V, 3, () => { for (let y = base; y > top; y -= mw) { const y2 = Math.max(top, y - mw); c.moveTo(mx + 4, y); c.lineTo(mx + mw - 4, y2); c.moveTo(mx + mw - 4, y); c.lineTo(mx + 4, y2); } });
+  tube(P, 4, () => { c.moveTo(mx + 2, base); c.lineTo(mx + 2, top); }); tube(C, 4, () => { c.moveTo(mx + mw - 2, base); c.lineTo(mx + mw - 2, top); });
+  tube(V, 3, () => { for (let x = x0; x < x1 - jh; x += jh) { c.moveTo(x, jt + jh); c.lineTo(x + jh / 2, jt + 2); c.lineTo(x + jh, jt + jh); } });
+  c.restore(); }
 
 /* NOEL-FIN */
 </script>
