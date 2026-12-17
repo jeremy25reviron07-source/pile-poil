@@ -1,2 +1,15 @@
 [build]
   publish = "."
+
+# Ancienne adresse : la page de transfert de sauvegarde reste servie (ancien joueur → pilepoiljeu.fr)
+[[redirects]]
+  from = "https://pile-poil-jeu.netlify.app/migrer.html"
+  to = "/migrer.html"
+  status = 200
+
+# Tout le reste de l'ancienne adresse part définitivement vers pilepoiljeu.fr (Google ne garde qu'une seule adresse)
+[[redirects]]
+  from = "https://pile-poil-jeu.netlify.app/*"
+  to = "https://pilepoiljeu.fr/:splat"
+  status = 301
+  force = true
