@@ -1,6 +1,6 @@
 # Injecte noel_src.js dans index.html (remplace l'ancien bloc s'il existe) — à relancer après chaque modif de noel_src.js
 import re
-s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('decouverte.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
+s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('decouverte.js').read() + '\n' + open('retour.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
 A, B = '/* NOEL-DEBUT */', '/* NOEL-FIN */'
 block = A + '\n' + src + '\n' + B + '\n'
 if A in s:
@@ -160,6 +160,8 @@ P = [
   "  { const m0 = G.mode, ua = navigator.userAgent || '', inApp = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|musical_ly|BytedanceWebview|TikTok|Snapchat|GSA\\//i.test(ua); G.mode = (TOUCH ? 'm' : 'd') + (matchMedia('(orientation: portrait)').matches ? 'p' : 'l') + (inApp ? 'i' : ''); ev('open', null); G.mode = m0; } setTimeout(flush, 4000);"),
  ("tuto_done: ['win', 0, 'tuto'], pass_open", "tuto_done: ['win', 0, 'tuto'], decouv_suite: ['win', 0, 'decouv'], pass_open"),
   ("  if (G.screen !== 'play' || G.paused) return;\n  const live = G.mode === 'live', x = 1316,", "  if (G.screen !== 'play' || G.paused || window.PP_DECOUV) return;\n  const live = G.mode === 'live', x = 1316,"),
+  ("    const vk = C.crane === 'crawler' ? .25 : 1;  // la flèche de la grue à chenilles varie peu", "    const vk = (C.crane === 'crawler' ? .25 : 1) * (C.varK || 1);  // la flèche de la grue à chenilles varie peu ; varK : arrivée progressive (11 → 17)"),
+  ("const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done", "const TRK = { tuto_start: ['start', 0, 'tuto'], retour_vu: ['open', 0, 'retour'], retour_install: ['shop', 0, 'install'], tuto_done"),
 ]
 for o, n in P:
     if n in s: continue
