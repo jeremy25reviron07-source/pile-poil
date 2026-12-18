@@ -13289,7 +13289,7 @@ drawLevel = (prev => function (lvl) {
     if (Math.abs(wind) >= 12) { const k = Math.min(1, (Math.abs(wind) - 10) / 25), dir = Math.sign(wind); c.save(); c.strokeStyle = `rgba(255,255,255,${(.18 + k * .22).toFixed(2)})`; c.lineWidth = 2;
       for (let i = 0; i < 10; i++) { const y = 170 + ((i * 83) % 520), len = 90 + (i % 3) * 50, x = ((t * (420 + i * 30) * dir + i * 380) % (W + 400) + W + 400) % (W + 400) - 200; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + len * .5 * dir, y - 6, x + len * dir, y + 2); c.stroke(); } c.restore(); }
     // annonces de début de niveau
-    const ann = lvl.gold ? [vieEN() ? 'GOLDEN LOAD' : 'CHARGE DORÉE', vieEN() ? 'PILE POIL = points ×2 + 10 coins' : 'PILE POIL = points ×2 + 10 pièces', '#ffc21a'] : lvl.vieGust ? [vieEN() ? 'GUSTS!' : 'RAFALES !', (vieEN() ? 'Wind ' : 'Vent ') + Math.round(Math.abs(lvl.windBase || wind)) + ' km/h · ' + (vieEN() ? 'the load will swing' : 'la charge va balancer'), '#ff8a3c'] : null;
+    const ann = lvl.gold ? [vieEN() ? 'GOLDEN LOAD' : 'CHARGE DORÉE', vieEN() ? 'PILE POIL = points ×2 + 10 coins' : 'PILE POIL = points ×2 + 10 pièces', '#ffc21a'] : lvl.vieGust && Math.abs(lvl.windBase || wind) >= 5 ? [vieEN() ? 'GUSTS!' : 'RAFALES !', (vieEN() ? 'Wind ' : 'Vent ') + Math.round(Math.abs(lvl.windBase || wind)) + ' km/h · ' + (vieEN() ? 'the load will swing' : 'la charge va balancer'), '#ff8a3c'] : null;
     const at = lvl.vieT - 2.2; if (ann && at > 0 && at < 2.6 && lvl.phase === 'hang' && !G.msg) { const a = Math.min(1, at * 4, (2.6 - at) * 3), sc = 1 + Math.max(0, .25 - at) * 1.2, y = 470;
       c.save(); c.globalAlpha = a; c.translate(960, y); c.scale(sc, sc); c.font = '900 76px Inter'; const tw = c.measureText(ann[0]).width;
       withShadow('rgba(0,0,0,.45)', 18, 0, 6, () => { rr(-tw / 2 - 40, -70, tw + 80, 150, 30); c.fillStyle = 'rgba(12,16,26,.82)'; c.fill(); });
@@ -15468,6 +15468,7 @@ setInterval(() => {
   if (!play) { while (CALME.q.length) { const x = CALME.q.shift(); TOASTS.push({ t: x.t, col: x.col, at: performance.now(), d: Math.min(x.d, 3200) }); } return; }
   if (TOASTS.length || !L) return;
   if (L.phase === 'hang' && L.time < 2.4) return;   // annonce du chantier en cours
+  if ((L.gold || L.vieGust) && (L.vieT || 0) < 5) return;   // bandeau « CHARGE DORÉE » / « RAFALES ! » en cours
   if (L.phase === 'fly') return;                     // la charge vole : on ne cache rien
   const x = CALME.q.shift(); TOASTS.push({ t: x.t, col: x.col, at: performance.now(), d: x.d });
 }, 150);

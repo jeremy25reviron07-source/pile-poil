@@ -165,6 +165,7 @@ P = [
   ("  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > 3200) TOASTS.splice(i, 1);\n  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, (3200 - age) / 400);",
    "  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > (TOASTS[i].d || 3200)) TOASTS.splice(i, 1);\n  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, ((t.d || 3200) - age) / 400);"),
   ("const tw = c.measureText(t.t).width + 60, y = 200 + i * 62 - (1 - Math.min(1, age / 200)) * 20;", "const tw = c.measureText(t.t).width + 60, y = (G.screen === 'play' ? 214 + (window.CROP || 0) : 200) + i * 62 - (1 - Math.min(1, age / 200)) * 20;"),
+  ("'#ffc21a'] : lvl.vieGust ? [vieEN() ? 'GUSTS!' : 'RAFALES !'", "'#ffc21a'] : lvl.vieGust && Math.abs(lvl.windBase || wind) >= 5 ? [vieEN() ? 'GUSTS!' : 'RAFALES !'"),
 ]
 for o, n in P:
     if n in s: continue

@@ -16,6 +16,7 @@ setInterval(() => {
   if (!play) { while (CALME.q.length) { const x = CALME.q.shift(); TOASTS.push({ t: x.t, col: x.col, at: performance.now(), d: Math.min(x.d, 3200) }); } return; }
   if (TOASTS.length || !L) return;
   if (L.phase === 'hang' && L.time < 2.4) return;   // annonce du chantier en cours
+  if ((L.gold || L.vieGust) && (L.vieT || 0) < 5) return;   // bandeau « CHARGE DORÉE » / « RAFALES ! » en cours
   if (L.phase === 'fly') return;                     // la charge vole : on ne cache rien
   const x = CALME.q.shift(); TOASTS.push({ t: x.t, col: x.col, at: performance.now(), d: x.d });
 }, 150);
