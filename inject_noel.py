@@ -1,6 +1,6 @@
 # Injecte noel_src.js dans index.html (remplace l'ancien bloc s'il existe) — à relancer après chaque modif de noel_src.js
 import re
-s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
+s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('decouverte.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
 A, B = '/* NOEL-DEBUT */', '/* NOEL-FIN */'
 block = A + '\n' + src + '\n' + B + '\n'
 if A in s:
@@ -142,3 +142,28 @@ n = "promo_close: ['open', 0, 'promox'], accueil_jouer: ['start', 0, 'accjouer']
 if n not in s:
     assert s.count(o) == 1; s = s.replace(o, n)
 open('index.html', 'w').write(s); print('suivi ok')
+
+# ---- première partie « découverte » (18/12) ----
+s = open('index.html').read()
+P = [
+ ("  circ('left', 'L', keys.ArrowLeft); circ('right', 'R', keys.ArrowRight); circ('up', 'U', keys.ArrowUp); circ('down', 'D', keys.ArrowDown);",
+  "  if (!window.PP_DECOUV) { circ('left', 'L', keys.ArrowLeft); circ('right', 'R', keys.ArrowRight); circ('up', 'U', keys.ArrowUp); circ('down', 'D', keys.ArrowDown); }"),
+ ("    btn('left', 'L', keys.ArrowLeft); btn('right', 'R', keys.ArrowRight); btn('up', 'U', keys.ArrowUp); btn('down', 'D', keys.ArrowDown);",
+  "    if (!window.PP_DECOUV) { btn('left', 'L', keys.ArrowLeft); btn('right', 'R', keys.ArrowRight); btn('up', 'U', keys.ArrowUp); btn('down', 'D', keys.ArrowDown); }"),
+ ("    if (hit('pause')) { G.paused = true; return; }\n  }",
+  "    if (hit('pause')) { G.paused = true; return; }\n    if (window.PP_DECOUV && L && L.time > 1.2 && !G.buttons.some(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)) { pressPower(); pointerKey[e.pointerId] = 'power'; return; }\n  }"),
+ ("TOUCH ? 'Touche ce bouton puis relâche-le' : 'Appuie sur ESPACE puis relâche'",
+  "TOUCH ? (window.PP_DECOUV ? 'Touche l\\'écran, n\\'importe où' : 'Touche ce bouton puis relâche-le') : (window.PP_DECOUV ? 'Clique ou appuie sur ESPACE' : 'Appuie sur ESPACE puis relâche')"),
+ ("b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + (205 + (window.CROP || 0)) * k) + 'px'; }",
+  "b.style.left = (r.left + r.width - 30 * k) + 'px'; b.style.top = (r.top + (40 + (window.CROP || 0)) * k) + 'px'; b.style.transform = 'translateX(-100%)'; }"),
+ ("  ev('open', null); setTimeout(flush, 4000);",
+  "  { const m0 = G.mode, ua = navigator.userAgent || '', inApp = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|musical_ly|BytedanceWebview|TikTok|Snapchat|GSA\\//i.test(ua); G.mode = (TOUCH ? 'm' : 'd') + (matchMedia('(orientation: portrait)').matches ? 'p' : 'l') + (inApp ? 'i' : ''); ev('open', null); G.mode = m0; } setTimeout(flush, 4000);"),
+ ("tuto_done: ['win', 0, 'tuto'], pass_open", "tuto_done: ['win', 0, 'tuto'], decouv_suite: ['win', 0, 'decouv'], pass_open"),
+  ("  if (G.screen !== 'play' || G.paused) return;\n  const live = G.mode === 'live', x = 1316,", "  if (G.screen !== 'play' || G.paused || window.PP_DECOUV) return;\n  const live = G.mode === 'live', x = 1316,"),
+]
+for o, n in P:
+    if n in s: continue
+    assert s.count(o) == 1, o[:60]; s = s.replace(o, n)
+if "'Touche l\\'écran, n\\'importe où':" not in s:
+    s = s.replace("  'La grue avance toute seule': 'The crane moves on its own',", "  'Touche l\\'écran, n\\'importe où': 'Tap anywhere on the screen', 'Clique ou appuie sur ESPACE': 'Click or press SPACE',\n  'La grue avance toute seule': 'The crane moves on its own',", 1)
+open('index.html', 'w').write(s); print('decouverte ok')

@@ -2476,7 +2476,7 @@ function drawTouch(lvl) {
     c.fillStyle = active ? '#1a1300' : '#fff'; c.beginPath(); const s = r * .42;
     if (label === 'L') { c.moveTo(cx - s, cy); c.lineTo(cx + s * .6, cy - s); c.lineTo(cx + s * .6, cy + s); } else if (label === 'R') { c.moveTo(cx + s, cy); c.lineTo(cx - s * .6, cy - s); c.lineTo(cx - s * .6, cy + s); }
     else if (label === 'U') { c.moveTo(cx, cy - s); c.lineTo(cx - s, cy + s * .6); c.lineTo(cx + s, cy + s * .6); } else { c.moveTo(cx, cy + s); c.lineTo(cx - s, cy - s * .6); c.lineTo(cx + s, cy - s * .6); } c.fill(); c.restore(); };
-  circ('left', 'L', keys.ArrowLeft); circ('right', 'R', keys.ArrowRight); circ('up', 'U', keys.ArrowUp); circ('down', 'D', keys.ArrowDown);
+  if (!window.PP_DECOUV) { circ('left', 'L', keys.ArrowLeft); circ('right', 'R', keys.ArrowRight); circ('up', 'U', keys.ArrowUp); circ('down', 'D', keys.ArrowDown); }
   // gros bouton de lancer : la jauge de puissance tourne autour
   const [x, y, w, h] = TBTN.power, cx = x + w / 2, cy = y + h / 2, r = w / 2 - 10, on = lvl && lvl.charging, pw = lvl ? lvl.power : 0;
   ell(cx, cy + 8, r, r, 'rgba(0,0,0,.35)'); ell(cx, cy, r, r, on ? 'rgba(255,194,26,.95)' : 'rgba(14,20,36,.68)');
@@ -2653,6 +2653,7 @@ cv.addEventListener('pointerdown', e => {
     for (const k in map) if (hit(k)) { keys[map[k]] = true; pointerKey[e.pointerId] = map[k]; return; }
     if (hit('power')) { pressPower(); pointerKey[e.pointerId] = 'power'; return; }
     if (hit('pause')) { G.paused = true; return; }
+    if (window.PP_DECOUV && L && L.time > 1.2 && !G.buttons.some(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h)) { pressPower(); pointerKey[e.pointerId] = 'power'; return; }
   }
   for (const b of G.buttons) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { act(b.id); return; }
 });
@@ -4942,7 +4943,7 @@ setInterval(() => { if (ACCO && !ACCO.hidden && G.screen === 'play' && !G.paused
     const show = G.screen === 'play' && !!G.tuto && !G.accueilTuto && !ACC.token && !MO && !G.paused && (!ACCO || ACCO.hidden);
     if (show) { const r = cv.getBoundingClientRect(), k = r.width / W, en = save.lang === 'en';
       const h = en ? 'Already have an account? <b>Sign in</b>' : 'Déjà un compte ? <b>Se connecter</b>'; if (b.dataset.h !== h) { b.innerHTML = h; b.dataset.h = h; }
-      b.style.left = (r.left + r.width / 2) + 'px'; b.style.top = (r.top + (205 + (window.CROP || 0)) * k) + 'px'; }
+      b.style.left = (r.left + r.width - 30 * k) + 'px'; b.style.top = (r.top + (40 + (window.CROP || 0)) * k) + 'px'; b.style.transform = 'translateX(-100%)'; }
     if (b.hidden === show) b.hidden = !show;
     // formulaire fermé : connecté -> menu avec sa progression ; sinon on reprend l'entraînement
     if (viaTuto && ACCO && ACCO.hidden) { viaTuto = false; G.paused = false; if (ACC.token) { G.tuto = null; G.tip = null; G.screen = 'title'; } }
@@ -5075,7 +5076,7 @@ drawPause = withSoundBtns(function () {
 TBTN.pause = [-999, -999, 1, 1];
 drawTouch = (prev => function (lvl) {
   prev(lvl);
-  if (G.screen !== 'play' || G.paused) return;
+  if (G.screen !== 'play' || G.paused || window.PP_DECOUV) return;
   const live = G.mode === 'live', x = 1316, y = 40 + (window.CROP || 0), w = 196, h = 56;
   rr(x, y, w, h, 28); c.fillStyle = 'rgba(12,18,32,.78)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.stroke();
   if (!live) { fillR(x + 26, y + 17, 7, 22, '#fff'); fillR(x + 39, y + 17, 7, 22, '#fff'); } else txt('✕', x + 36, y + 38, '#fff', 24, 900, 'center');
@@ -10008,7 +10009,7 @@ function drawTuto() {
   const retry = T.retryT && G.t - T.retryT < 2.5;
   if (retry) bubble(660, 575, 600, 'Presque !', 'Aucune vie perdue, on recommence');
   else if (T.step === 'wait') bubble(clamp(tc - 300, 40, 1280), GY - 330, 600, 'La grue avance toute seule', 'Attends que la charge arrive au-dessus de la fouille', [clamp(tc, 80, 1840), GY - 30]);
-  if (T.step === 'now') { bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 330, 600, 'MAINTENANT !', TOUCH ? 'Touche ce bouton puis relâche-le' : 'Appuie sur ESPACE puis relâche', TOUCH ? [px - 120, py - 120] : null); if (TOUCH && !side) hand(px + 30, py + 70, pulse > .5); else if (!TOUCH) { rr(860, 446, 200, 64, 14); c.fillStyle = pulse > .5 ? '#ffc21a' : '#fff'; c.fill(); txt('ESPACE', 960, 489, '#14233f', 28, 900, 'center'); } }
+  if (T.step === 'now') { bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 330, 600, 'MAINTENANT !', TOUCH ? (window.PP_DECOUV ? 'Touche l\'écran, n\'importe où' : 'Touche ce bouton puis relâche-le') : (window.PP_DECOUV ? 'Clique ou appuie sur ESPACE' : 'Appuie sur ESPACE puis relâche'), TOUCH ? [px - 120, py - 120] : null); if (TOUCH && !side) hand(px + 30, py + 70, pulse > .5); else if (!TOUCH) { rr(860, 446, 200, 64, 14); c.fillStyle = pulse > .5 ? '#ffc21a' : '#fff'; c.fill(); txt('ESPACE', 960, 489, '#14233f', 28, 900, 'center'); } }
   if (T.step === 'release') bubble(TOUCH ? Math.min(px - 560, 1290) : 660, TOUCH ? py - 260 : 330, 600, 'Relâche !', 'Plus tu maintiens, plus la charge part loin', TOUCH ? [px - 120, py - 120] : null);
   if (T.step === 'bravo') { const k = Math.min(1, (G.t - T.doneT) * 3); c.save(); c.globalAlpha = k; bubble(560, 575, 800, 'Bravo, tu as compris ! 🎉', 'Les 49 chantiers suivants t\'attendent'); c.restore(); }
 }
@@ -10061,6 +10062,7 @@ act = (prev => function (id) {
   return prev(id);
 })(act);
 Object.assign(EN, {
+  'Touche l\'écran, n\'importe où': 'Tap anywhere on the screen', 'Clique ou appuie sur ESPACE': 'Click or press SPACE',
   'La grue avance toute seule': 'The crane moves on its own', 'Attends que la charge arrive au-dessus de la fouille': 'Wait until the load is above the pit', 'MAINTENANT !': 'NOW!', 'Touche ce bouton puis relâche-le': 'Tap this button and let go', 'Appuie sur ESPACE puis relâche': 'Press SPACE and let go',
   'Relâche !': 'Let go!', 'Plus tu maintiens, plus la charge part loin': 'The longer you hold, the further it flies', 'Presque !': 'Almost!', 'Aucune vie perdue, on recommence': 'No life lost, try again', "Les 49 chantiers suivants t'attendent": '49 more sites are waiting for you',
   '📸  Partager ce PILE POIL': '📸  Share this PILE POIL', '📤  PARTAGER MON RÉSULTAT': '📤  SHARE MY RESULT', 'Copié ! Colle-le dans ton groupe 📋': 'Copied! Paste it in your group chat 📋',
@@ -10443,7 +10445,7 @@ withShadow = (prev => function (col, blur, ox, oy, fn) { if (window.LOWFX && c.c
     px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2);   // bords unis (l'ancien reflet flouté du jeu donnait l'impression d'un écran dupliqué)
     if (!window.SIDEPAD || G.screen !== 'play' || G.paused || !B.power) return;
     const g = window.GUT; px.fillStyle = 'rgba(8,12,24,.55)'; px.fillRect(0, 0, g.l * dpr, H2); px.fillRect(g.r * dpr, 0, W2 - g.r * dpr, H2);
-    btn('left', 'L', keys.ArrowLeft); btn('right', 'R', keys.ArrowRight); btn('up', 'U', keys.ArrowUp); btn('down', 'D', keys.ArrowDown);
+    if (!window.PP_DECOUV) { btn('left', 'L', keys.ArrowLeft); btn('right', 'R', keys.ArrowRight); btn('up', 'U', keys.ArrowUp); btn('down', 'D', keys.ArrowDown); }
     const [x0, y0, r0] = B.power, x = x0 * dpr, y = y0 * dpr, r = r0 * dpr, on = L && L.charging, pw = L ? L.power : 0;
     px.fillStyle = 'rgba(0,0,0,.35)'; px.beginPath(); px.arc(x, y + 4 * dpr, r, 0, 7); px.fill(); px.fillStyle = on ? '#ffc21a' : 'rgba(20,28,48,.92)'; px.beginPath(); px.arc(x, y, r, 0, 7); px.fill();
     px.lineWidth = r * .14; px.strokeStyle = 'rgba(255,255,255,.2)'; px.beginPath(); px.arc(x, y, r * .82, 0, 7); px.stroke();
@@ -13146,7 +13148,7 @@ document.addEventListener('visibilitychange', () => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
   addEventListener('pagehide', () => flush(true));
   // ouverture du jeu (une fois par chargement) : sert à calculer le retour à J+1, J+7
-  ev('open', null); setTimeout(flush, 4000);
+  { const m0 = G.mode, ua = navigator.userAgent || '', inApp = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|musical_ly|BytedanceWebview|TikTok|Snapchat|GSA\//i.test(ua); G.mode = (TOUCH ? 'm' : 'd') + (matchMedia('(orientation: portrait)').matches ? 'p' : 'l') + (inApp ? 'i' : ''); ev('open', null); G.mode = m0; } setTimeout(flush, 4000);
   // chantier lancé / réussi / raté
   startLevel = (prev => function (n) { const r = prev.apply(this, arguments); try { if (!G.replay || G.mode !== 'career') ev('start', n); } catch (e) {} return r; })(startLevel);
   finish = (prev => function (lvl, res) {
@@ -13157,7 +13159,7 @@ document.addEventListener('visibilitychange', () => {
   if (typeof askPay === 'function') askPay = (prev => function (o) { try { ev('buy', null); } catch (e) {} return prev.apply(this, arguments); })(askPay);
   let lastScr = null; setInterval(() => { if (G.screen !== lastScr) { if (G.screen === 'shop') ev('shop', null); lastScr = G.screen; } }, 500);
   // ppTrack('…') : compteur local + seulement les évènements acceptés par la base (sinon tout le paquet est refusé)
-  const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done: ['win', 0, 'tuto'], pass_open: ['shop', 0, 'pass'], pass_gold: ['buy', 0, 'pass'], pass_coins: ['buy', 0, 'passpc'], pass_paid: ['buy', 0, 'passok'], pass_claim: ['win', 0, 'pass'], pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_noel: ['start', 0, 'promo'], promo_close: ['open', 0, 'promox'], accueil_jouer: ['start', 0, 'accjouer'], defi_open: ['open', 0, 'defi'], defi_try: ['start', 0, 'defi'], defi_win: ['win', 0, 'defi'] };
+  const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done: ['win', 0, 'tuto'], decouv_suite: ['win', 0, 'decouv'], pass_open: ['shop', 0, 'pass'], pass_gold: ['buy', 0, 'pass'], pass_coins: ['buy', 0, 'passpc'], pass_paid: ['buy', 0, 'passok'], pass_claim: ['win', 0, 'pass'], pass_try: ['start', 0, 'passtry'], promo_pass: ['shop', 0, 'promo'], promo_noel: ['start', 0, 'promo'], promo_close: ['open', 0, 'promox'], accueil_jouer: ['start', 0, 'accjouer'], defi_open: ['open', 0, 'defi'], defi_try: ['start', 0, 'defi'], defi_win: ['win', 0, 'defi'] };
   window.ppTrack = function (e) {
     try { save.stats = save.stats || {}; save.stats[e] = (save.stats[e] || 0) + 1; writeSave(save); } catch (er) {}
     const m = TRK[e]; if (m && Q.length < 200) Q.push({ did, src: first, ev: m[0], reg: reg(), lvl: arguments[1] != null ? Math.max(0, Math.min(999, arguments[1] | 0)) : m[1], mode: m[2] });
@@ -15172,7 +15174,8 @@ act = (prev => function (id) {
 })(act);
 // un tout nouveau visiteur arrive sur l'écran d'accueil au lieu d'être lancé directement dans le niveau 1
 bienvenue = (prev => function () {
-  if (!ACC.name && !save.name && !window.PP_ARRIVEE) { ACCUEIL.on = true; ACCUEIL.depuis = G.t; G.screen = 'ppaccueil'; if (typeof ppTrack === 'function') ppTrack('accueil'); return; }
+  // 18/12 : l'écran d'accueil faisait fuir (avant lui ~85 % des visiteurs jouaient, après ~30 %) -> le nouveau visiteur joue tout de suite
+  if (!ACC.name && !save.name && !window.PP_ARRIVEE && window.PP_ACCUEIL_ECRAN) { ACCUEIL.on = true; ACCUEIL.depuis = G.t; G.screen = 'ppaccueil'; if (typeof ppTrack === 'function') ppTrack('accueil'); return; }
   return prev();
 })(bienvenue);
 // connecté depuis l'accueil : sa progression arrive, on l'envoie au menu
@@ -15183,7 +15186,7 @@ setInterval(() => { if (G.screen === 'ppaccueil' && ACC.token && (save.tuto || (
 tutoUpdate = (prev => function () {
   const T = G.tuto, before = T && T.step; prev();
   if (!T || !L || G.screen !== 'play') return;
-  if (before === 'now' && T.step === 'wait' && !L.charging && L.phase === 'hang' && G.t - (T.nowT || 0) < 1.2) { T.step = 'now'; L.cr.speedK = L.cr.speedK0 * .2; }
+  if (before === 'now' && T.step === 'wait' && !L.charging && L.phase === 'hang' && G.t - (T.nowT || 0) < 1.2 && Math.abs(tutoLand(L) - (L.target.x + L.target.w / 2)) < L.target.w * .45) { T.step = 'now'; L.cr.speedK = L.cr.speedK0 * .2; }
   if (T.step === 'now' && before !== 'now') T.nowT = G.t;
   if (T.step === 'now') L.cr.speedK = L.cr.speedK0 * .2;
 })(tutoUpdate);
@@ -15264,6 +15267,111 @@ setInterval(() => { try { const o = document.getElementById('bdo'); if (!o || o.
 Object.assign(EN, { 'Sauvegarder ma partie': 'Save my progress' });
 // juste après « Se connecter » : pas de pop-up de parrainage par-dessus le menu (elle reviendra plus tard)
 if (typeof accLogin === 'function') accLogin = (prev => async function () { const r = await prev.apply(this, arguments); try { save.refNudgeAt = Date.now(); writeSave(save); } catch (e) {} return r; })(accLogin);
+
+// =====================================================================
+//  PILE POIL — PREMIÈRE PARTIE « DÉCOUVERTE » (18/12)
+//  Constat : avec l'écran d'accueil, ~30 % des nouveaux visiteurs jouaient (contre ~85 % avant).
+//  -> le nouveau visiteur est lancé directement sur son premier chantier, avec un écran épuré :
+//     pas de compteurs, pas de flèches, un seul geste (toucher l'écran n'importe où),
+//     un guide qui montre où la charge va tomber, et à la réussite on enchaîne sans fenêtre.
+// =====================================================================
+const DECOUV = { tap0: 0 };
+const decouvOn = () => !!(G.tuto && G.screen === 'play' && L && typeof tutoValide === 'function' && (G.tuto.step === 'bravo' || tutoValide()));
+setInterval(() => { window.PP_DECOUV = decouvOn(); if (window.PP_DECOUV && L && L.C && L.C.n === 1 && !L.decouvK) decouvPrep(L); }, 100);
+// premier chantier : fouille un peu plus tolérante, et la grue part tout près de la fouille (la charge y arrive en ~3 s)
+function decouvPrep(l) {
+  l.decouvK = 1; l.tolK = (l.tolK || 1) * 1.8; l.th = 0; l.om = 0;
+  const cr = l.cr, tc = l.target.x + l.target.w / 2; if (!cr || l.phase !== 'hang' || l.time > 1) return;
+  // départ du bout le plus éloigné, en route vers la fouille : la charge y arrive après ~3 s (le temps de lire la consigne)
+  const d = (tc - cr.min) >= (cr.max - tc) ? 1 : -1; cr.x = d > 0 ? cr.min : cr.max; cr.dir = d; cr.v = 0;
+}
+// consigne permanente en haut, tant que la charge n'est pas lâchée
+function decouvConsigne() {
+  const T = G.tuto; if (!T || !L || !(T.step === 'wait' || T.step === 'now') || L.time < .3) return;
+  const en = save.lang === 'en', k = window.CROP || 0, a = Math.min(1, (L.time - .3) * 3), now = T.step === 'now';
+  let l1 = en ? 'Drop the load into the pit' : 'Lâche la charge dans la fouille', l2 = TOUCH ? (en ? 'Tap the screen when it is right above' : 'Touche l\'écran quand elle est juste au-dessus') : (en ? 'Click or press SPACE when it is right above' : 'Clique ou appuie sur ESPACE quand elle est juste au-dessus');
+  if (now) { l1 = en ? 'NOW!' : 'MAINTENANT !'; l2 = TOUCH ? (en ? 'Tap the screen, anywhere' : 'Touche l\'écran, n\'importe où') : (en ? 'Click or press SPACE' : 'Clique ou appuie sur ESPACE'); }
+  const w = 760, x = 960 - w / 2, y = 128 + k, h = 104;
+  c.save(); c.globalAlpha = a; withShadow('rgba(0,0,0,.45)', 22, 0, 8, () => { rr(x, y, w, h, 26); c.fillStyle = now ? lg(0, y, 0, y + h, [[0, '#3cf29b'], [1, '#17a764']]) : 'rgba(10,15,28,.86)'; c.fill(); });
+  c.strokeStyle = now ? '#fff' : 'rgba(255,255,255,.25)'; c.lineWidth = 3; rr(x, y, w, h, 26); c.stroke();
+  c.font = '44px sans-serif'; c.fillText('🎯', x + 30, y + 68);
+  txt(l1, x + 100, y + 46, now ? '#06210f' : '#fff', 32, 900); txt(l2, x + 100, y + 84, now ? '#06210f' : '#ffc21a', 22, 800);
+  c.restore();
+}
+// petite fête quand le premier chantier est réussi
+finish = (prev => function (lvl, res) {
+  const was = decouvOn(); prev.apply(this, arguments);
+  if (was && (res === 'in' || res === 'perfect') && lvl && lvl.target) {
+    const tc = lvl.target.x + lvl.target.w / 2, cols = ['rgba(255,194,26,', 'rgba(60,242,155,', 'rgba(255,90,72,', 'rgba(90,160,255,', 'rgba(255,255,255,'];
+    cols.forEach((col, i) => burst(tc, GY - 40, 26, { a0: -Math.PI * .92, spread: Math.PI * .84, sp: 1150, life: 1.8, r: 9, col, g: 1100, drag: .6, w: 60 }));
+    try { sfx.perfect ? sfx.perfect() : sfx.click(); } catch (e) {}
+  }
+})(finish);
+(function () { const st = document.createElement('style'); st.textContent = '#ppDeja{font-size:12px!important;padding:6px 12px!important;opacity:.9}'; document.head.appendChild(st); })();
+
+// ---------- HUD épuré pendant le premier chantier ----------
+hud = (prev => function (lvl) {
+  if (!decouvOn()) return prev(lvl);
+  window.PP_DECOUV = true;
+  const en = save.lang === 'en', k = window.CROP || 0;
+  c.save(); c.translate(0, k);
+  const lab = en ? 'PRACTICE · 1 MIN' : 'ENTRAÎNEMENT · 1 MIN';
+  c.font = '900 26px Inter'; const w = c.measureText(lab).width + 120;
+  rr(30, 28, w, 74, 37); c.fillStyle = 'rgba(10,15,28,.78)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2; c.stroke();
+  c.font = '34px sans-serif'; c.fillText('🏗️', 52, 78);
+  txt(lab, 104, 74, '#ffc21a', 26, 900);
+  c.restore();
+})(hud);
+
+// ---------- le guide : où la charge va tomber ----------
+function decouvGuide() {
+  const T = G.tuto; if (!T || !L || L.phase !== 'hang' || !(T.step === 'wait' || T.step === 'now' || T.step === 'release')) return;
+  const s = loadState(L), lx = tutoLand(L), t = L.target, ok = Math.abs(lx - (t.x + t.w / 2)) < Math.max(14, t.w * .26);
+  const col = ok ? '#3cf29b' : 'rgba(255,255,255,.75)', y0 = s.y + L.loadH / 2 + 8;
+  c.save(); c.setLineDash([14, 12]); c.lineDashOffset = -G.t * 60; c.lineWidth = 5; c.strokeStyle = col; c.globalAlpha = ok ? .95 : .55;
+  c.beginPath(); c.moveTo(s.x, y0); c.quadraticCurveTo((s.x + lx) / 2, y0 + (GY - y0) * .15, lx, GY - 6); c.stroke(); c.setLineDash([]);
+  // point d'impact
+  const r = ok ? 26 + 4 * Math.sin(G.t * 10) : 20; c.globalAlpha = 1;
+  c.beginPath(); c.ellipse(lx, GY + 4, r, r * .38, 0, 0, 7); c.fillStyle = ok ? 'rgba(60,242,155,.35)' : 'rgba(255,255,255,.18)'; c.fill(); c.lineWidth = 4; c.strokeStyle = col; c.stroke();
+  c.restore();
+}
+
+// ---------- bulles : un seul geste, « touche l'écran » ----------
+drawTouch = (prev => function (lvl) {
+  if (decouvOn()) { decouvGuide(); decouvConsigne(); }
+  return prev(lvl);
+})(drawTouch);
+// sur ordinateur, drawTouch n'est pas appelé : on dessine le guide depuis le HUD (juste avant)
+hud = (prev => function (lvl) { if (!TOUCH && decouvOn()) { decouvGuide(); decouvConsigne(); } return prev(lvl); })(hud);
+
+// ---------- sur ordinateur : un clic n'importe où suffit aussi ----------
+cv.addEventListener('pointerdown', e => {
+  if (TOUCH || !decouvOn() || G.paused || MO) return; const [x, y] = toGame(e);
+  for (const b of G.buttons) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return;
+  if (L.time < 1.2) return; pressPower(); DECOUV.mouse = true;
+});
+addEventListener('pointerup', () => { if (DECOUV.mouse) { DECOUV.mouse = false; releasePower(); } });
+
+// ---------- réussite : on enchaîne sur le chantier 2, sans fenêtre à choix ----------
+modal = (prev => function (o) {
+  if (o && /ENTRAÎNEMENT RÉUSSI|PRACTICE DONE/.test(o.title || '') && !ACC.token) {
+    G.paused = false; G.accueilTuto = false; G.tip = { t: G.t + 2.4 }; if (typeof ppTrack === 'function') ppTrack('decouv_suite'); return;
+  }
+  return prev(o);
+})(modal);
+Object.assign(EN, { 'ENTRAÎNEMENT · 1 MIN': 'PRACTICE · 1 MIN' });
+// pendant l'attente, la consigne du haut remplace la bulle « La grue avance toute seule » (une seule info à la fois)
+drawTuto = (prev => function () {
+  const T = G.tuto;
+  if (decouvOn() && T && (T.step === 'wait' || T.step === 'now') && !(T.retryT && G.t - T.retryT < 2.5)) {
+    const t = L.target, pulse = .5 + .5 * Math.sin(G.t * 6); c.save(); c.globalAlpha = .35 + .4 * pulse; c.strokeStyle = '#3cf29b'; c.lineWidth = 6; rr(t.x - 18, GY - 18, t.w + 36, 182, 16); c.stroke(); c.restore();
+    if (T.step === 'now' && TOUCH && !window.SIDEPAD && TBTN.power) { const pw = TBTN.power; hand(pw[0] + pw[2] / 2 + 30, pw[1] + pw[3] / 2 + 70, Math.sin(G.t * 12) > 0); }
+    return;
+  }
+  return prev();
+})(drawTuto);
+// premier chantier : pas de carton « NIVEAU 1 · … » (il se superposait à la consigne, et n'apprend rien au nouveau joueur)
+drawIntro = (prev => function (lvl) { if (decouvOn()) return; return prev(lvl); })(drawIntro);
 
 // =====================================================================
 //  MENU PRINCIPAL « A » (déc. 2026) : la grue + le logo au centre, un seul gros bouton JOUER,

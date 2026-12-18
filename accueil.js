@@ -36,7 +36,8 @@ act = (prev => function (id) {
 })(act);
 // un tout nouveau visiteur arrive sur l'écran d'accueil au lieu d'être lancé directement dans le niveau 1
 bienvenue = (prev => function () {
-  if (!ACC.name && !save.name && !window.PP_ARRIVEE) { ACCUEIL.on = true; ACCUEIL.depuis = G.t; G.screen = 'ppaccueil'; if (typeof ppTrack === 'function') ppTrack('accueil'); return; }
+  // 18/12 : l'écran d'accueil faisait fuir (avant lui ~85 % des visiteurs jouaient, après ~30 %) -> le nouveau visiteur joue tout de suite
+  if (!ACC.name && !save.name && !window.PP_ARRIVEE && window.PP_ACCUEIL_ECRAN) { ACCUEIL.on = true; ACCUEIL.depuis = G.t; G.screen = 'ppaccueil'; if (typeof ppTrack === 'function') ppTrack('accueil'); return; }
   return prev();
 })(bienvenue);
 // connecté depuis l'accueil : sa progression arrive, on l'envoie au menu
@@ -47,7 +48,7 @@ setInterval(() => { if (G.screen === 'ppaccueil' && ACC.token && (save.tuto || (
 tutoUpdate = (prev => function () {
   const T = G.tuto, before = T && T.step; prev();
   if (!T || !L || G.screen !== 'play') return;
-  if (before === 'now' && T.step === 'wait' && !L.charging && L.phase === 'hang' && G.t - (T.nowT || 0) < 1.2) { T.step = 'now'; L.cr.speedK = L.cr.speedK0 * .2; }
+  if (before === 'now' && T.step === 'wait' && !L.charging && L.phase === 'hang' && G.t - (T.nowT || 0) < 1.2 && Math.abs(tutoLand(L) - (L.target.x + L.target.w / 2)) < L.target.w * .45) { T.step = 'now'; L.cr.speedK = L.cr.speedK0 * .2; }
   if (T.step === 'now' && before !== 'now') T.nowT = G.t;
   if (T.step === 'now') L.cr.speedK = L.cr.speedK0 * .2;
 })(tutoUpdate);
