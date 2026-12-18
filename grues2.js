@@ -936,3 +936,93 @@ drawTitle = (prev => function () { prev(); try { drawDefiCard(); } catch (e) {} 
 
 // accueil : le chantier de démonstration ne compte jamais (pas de pièces, pas de son, pas de progression)
 finish = (prev => function (lvl, res) { if (lvl && lvl.demo) { lvl.phase = 'done'; lvl.result = res; lvl.doneT = 0; return; } return prev.apply(this, arguments); })(finish);
+
+// =====================================================================
+//  PASS : vraies vignettes dessinées pour chaque récompense (au lieu de petits émojis)
+//  tenue = le grutier en tenue · peinture = la grue peinte · crochet = le vrai crochet coloré
+//  bulle = la bulle avec son texte · trace = charge + traînée · effet = l'effet animé
+//  son = haut-parleur + ondes · titre = plaque gravée · cadre = vitrail · renfort = bouton du jeu
+// =====================================================================
+function rwArt(r, x, y, big) {
+  const k = big ? 1.12 : 1, t = G.t || 0, cx = x, cy = y - 12;
+  const glow = (col, fn) => withShadow(col, 18, 0, 0, fn);
+  if (r[0] === 't') {   // tenue : buste du grutier en gros plan (casque, veste, gilet à bandes)
+    const o = OUTFITS.find(q => q.id === r[1]); if (!o) return false; const S = k;
+    c.save(); c.translate(cx, cy + 4); c.scale(S, S);
+    withShadow('rgba(0,0,0,.4)', 10, 0, 4, () => { c.fillStyle = o.jacket; c.beginPath(); c.moveTo(-46, 40); c.quadraticCurveTo(-44, 4, -22, -2); c.lineTo(22, -2); c.quadraticCurveTo(44, 4, 46, 40); c.closePath(); c.fill(); });
+    c.fillStyle = o.vest; c.beginPath(); c.moveTo(-34, 40); c.lineTo(-30, 2); c.lineTo(-10, -2); c.lineTo(-6, 40); c.closePath(); c.fill(); c.beginPath(); c.moveTo(34, 40); c.lineTo(30, 2); c.lineTo(10, -2); c.lineTo(6, 40); c.closePath(); c.fill();
+    fillR(-33, 18, 27, 6, o.stripe); fillR(6, 18, 27, 6, o.stripe); fillR(-32, 30, 26, 5, o.stripe); fillR(6, 30, 26, 5, o.stripe);
+    fillR(-7, -8, 14, 10, '#d9a07a'); ell(0, -26, 18, 20, '#e3ae86'); ell(-6, -26, 2.2, 2.6, '#2b2f36'); ell(6, -26, 2.2, 2.6, '#2b2f36'); c.strokeStyle = '#8a4a2a'; c.lineWidth = 2; c.beginPath(); c.arc(0, -20, 6, .2, Math.PI - .2); c.stroke();
+    withShadow('rgba(0,0,0,.3)', 6, 0, 2, () => { c.fillStyle = o.helm; c.beginPath(); c.ellipse(0, -38, 22, 16, 0, Math.PI, 0); c.fill(); rr(-26, -40, 52, 7, 3); c.fill(); }); fillR(-3, -54, 6, 14, 'rgba(255,255,255,.35)');
+    c.restore(); return true;
+  }
+  if (r[0] === 's' || r[0] === 'k') {   // peinture / grue : gros plan sur la flèche, le chariot et le crochet
+    const sk = r[0] === 's' ? SKINS.find(q => q.id === r[1]) : null; if (r[0] === 's' && !sk) return false;
+    const keep = save.skin; if (sk) save.skin = sk.id; let pv; try { pv = cranePreview('tower', r[0] === 'k' ? r[1] : 'elements'); } finally { save.skin = keep; }
+    const w = 200 * k, h = 104 * k; c.save(); rr(x - w / 2, y - 76, w, h, 12); c.clip(); fillR(x - w / 2, y - 76, w, h, 'rgba(120,170,220,.16)');
+    if (r[0] === 'k') c.drawImage(pv, 60, 60, 1500, 780, x - w / 2, y - 76, w, h);
+    else c.drawImage(pv, 40, 30, 880, 458, x - w / 2, y - 76, w, h);
+    c.restore(); return true;
+  }
+  if (r[0] === 'r') {   // renfort : le même bouton rond que pendant le jeu, dessiné (pas d'émoji)
+    const R = RENF.find(q => q.id === r[1]); if (!R) return false; const q = 34 * k;
+    withShadow('rgba(0,0,0,.45)', 10, 0, 4, () => ell(cx, cy, q, q, R.col)); ell(cx, cy - q * .3, q * .78, q * .52, 'rgba(255,255,255,.16)');
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, q, 0, 7); c.stroke();
+    c.save(); c.translate(cx, cy); c.strokeStyle = '#fff'; c.fillStyle = '#fff'; c.lineCap = 'round';
+    if (R.id === 'ralenti') { c.lineWidth = 4; c.beginPath(); c.arc(0, 3, 16, 0, 7); c.stroke(); fillR(-5, -19, 10, 5, '#fff'); c.lineWidth = 3.5; ln(0, 3, 0, -8, '#fff', 3.5); ln(0, 3, 8, 7, '#fff', 3.5); }
+    else if (R.id === 'viseur') { c.lineWidth = 3.5; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, 9, 0, 7); c.stroke(); ell(0, 0, 3.5, 3.5, '#fff'); ln(-24, 0, -19, 0, '#fff', 3); ln(19, 0, 24, 0, '#fff', 3); ln(0, -24, 0, -19, '#fff', 3); ln(0, 19, 0, 24, '#fff', 3); }
+    else { c.lineWidth = 9; c.beginPath(); c.arc(0, -2, 12, Math.PI, 0); c.stroke(); ln(-12, -2, -12, 14, '#fff', 9); ln(12, -2, 12, 14, '#fff', 9); c.lineCap = 'butt'; ln(-12, 9, -12, 16, '#d9e2ec', 9); ln(12, 9, 12, 16, '#d9e2ec', 9); }
+    c.restore();
+    if (r[2] > 1) { const s = '×' + r[2]; c.font = '900 20px Inter'; const w = c.measureText(s).width + 18; rr(cx + q - 22, cy - q - 6, w, 28, 14); c.fillStyle = '#fff'; c.fill(); txt(s, cx + q - 22 + w / 2, cy - q + 14, '#14233f', 20, 900, 'center'); }
+    return true;
+  }
+  if (r[0] !== 'x') return false;
+  const cat = r[1], id = r[2], it = cosItem(cat, id); if (!it) return false;
+  c.save();
+  if (cat === 'crochet') {   // le vrai moufle + crochet, aux couleurs de l'objet
+    c.translate(cx, cy - 50); c.scale(1.45 * k, 1.45 * k); ln(-6, -30, -6, 0, '#1d2026', 3); ln(6, -30, 6, 0, '#1d2026', 3);
+    glow(it.col + '99', () => hookBlock(0, 0, it.col));
+    if (id === 'sapin') { c.fillStyle = '#1d8a4c'; c.beginPath(); c.moveTo(0, 50); c.lineTo(-16, 78); c.lineTo(16, 78); c.fill(); fillR(-3, 78, 6, 6, '#7a4a22'); ell(0, 48, 4, 4, '#ffd447'); }
+    if (id === 'neon') { c.strokeStyle = '#3fe8ff'; c.lineWidth = 2; rr(-29, -3, 58, 52, 10); c.stroke(); }
+  } else if (cat === 'bulle') {   // la bulle du grutier, avec son texte
+    const s = it.n.replace(/[«»]/g, '').trim(); c.font = '900 22px Inter'; const w = Math.min(176, c.measureText(s).width + 34), h = 50, bx = cx - w / 2, by = cy - 40;
+    withShadow('rgba(0,0,0,.4)', 12, 0, 5, () => { rr(bx, by, w, h, 22); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.moveTo(cx - 18, by + h - 2); c.lineTo(cx - 30, by + h + 22); c.lineTo(cx + 2, by + h - 2); c.fill(); });
+    let fs = 22; while (c.measureText(s).width > w - 22 && fs > 14) { fs--; c.font = `900 ${fs}px Inter`; } txt(s, cx, by + 33, '#14233f', fs, 900, 'center');
+  } else if (cat === 'trace') {   // une charge qui file, avec sa traînée
+    const bx = cx + 40, by = cy - 4;
+    for (let i = 0; i < 14; i++) { const u = i / 14, px = bx - 30 - u * 120, py = by + Math.sin(u * 3 + t * 4) * 6 - u * 14, a = 1 - u;
+      if (id === 'or') { c.globalAlpha = a; c.fillStyle = i % 2 ? '#ffe27a' : '#ffb020'; c.beginPath(); for (let j = 0; j < 8; j++) { const aa = j * Math.PI / 4, rr1 = j % 2 ? 3 : 8 * (1 - u * .5); c.lineTo(px + Math.cos(aa) * rr1, py + Math.sin(aa) * rr1); } c.fill(); }
+      else if (id === 'flocons') { c.globalAlpha = a; c.strokeStyle = '#e6f7ff'; c.lineWidth = 2.2; const s2 = 7 * (1 - u * .4); for (let j = 0; j < 3; j++) { const aa = j * Math.PI / 3; ln(px - Math.cos(aa) * s2, py - Math.sin(aa) * s2, px + Math.cos(aa) * s2, py + Math.sin(aa) * s2, '#e6f7ff', 2.2); } }
+      else { c.globalAlpha = a * .85; ell(px, py, 14 * (1 - u * .7), 9 * (1 - u * .7), i % 2 ? '#ff3fb4' : '#3fe8ff'); } }
+    c.globalAlpha = 1; withShadow('rgba(0,0,0,.45)', 8, 0, 4, () => { rr(bx - 26, by - 18, 52, 36, 6); c.fillStyle = lg(bx - 26, by - 18, bx + 26, by + 18, [[0, '#d7dade'], [1, '#8f969e']]); c.fill(); });
+  } else if (cat === 'effet') {   // l'effet qui éclate sur la pose
+    const gy = cy + 26; rr(cx - 50, gy, 100, 12, 4); c.fillStyle = '#5a3a1e'; c.fill(); rr(cx - 22, gy - 26, 44, 26, 5); c.fillStyle = '#b5bcc4'; c.fill();
+    if (id === 'confettis') { const cols = ['#ffd447', '#ff5a8a', '#3fe8ff', '#7cff6b', '#ffffff']; for (let i = 0; i < 22; i++) { const a = -Math.PI * (.1 + .8 * ((i * 37) % 22) / 22), d = 30 + (i * 13) % 46; c.save(); c.translate(cx + Math.cos(a) * d, gy - 20 + Math.sin(a) * d); c.rotate(i + t * 3); fillR(-4, -2, 8, 4, cols[i % 5]); c.restore(); } }
+    else if (id === 'boulons') { for (let i = 0; i < 9; i++) { const px = cx - 60 + (i * 41) % 120, py = gy - 70 + ((i * 29 + t * 60) % 60); c.fillStyle = '#9aa3ad'; c.beginPath(); for (let j = 0; j < 6; j++) c.lineTo(px + Math.cos(j * Math.PI / 3) * 7, py + Math.sin(j * Math.PI / 3) * 7); c.fill(); ell(px, py, 2.5, 2.5, '#4a5058'); } }
+    else if (id === 'eclair') { glow('#ff3fb4', () => { c.strokeStyle = '#ffd1f0'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx + 18, gy - 82); c.lineTo(cx - 6, gy - 48); c.lineTo(cx + 10, gy - 46); c.lineTo(cx - 12, gy - 14); c.stroke(); }); glow('#3fe8ff', () => { c.strokeStyle = '#3fe8ff'; c.lineWidth = 2; c.stroke(); }); }
+    else if (id === 'cathedrale') { c.save(); c.globalAlpha = .55; for (let i = 0; i < 9; i++) { const a = -Math.PI + i * Math.PI / 8; ln(cx, gy - 40, cx + Math.cos(a) * 70, gy - 40 + Math.sin(a) * 70, '#ffd447', 3); } c.restore();
+      glow('#ffd447', () => { c.fillStyle = '#e8b923'; c.beginPath(); c.moveTo(cx - 18, gy - 26); c.quadraticCurveTo(cx - 18, gy - 62, cx, gy - 64); c.quadraticCurveTo(cx + 18, gy - 62, cx + 18, gy - 26); c.closePath(); c.fill(); ell(cx, gy - 24, 5, 5, '#8f6a08'); }); }
+  } else if (cat === 'son') {   // haut-parleur + ondes
+    const pulse = (Math.sin(t * 6) + 1) / 2; c.fillStyle = '#e6eef8'; c.beginPath(); c.moveTo(cx - 44, cy - 14); c.lineTo(cx - 28, cy - 14); c.lineTo(cx - 6, cy - 34); c.lineTo(cx - 6, cy + 14); c.lineTo(cx - 28, cy - 6 + 8); c.lineTo(cx - 44, cy + 2); c.closePath(); c.fill();
+    for (let i = 0; i < 3; i++) { c.strokeStyle = `rgba(255,212,71,${(.9 - i * .25) * (.6 + .4 * pulse)})`; c.lineWidth = 4; c.beginPath(); c.arc(cx - 2, cy - 10, 16 + i * 13, -.75, .75); c.stroke(); }
+    c.font = `30px 'Noto Color Emoji','Apple Color Emoji',sans-serif`; c.textAlign = 'center'; c.fillText(it.em, cx + 56, cy + 24); c.textAlign = 'left';
+  } else if (cat === 'titre') {   // plaque gravée
+    const s = it.n.toUpperCase(); c.font = '900 17px Inter'; const w = Math.min(190, c.measureText(s).width + 36), bx = cx - w / 2, by = cy - 26;
+    withShadow('rgba(0,0,0,.45)', 10, 0, 4, () => { rr(bx, by, w, 46, 10); c.fillStyle = lg(bx, by, bx, by + 46, [[0, '#2b3350'], [1, '#141a2c']]); c.fill(); });
+    c.strokeStyle = '#e8b923'; c.lineWidth = 3; rr(bx, by, w, 46, 10); c.stroke(); let fs = 17; while (c.measureText(s).width > w - 20 && fs > 11) { fs--; c.font = `900 ${fs}px Inter`; } txt(s, cx, by + 29, '#ffd447', fs, 900, 'center');
+    for (const sx of [bx + 8, bx + w - 8]) ell(sx, by + 23, 2.5, 2.5, '#e8b923');
+  } else if (cat === 'cadre') {   // cadre vitrail autour du portrait
+    const R = 40 * k, cols = ['#3a5bb0', '#c8323c', '#e8b923', '#1d8a4c', '#7a3ab0', '#3fa8e8'];
+    for (let i = 0; i < 12; i++) { c.fillStyle = cols[i % 6]; c.beginPath(); c.arc(cx, cy, R, i * Math.PI / 6, (i + 1) * Math.PI / 6); c.arc(cx, cy, R - 12, (i + 1) * Math.PI / 6, i * Math.PI / 6, true); c.closePath(); c.fill(); }
+    c.strokeStyle = '#1d2026'; c.lineWidth = 2; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ln(cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12), cx + Math.cos(a) * R, cy + Math.sin(a) * R, '#1d2026', 2); }
+    c.beginPath(); c.arc(cx, cy, R - 12, 0, 7); c.save(); c.clip(); fillR(cx - R, cy - R, 2 * R, 2 * R, '#d9f2ff'); person2(cx, cy + 44, .62, 1, { vest: '#ff7a1a', helm: '#ffd447', skin: '#e3ae86', pants: '#2b3a55', shirt: '#2b3a55' }, {}); c.restore();
+  } else { c.restore(); return false; }
+  c.restore(); return true;
+}
+g2RwIcon = (prev => function (r, x, y, big, dim) {
+  if (!['t', 's', 'r', 'x', 'k'].includes(r[0])) return prev.apply(this, arguments);
+  c.save(); if (dim) c.globalAlpha = .55; let ok = false; try { ok = rwArt(r, x, y, big); } catch (e) { ok = false; } c.restore();
+  if (!ok) return prev.apply(this, arguments);
+  const [lab] = rwLabel(r); let fs = 19; c.font = `800 ${fs}px Inter`; while (c.measureText(lab).width > 200 && fs > 13) { fs--; c.font = `800 ${fs}px Inter`; }
+  txt(lab, x, y + 58, dim ? 'rgba(255,255,255,.6)' : '#fff', fs, 800, 'center');
+})(g2RwIcon);
