@@ -16673,6 +16673,100 @@ g2RwIcon = (prev => function (r, x, y, big, dim) {
   txt(lab, x, y + 58, dim ? 'rgba(255,255,255,.6)' : '#fff', fs, 800, 'center');
 })(g2RwIcon);
 
+// =====================================================================
+//  PASS : APERÇU EN GRAND d'une récompense (au lieu d'envoyer directement au paiement)
+//  grande vignette animée · rareté · à quoi ça sert · « exclusif Pass Or » · ce que contient le Pass
+// =====================================================================
+function rwRar(r) {
+  if (r[0] === 'k') return CR_RAR[r[1]] || 'E'; if (r[0] === 'g') return grOf(r[1]).r || 'R';
+  if (r[0] === 't' || r[0] === 's') return 'E'; if (r[0] === 'x') return ['effet', 'trace'].includes(r[1]) ? 'E' : 'R'; return 'C';
+}
+function rwDesc(r) {
+  const T = { effet: 'Explose à l\'écran à chaque « PILE POIL » réussi', trace: 'Ta charge laisse cette traînée pendant son vol', crochet: 'Remplace le crochet de ta grue, sur tous les chantiers', bulle: 'Ton grutier le lance à chaque pose réussie', son: 'Le son qui joue à chaque pose dans la fouille', titre: 'Affiché sous ton pseudo : classements, duels, amis', cadre: 'Encadre ton portrait de profil' };
+  if (r[0] === 'x') return T[r[1]] || '';
+  if (r[0] === 't') return 'Ton grutier la porte dans tous les chantiers';
+  if (r[0] === 's') return 'Ta grue entière repeinte : mât, flèche et cabine';
+  if (r[0] === 'k') { const p = POWERS[CR_POW[r[1]]]; return p ? `Pouvoir « ${p.n} » : ${p.d}` : 'Une nouvelle grue pour ton parc'; }
+  if (r[0] === 'g') { const g = grOf(r[1]); return `Talent « ${g.t} » : ${g.d}`; }
+  if (r[0] === 'r') { const R = RENF.find(q => q.id === r[1]); return R ? R.d : ''; }
+  if (r[0] === 'c') return 'Des pièces pour la boutique et le garage';
+  return '';
+}
+function passContenu() {
+  const n = t => PASS_G.filter(r => r[0] === t).length, x = PASS_G.filter(r => r[0] === 'x').length;
+  return `${n('k')} grues · ${n('g')} grutiers à talent · ${n('t')} tenues · ${n('s')} peintures · ${x} effets, crochets, sons…`;
+}
+act = (prev => function (id) {
+  let m;
+  if ((m = id.match(/^g2c_([fg])_(\d+)$/))) {
+    const gold = m[1] === 'g', i = +m[2], r = (gold ? PASS_G : PASS_F)[i - 1], p = passS();
+    const lockedGold = gold && !p.gold, notYet = i > passTier(), done = (gold ? p.cg : p.cf).includes(i);
+    if (r && !gold && (r[0] === 'c' || r[0] === 'r') && notYet) return prev(id);   // petites récompenses gratuites : simple rappel d'XP
+    if (r && (lockedGold || notYet || done)) { sfx.click(); G2.pv = { gold, i, r, t0: G.t }; if (typeof ppTrack === 'function' && lockedGold) ppTrack('pass_open'); return; }
+  }
+  if (id === 'g2pv_x') { sfx.click(); G2.pv = null; return; }
+  if (id === 'g2pv_buy') { G2.pv = null; return passPayEuro(); }
+  if (id === 'g2pv_coins') { G2.pv = null; return prev('g2pass_coins'); }
+  return prev(id);
+})(act);
+drawPass = (prev => function () {
+  prev(); const P = G2.pv; if (!P || G.screen !== 'g2pass') return;
+  G.buttons = []; const r = P.r, en = g2Lang(), a = Math.min(1, (G.t - P.t0) * 5), p = passS();
+  c.save(); c.globalAlpha = a * .82; fillR(0, 0, W, H, '#050812'); c.restore();
+  const px = 260, py = 120, pw = 1400, ph = 840, R = RAR[rwRar(r)], sc = .94 + .06 * a;
+  c.save(); c.globalAlpha = a; c.translate(960, 540); c.scale(sc, sc); c.translate(-960, -540);
+  withShadow('rgba(0,0,0,.6)', 40, 0, 14, () => { rr(px, py, pw, ph, 36); c.fillStyle = lg(0, py, 0, py + ph, [[0, '#1c2544'], [1, '#0d1226']]); c.fill(); });
+  c.strokeStyle = R.col; c.lineWidth = 5; rr(px, py, pw, ph, 36); c.stroke();
+  // scène : la récompense en grand, sur un projecteur de sa rareté
+  const sx = px + 40, sy = py + 40, sw = 680, sh = 600, scx = sx + sw / 2, scy = sy + sh / 2 + 20;
+  rr(sx, sy, sw, sh, 28); c.fillStyle = 'rgba(255,255,255,.04)'; c.fill();
+  c.save(); rr(sx, sy, sw, sh, 28); c.clip();
+  const g = c.createRadialGradient(scx, scy, 10, scx, scy, 340); g.addColorStop(0, R.col + '55'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; fillR(sx, sy, sw, sh, g);
+  c.save(); c.globalAlpha = .18; c.translate(scx, scy); c.rotate(G.t * .25); for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillStyle = R.col; c.beginPath(); c.moveTo(0, 0); c.lineTo(-40, -420); c.lineTo(40, -420); c.fill(); } c.restore();
+  const bob = Math.sin(G.t * 2) * 6;
+  if (r[0] === 'g') grPortrait(grOf(r[1]), scx, scy - 70 + bob, 2.6);
+  else if (r[0] === 'c') { coinIcon(scx, scy - 20 + bob, 90); T(r[1].toLocaleString('fr-FR'), scx, scy + 140, '#ffd447', 64, 'center'); }
+  else if (r[0] === 'k') { const pv = cranePreview('tower', r[1]); c.drawImage(pv, 0, 0, 1900, 880, sx + 10, scy - 190 + bob, sw - 20, (sw - 20) * 880 / 1900); }
+  else { c.save(); c.translate(scx, scy + bob); const s = r[0] === 's' ? 2.9 : r[0] === 'r' ? 3.2 : 3.1; c.scale(s, s); try { rwArt(r, 0, 12, false); } catch (e) {} c.restore(); }
+  c.restore();
+  rarChip(rwRar(r), sx + 24, sy + 22);
+  // texte
+  const tx = px + 770, tw2 = pw - 810; let ty = py + 90;
+  const [lab] = rwLabel(r); let fs = 56; c.font = `400 ${fs}px ${TF}`; while (c.measureText(lab).width > tw2 && fs > 30) { fs -= 2; c.font = `400 ${fs}px ${TF}`; }
+  T(lab, tx, ty, '#fff', fs); ty += 50;
+  const desc = rwDesc(r); c.font = '800 26px Inter'; const words = desc.split(' '); let line = '', lines = [];
+  for (const w of words) { const t2 = line ? line + ' ' + w : w; if (c.measureText(t2).width > tw2) { lines.push(line); line = w; } else line = t2; } if (line) lines.push(line);
+  lines.slice(0, 4).forEach((l, k) => txt(l, tx, ty + 30 + k * 36, '#cfe0ff', 26, 800)); ty += 40 + Math.min(4, lines.length) * 36 + 20;
+  if (P.gold) {
+    rr(tx, ty, tw2, 64, 18); c.fillStyle = 'rgba(255,165,31,.14)'; c.fill(); c.strokeStyle = '#ffa51f'; c.lineWidth = 2; c.stroke();
+    txt('⭐ ' + (en ? 'GOLD PASS EXCLUSIVE · never in the shop' : 'EXCLUSIF PASS OR · jamais en boutique'), tx + 20, ty + 41, '#ffd447', 22, 900); ty += 90;
+    txt(en ? 'The Gold Pass contains:' : 'Le Pass Or contient :', tx, ty, '#fff', 24, 900); ty += 34;
+    c.font = '800 21px Inter'; const ct = passContenu(); const cw2 = ct.split(' · '); let l2 = '', L2 = []; for (const w of cw2) { const t3 = l2 ? l2 + ' · ' + w : w; if (c.measureText(t3).width > tw2) { L2.push(l2); l2 = w; } else l2 = t3; } if (l2) L2.push(l2);
+    L2.forEach((l, k) => txt(l, tx, ty + k * 30, '#cfe0ff', 21, 800)); ty += L2.length * 30 + 10;
+    txt(en ? '+ 5 tiers unlocked at once · +20 % pass XP' : '+ 5 paliers débloqués tout de suite · +20 % d\'XP de Pass', tx, ty + 8, '#7cf2b0', 21, 900);
+  } else {
+    const need = P.i * PASS.xp - p.xp;
+    txt(need > 0 ? (en ? `Tier ${P.i}: ${need.toLocaleString('fr-FR')} XP to go` : `Palier ${P.i} : encore ${need.toLocaleString('fr-FR')} XP`) : (en ? 'Already collected ✓' : 'Déjà récupéré ✓'), tx, ty + 10, '#9fd6ff', 26, 900);
+    txt(en ? 'Free for everyone: complete sites to earn XP' : 'Gratuit : réussis des chantiers pour gagner de l\'XP', tx, ty + 50, '#cfe0ff', 21, 800);
+  }
+  // boutons
+  const by = py + ph - 130;
+  if (P.gold && !p.gold) {
+    const pulse = 1 + .025 * Math.sin(G.t * 5); c.save(); c.translate(tx + tw2 / 2, by + 40); c.scale(pulse, pulse); c.translate(-(tx + tw2 / 2), -(by + 40));
+    withShadow('rgba(255,180,40,.55)', 24, 0, 6, () => { rr(tx, by, tw2, 80, 40); c.fillStyle = lg(0, by, 0, by + 80, [[0, '#ffd66b'], [1, '#f29b0f']]); c.fill(); });
+    T((en ? 'UNLOCK THE GOLD PASS · ' : 'DÉBLOQUER LE PASS OR · ') + PASS.euros, tx + tw2 / 2, by + 54, '#2a1600', 34, 'center'); c.restore();
+    G.buttons.push({ id: 'g2pv_buy', x: tx, y: by, w: tw2, h: 80 });
+    const cl = (en ? 'or ' : 'ou ') + PASS.coinsGold.toLocaleString('fr-FR') + (en ? ' coins' : ' pièces'); txt(cl, tx + tw2 / 2, by + 118, '#ffd447', 24, 900, 'center'); c.font = '900 24px Inter'; const cw3 = c.measureText(cl).width + 40;
+    G.buttons.push({ id: 'g2pv_coins', x: tx + tw2 / 2 - cw3 / 2, y: by + 90, w: cw3, h: 44 });
+  }
+  c.restore();
+  // fermer
+  ell(px + pw - 6, py + 6, 30, 30, '#2b3350'); c.strokeStyle = '#fff'; c.lineWidth = 4; ln(px + pw - 17, py - 5, px + pw + 5, py + 17, '#fff', 4); ln(px + pw + 5, py - 5, px + pw - 17, py + 17, '#fff', 4);
+  G.buttons.unshift({ id: 'g2pv_x', x: px + pw - 40, y: py - 28, w: 70, h: 70 });
+  G.buttons.push({ id: 'g2pv_stay', x: px, y: py, w: pw, h: ph }, { id: 'g2pv_x', x: 0, y: 0, w: W, h: H });
+})(drawPass);
+act = (prev => function (id) { if (id === 'g2pv_stay') return; return prev(id); })(act);
+
 /* NOEL-FIN */
 </script>
 </body></html>
