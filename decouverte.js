@@ -21,7 +21,7 @@ function decouvConsigne() {
   const en = save.lang === 'en', k = window.CROP || 0, a = Math.min(1, (L.time - .3) * 3), now = T.step === 'now';
   let l1 = en ? 'Drop the load into the pit' : 'Lâche la charge dans la fouille', l2 = TOUCH ? (en ? 'Tap the screen when it is right above' : 'Touche l\'écran quand elle est juste au-dessus') : (en ? 'Click or press SPACE when it is right above' : 'Clique ou appuie sur ESPACE quand elle est juste au-dessus');
   if (now) { l1 = en ? 'NOW!' : 'MAINTENANT !'; l2 = TOUCH ? (en ? 'Tap the screen, anywhere' : 'Touche l\'écran, n\'importe où') : (en ? 'Click or press SPACE' : 'Clique ou appuie sur ESPACE'); }
-  const w = 760, x = 960 - w / 2, y = 128 + k, h = 104;
+  const w = 760, x = 960 - w / 2, y = 158 + k, h = 104;
   c.save(); c.globalAlpha = a; withShadow('rgba(0,0,0,.45)', 22, 0, 8, () => { rr(x, y, w, h, 26); c.fillStyle = now ? lg(0, y, 0, y + h, [[0, '#3cf29b'], [1, '#17a764']]) : 'rgba(10,15,28,.86)'; c.fill(); });
   c.strokeStyle = now ? '#fff' : 'rgba(255,255,255,.25)'; c.lineWidth = 3; rr(x, y, w, h, 26); c.stroke();
   c.font = '44px sans-serif'; c.fillText('🎯', x + 30, y + 68);
@@ -37,7 +37,7 @@ finish = (prev => function (lvl, res) {
     try { sfx.perfect ? sfx.perfect() : sfx.click(); } catch (e) {}
   }
 })(finish);
-(function () { const st = document.createElement('style'); st.textContent = '#ppDeja{font-size:12px!important;padding:6px 12px!important;opacity:.9}'; document.head.appendChild(st); })();
+(function () { const st = document.createElement('style'); st.textContent = '#ppDeja{font-size:14px!important;padding:8px 15px!important;border:2px solid #ffc21a!important;background:rgba(12,18,34,.94)!important;box-shadow:0 4px 14px rgba(0,0,0,.45)}#ppDeja:before{content:"👤 "}'; document.head.appendChild(st); })();
 
 // ---------- HUD épuré pendant le premier chantier ----------
 hud = (prev => function (lvl) {
@@ -102,3 +102,6 @@ drawTuto = (prev => function () {
 })(drawTuto);
 // premier chantier : pas de carton « NIVEAU 1 · … » (il se superposait à la consigne, et n'apprend rien au nouveau joueur)
 drawIntro = (prev => function (lvl) { if (decouvOn()) return; return prev(lvl); })(drawIntro);
+// « Déjà un compte ? » : bien lisible aussi sur grand écran (taille suivant celle du jeu)
+setInterval(() => { const b = document.getElementById('ppDeja'); if (!b || b.hidden) return; const k = cv.getBoundingClientRect().width / W, fs = Math.round(Math.max(14, Math.min(22, 24 * k)));
+  if (b.dataset.fs !== String(fs)) { b.dataset.fs = fs; b.style.setProperty('font-size', fs + 'px', 'important'); b.style.setProperty('padding', Math.round(fs * .55) + 'px ' + Math.round(fs * 1.05) + 'px', 'important'); } }, 300);
