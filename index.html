@@ -4594,8 +4594,8 @@ function overlayLoop() {
   }
   // notifications
   const now = performance.now();
-  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > 3200) TOASTS.splice(i, 1);
-  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, (3200 - age) / 400); c.save(); c.globalAlpha = a; c.font = '900 24px Inter'; const tw = c.measureText(t.t).width + 60, y = 200 + i * 62 - (1 - Math.min(1, age / 200)) * 20; rr(960 - tw / 2, y, tw, 50, 25); c.fillStyle = 'rgba(12,18,32,.94)'; c.fill(); c.strokeStyle = t.col; c.lineWidth = 3; c.stroke(); txt(t.t, 960, y + 34, t.col, 24, 900, 'center'); c.restore(); });
+  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > (TOASTS[i].d || 3200)) TOASTS.splice(i, 1);
+  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, ((t.d || 3200) - age) / 400); c.save(); c.globalAlpha = a; c.font = '900 24px Inter'; const tw = c.measureText(t.t).width + 60, y = (G.screen === 'play' ? 214 + (window.CROP || 0) : 200) + i * 62 - (1 - Math.min(1, age / 200)) * 20; rr(960 - tw / 2, y, tw, 50, 25); c.fillStyle = 'rgba(12,18,32,.94)'; c.fill(); c.strokeStyle = t.col; c.lineWidth = 3; c.stroke(); txt(t.t, 960, y + 34, t.col, 24, 900, 'center'); c.restore(); });
 }
 // démarre après la boucle principale pour dessiner par-dessus
 (function waitFrame() { if (G.t > 0) requestAnimationFrame(overlayLoop); else setTimeout(waitFrame, 200); })();
@@ -15400,15 +15400,7 @@ startLevel = (prev => function (n) {
     if (L && L.C && L.C.variable && L.C.t === 1 && (G.mode || 'career') === 'career' && !G.replay && !save.tipVar && !G.hwRun && !G.noelRun) { save.tipVar = 1; writeSave(save); L.tipVarT = 1; }
   } catch (e) {}
 })(startLevel);
-hud = (prev => function (lvl) {
-  prev(lvl);
-  if (!lvl || !lvl.tipVarT || G.screen !== 'play' || G.paused) return;
-  const a = lvl.time - 2.2; if (a < 0 || a > 6.5) return;
-  const en = save.lang === 'en', k = window.CROP || 0, al = Math.min(1, a * 3, (6.5 - a) * 2);
-  c.save(); c.globalAlpha = al;
-  bubble(560, 300 + k, 800, en ? 'New: the crane speed changes!' : 'Nouveau : la vitesse de la grue change !', en ? 'Wait for it to slow down, then drop' : 'Attends qu\'elle ralentisse, puis lâche');
-  c.restore();
-})(hud);
+setInterval(() => { try { if (L && L.tipVarT === 1 && G.screen === 'play' && L.time > 2.4) { L.tipVarT = 2; const en = save.lang === 'en'; calmeToast(en ? '⚡ New: the crane speed changes! Drop when it slows down' : '⚡ Nouveau : la vitesse de la grue change ! Lâche quand elle ralentit', '#ffc21a', 5200); } } catch (e) {} }, 250);
 
 // ---------- 3. « À DEMAIN ! » en fin de session ----------
 const RETOUR = { k: 'pp_jour' };
@@ -15457,6 +15449,29 @@ startLevel = (prev => function (n) {
   prev(n);
   try { const s = save.st; if (s && s.lastDay !== d0 && s.streak > s0 && s.streak >= 2) { const en = save.lang === 'en'; setTimeout(() => toast(en ? `🔥 ${s.streak} days in a row! Keep it up` : `🔥 ${s.streak} jours de suite ! Continue comme ça`, '#ffb020'), 900); } } catch (e) {}
 })(startLevel);
+
+// =====================================================================
+//  PILE POIL — JEU CALME (18/12) : jamais plus d'une notification à la fois pendant un chantier
+//  · en jeu, les notifications attendent leur tour (une seule, en haut, jamais pendant
+//    l'annonce du chantier ni pendant le vol de la charge) ; doublons ignorés, 3 en attente max
+//  · chantier spécial : son bandeau remplace le carton « NIVEAU … » (ils se superposaient)
+// =====================================================================
+const CALME = { q: [] };
+function calmeToast(t, col, d) { if (CALME.q.some(x => x.t === t) || TOASTS.some(x => x.t === t)) return; CALME.q.push({ t, col: col || '#3cf29b', d: d || 3200 }); if (CALME.q.length > 3) CALME.q.shift(); }
+toast = (prev => function (t, col) {
+  if (G.screen === 'play' && !G.paused) return calmeToast(t, col);
+  return prev(t, col);
+})(toast);
+setInterval(() => {
+  if (!CALME.q.length) return;
+  const play = G.screen === 'play' && !G.paused;
+  if (!play) { while (CALME.q.length) { const x = CALME.q.shift(); TOASTS.push({ t: x.t, col: x.col, at: performance.now(), d: Math.min(x.d, 3200) }); } return; }
+  if (TOASTS.length || !L) return;
+  if (L.phase === 'hang' && L.time < 2.4) return;   // annonce du chantier en cours
+  if (L.phase === 'fly') return;                     // la charge vole : on ne cache rien
+  const x = CALME.q.shift(); TOASTS.push({ t: x.t, col: x.col, at: performance.now(), d: x.d });
+}, 150);
+drawIntro = (prev => function (lvl) { if (lvl && lvl.special) return; return prev(lvl); })(drawIntro);
 
 // =====================================================================
 //  MENU PRINCIPAL « A » (déc. 2026) : la grue + le logo au centre, un seul gros bouton JOUER,

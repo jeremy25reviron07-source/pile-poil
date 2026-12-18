@@ -22,15 +22,7 @@ startLevel = (prev => function (n) {
     if (L && L.C && L.C.variable && L.C.t === 1 && (G.mode || 'career') === 'career' && !G.replay && !save.tipVar && !G.hwRun && !G.noelRun) { save.tipVar = 1; writeSave(save); L.tipVarT = 1; }
   } catch (e) {}
 })(startLevel);
-hud = (prev => function (lvl) {
-  prev(lvl);
-  if (!lvl || !lvl.tipVarT || G.screen !== 'play' || G.paused) return;
-  const a = lvl.time - 2.2; if (a < 0 || a > 6.5) return;
-  const en = save.lang === 'en', k = window.CROP || 0, al = Math.min(1, a * 3, (6.5 - a) * 2);
-  c.save(); c.globalAlpha = al;
-  bubble(560, 300 + k, 800, en ? 'New: the crane speed changes!' : 'Nouveau : la vitesse de la grue change !', en ? 'Wait for it to slow down, then drop' : 'Attends qu\'elle ralentisse, puis lâche');
-  c.restore();
-})(hud);
+setInterval(() => { try { if (L && L.tipVarT === 1 && G.screen === 'play' && L.time > 2.4) { L.tipVarT = 2; const en = save.lang === 'en'; calmeToast(en ? '⚡ New: the crane speed changes! Drop when it slows down' : '⚡ Nouveau : la vitesse de la grue change ! Lâche quand elle ralentit', '#ffc21a', 5200); } } catch (e) {} }, 250);
 
 // ---------- 3. « À DEMAIN ! » en fin de session ----------
 const RETOUR = { k: 'pp_jour' };

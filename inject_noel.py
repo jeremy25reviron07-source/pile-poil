@@ -1,6 +1,6 @@
 # Injecte noel_src.js dans index.html (remplace l'ancien bloc s'il existe) — à relancer après chaque modif de noel_src.js
 import re
-s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('decouverte.js').read() + '\n' + open('retour.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
+s = open('index.html').read(); src = open('noel_src.js').read() + '\n' + open('noel_mondes.js').read() + '\n' + open('noel_cibles.js').read() + '\n' + open('accueil.js').read() + '\n' + open('decouverte.js').read() + '\n' + open('retour.js').read() + '\n' + open('calme.js').read() + '\n' + open('menu_a.js').read() + '\n' + open('rythme.js').read() + '\n' + open('grues2.js').read()
 A, B = '/* NOEL-DEBUT */', '/* NOEL-FIN */'
 block = A + '\n' + src + '\n' + B + '\n'
 if A in s:
@@ -162,6 +162,9 @@ P = [
   ("  if (G.screen !== 'play' || G.paused) return;\n  const live = G.mode === 'live', x = 1316,", "  if (G.screen !== 'play' || G.paused || window.PP_DECOUV) return;\n  const live = G.mode === 'live', x = 1316,"),
   ("    const vk = C.crane === 'crawler' ? .25 : 1;  // la flèche de la grue à chenilles varie peu", "    const vk = (C.crane === 'crawler' ? .25 : 1) * (C.varK || 1);  // la flèche de la grue à chenilles varie peu ; varK : arrivée progressive (11 → 17)"),
   ("const TRK = { tuto_start: ['start', 0, 'tuto'], tuto_done", "const TRK = { tuto_start: ['start', 0, 'tuto'], retour_vu: ['open', 0, 'retour'], retour_install: ['shop', 0, 'install'], tuto_done"),
+  ("  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > 3200) TOASTS.splice(i, 1);\n  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, (3200 - age) / 400);",
+   "  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > (TOASTS[i].d || 3200)) TOASTS.splice(i, 1);\n  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, ((t.d || 3200) - age) / 400);"),
+  ("const tw = c.measureText(t.t).width + 60, y = 200 + i * 62 - (1 - Math.min(1, age / 200)) * 20;", "const tw = c.measureText(t.t).width + 60, y = (G.screen === 'play' ? 214 + (window.CROP || 0) : 200) + i * 62 - (1 - Math.min(1, age / 200)) * 20;"),
 ]
 for o, n in P:
     if n in s: continue
