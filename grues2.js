@@ -1120,3 +1120,76 @@ drawPass = (prev => function () {
   G.buttons.push({ id: 'g2pv_stay', x: px, y: py, w: pw, h: ph }, { id: 'g2pv_x', x: 0, y: 0, w: W, h: H });
 })(drawPass);
 act = (prev => function (id) { if (id === 'g2pv_stay') return; return prev(id); })(act);
+
+// =====================================================================
+//  FAIRE ACHETER (18/12) — au bon moment, sans surcharger
+//  1. palier du Pass atteint (joueur gratuit) : on montre l'objet Or qu'il aurait eu
+//  2. 3e et 7e échec sur un même chantier : proposition d'un renfort (en pièces), une fois par chantier
+//  3. Pack Démarrage : proposé une seule fois après la réussite du niveau 5 (au lieu du seul mur du 21)
+//     + le pack donne aussi Viseur ×5 et Aimant ×5
+// =====================================================================
+const VENTE = { aideVu: {} };
+window.PP_TRK = Object.assign(window.PP_TRK || {}, { pass_fomo: ['open', 0, 'fomo'], aide_vu: ['shop', 0, 'aide'], aide_achat: ['shop', 0, 'aideok'], starter_vu: ['shop', 0, 'starter'], starter_clic: ['shop', 0, 'starterclic'] });
+// ---------- 1. ce que le Pass Or aurait donné ----------
+passAddXp = (prev => function (x) {
+  const p = passS(), t0 = passTier(); prev(x); const t1 = passTier();
+  try {
+    if (t1 > t0 && !p.gold && !passEnded()) {
+      let best = null; for (let i = t0 + 1; i <= t1; i++) { const r = PASS_G[i - 1]; if (r && 'kgtsx'.includes(r[0]) && (!best || 'kgtsx'.indexOf(r[0]) < 'kgtsx'.indexOf(best[0]))) best = r; }
+      if (best) { const [lab] = rwLabel(best), en = g2Lang(); setTimeout(() => { const m = (en ? '🔒 Gold Pass: you would also get ' : '🔒 Pass Or : tu aurais aussi ') + '« ' + lab + ' »'; if (typeof calmeToast === 'function' && G.screen === 'play') calmeToast(m, '#ffb020', 4200); else toast(m, '#ffb020'); if (typeof ppTrack === 'function') ppTrack('pass_fomo'); }, 1500); }
+    }
+  } catch (e) {}
+})(passAddXp);
+// ---------- 2. coup de main payant (en pièces) après plusieurs échecs ----------
+finish = (prev => function (lvl, res) {
+  const was = lvl && lvl.phase !== 'done'; prev.apply(this, arguments);
+  try {
+    if (!was || !isCareer() || G.tuto || lvl.noel || G.mode === 'live' || res === 'in' || res === 'perfect') return;
+    const k = (window.REGION || 'fr') + ':' + G.level, n = ((save.helpF || {})[k]) || 0;
+    if ((n === 3 || n === 7) && !VENTE.aideVu[k + n] && G.level >= 4) { VENTE.aideVu[k + n] = 1; VENTE.aide = G.level; }
+  } catch (e) {}
+})(finish);
+startLevel = (prev => function (n) {
+  prev(n);
+  try {
+    if (VENTE.aide === n && !MO && !G.replay && G.screen === 'play') { VENTE.aide = null; setTimeout(venteAide, 350); }
+    else if (VENTE.starter && !MO && G.screen === 'play') { VENTE.starter = false; setTimeout(venteStarter, 350); }
+  } catch (e) {}
+})(startLevel);
+function venteAide() {
+  if (MO || G.screen !== 'play') return; const en = g2Lang(), inv = save.inv || {};
+  const own = RENF.filter(R => (inv[R.id] || 0) > 0);
+  G.paused = true; G.accAskPause = true; if (typeof ppTrack === 'function') ppTrack('aide_vu');
+  if (own.length) {   // il a déjà des renforts : on lui rappelle simplement de s'en servir
+    const R = own.find(q => q.id === 'viseur') || own[0];
+    return modal({ title: en ? 'NEED A HAND?' : 'UN COUP DE MAIN ?', lines: [en ? 'This site is tough… you have boosts!' : 'Ce chantier résiste… tu as des renforts !', `${R.em} ${R.n} ×${inv[R.id]} : ${R.d}`, en ? 'Tap its button (right side) before dropping.' : 'Touche son bouton (à droite) avant de lâcher.'], yes: 'OK', no: null, onYes: () => {} });
+  }
+  const R = RENF.find(q => q.id === 'viseur'), pr = R.p[0], can = save.coins >= pr;
+  modal({
+    title: en ? 'NEED A HAND?' : 'UN COUP DE MAIN ?',
+    lines: [en ? 'This site is tough…' : 'Ce chantier te résiste…', `${R.em} ${R.n} : ${R.d}`, can ? (en ? `For ${pr} coins (you have ${save.coins}).` : `Pour ${pr} pièces (tu en as ${save.coins.toLocaleString('fr-FR')}).`) : (en ? `${pr} coins (you have ${save.coins}).` : `${pr} pièces (tu en as ${save.coins.toLocaleString('fr-FR')}).`)],
+    yes: can ? (en ? `TAKE IT · ${pr} 🪙` : `LE PRENDRE · ${pr} 🪙`) : (en ? 'GET COINS' : 'OBTENIR DES PIÈCES'),
+    onYes: () => { if (can) { save.coins -= pr; save.inv[R.id] = (save.inv[R.id] || 0) + 1; writeSave(save); sfx.perfect && sfx.perfect(); if (typeof ppTrack === 'function') ppTrack('aide_achat'); setTimeout(() => toast(en ? `${R.em} ${R.n} ready: tap its button before dropping` : `${R.em} ${R.n} prêt : touche son bouton avant de lâcher`, '#3cf29b'), 300); } else { G.paused = false; G.accAskPause = false; act('shop'); } },
+    no: en ? 'NO THANKS' : 'NON MERCI', onNo: () => {},
+  });
+}
+// ---------- 3. Pack Démarrage au bon moment ----------
+OFFERS[0].desc = '2 500 pièces + peinture Chrome exclusive + Viseur ×5 + Aimant ×5';
+finish = (prev => function (lvl, res) {
+  const was = lvl && lvl.phase !== 'done'; prev.apply(this, arguments);
+  try {
+    if (was && (res === 'in' || res === 'perfect') && isCareer() && !G.replay && G.level === 5 && (window.REGION || 'fr') === 'fr' && SHOP_OPEN && SHOP_LINKS.starter && !save.starterBought && !save.starterOffer && !G.tuto) { save.starterOffer = Date.now(); writeSave(save); VENTE.starter = true; }
+  } catch (e) {}
+})(finish);
+function venteStarter() {
+  if (MO || G.screen !== 'play' || save.starterBought) return; const en = g2Lang(), o = OFFERS[0];
+  G.paused = true; G.accAskPause = true; if (typeof ppTrack === 'function') ppTrack('starter_vu');
+  modal({
+    title: en ? '🎁 WELCOME PACK · ONE TIME ONLY' : '🎁 PACK DÉMARRAGE · UNE SEULE FOIS',
+    lines: [en ? 'Well done, 5 sites already! A boost to go further:' : 'Bravo, déjà 5 chantiers ! Un coup de pouce pour aller loin :', en ? '2,500 coins (upgrade your crane) + exclusive Chrome paint' : '2 500 pièces (de quoi améliorer ta grue) + peinture Chrome exclusive', en ? '+ Aim ×5 + Magnet ×5 · offered only once' : '+ Viseur ×5 + Aimant ×5 · proposé une seule fois'],
+    yes: (en ? 'SEE THE OFFER · ' : 'VOIR L\'OFFRE · ') + o.euros, onYes: () => { if (typeof ppTrack === 'function') ppTrack('starter_clic'); G.paused = false; G.accAskPause = false; askPay(o); },
+    no: en ? 'LATER' : 'PLUS TARD', onNo: () => {},
+  });
+}
+// le Pack Démarrage donne aussi Viseur ×5 et Aimant ×5 (une seule fois, dès que l'achat est crédité)
+setInterval(() => { try { if (save.starterBought && !save.starterRenf) { save.starterRenf = 1; save.inv = save.inv || {}; save.inv.viseur = (save.inv.viseur || 0) + 5; save.inv.aimant = (save.inv.aimant || 0) + 5; writeSave(save); } } catch (e) {} }, 1000);
