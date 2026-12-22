@@ -15919,7 +15919,7 @@ mergeSaves = (prev => function (local, remote, baseCoins) {
 importSave = (prev => function (remote) { g2Up(remote); const r = prev(remote); save.inv = save.inv || { ralenti: 1, viseur: 1, aimant: 1 }; save.grutiers = save.grutiers || ['leo']; save.grutier = save.grutier || 'leo'; if (!save.g2) save.g2 = { v: 1 }; save.g2free = save.g2free || {}; cosS(); g2KFix(save, true); return r; })(importSave);
 
 // ---------- 7. PASS CHANTIER ----------
-const PASS = { s: 1, from: '2026-12-17', to: '2027-01-17', tiers: 30, xp: 250, coinsGold: 4500, euros: '3,99 €' };
+const PASS = { s: 1, from: '2026-12-17', to: '2027-01-17', tiers: 30, xp: 250, coinsGold: 3500, euros: '3,99 €' };
 const PASS_F = [['c', 20], ['r', 'ralenti', 1], ['c', 20], ['r', 'viseur', 1], ['c', 30], ['r', 'aimant', 1], ['c', 30], ['c', 30], ['r', 'ralenti', 1], ['g', 'momo'],
   ['c', 30], ['r', 'viseur', 1], ['c', 40], ['r', 'aimant', 1], ['s', 'givre'], ['c', 40], ['r', 'ralenti', 1], ['c', 40], ['r', 'viseur', 1], ['c', 40],
   ['r', 'aimant', 1], ['c', 50], ['c', 50], ['r', 'ralenti', 1], ['c', 50], ['r', 'viseur', 1], ['c', 50], ['r', 'aimant', 1], ['c', 80], ['r', 'viseur', 3]];
@@ -15932,7 +15932,7 @@ const passEnded = () => (typeof todayKey === 'function' ? todayKey() : new Date(
 function passDays() { return Math.max(0, Math.ceil((new Date(PASS.to + 'T23:59:59+01:00') - Date.now()) / 864e5)); }
 function passReady() { const p = passS(), t = passTier(); let n = 0; for (let i = 1; i <= t; i++) { if (!p.cf.includes(i)) n++; if (p.gold && !p.cg.includes(i)) n++; } return n; }
 function passAddXp(x) {
-  if (passEnded()) return; const p = passS(), t0 = passTier(); p.xp += Math.round(x * (grEq('leo') ? 1.1 : 1) * (p.gold ? 1.2 : 1)); writeSave(save);
+  if (passEnded()) return; const p = passS(), t0 = passTier(); p.xp += Math.round(x * (grEq('leo') ? 1.1 : 1) * (p.gold && !p.goldCoins ? 1.2 : 1)); writeSave(save);
   const t1 = passTier(); if (t1 > t0) setTimeout(() => toast(`Pass Chantier : palier ${t1} atteint ! Récompense à récupérer`, '#ffd447'), 1300);
 }
 finish = (prev => function (lvl, res) {
@@ -15962,11 +15962,12 @@ function passClaim(gold, i, quiet) {
   if (r[0] === 'k') setTimeout(() => modal({ title: 'NOUVELLE GRUE ! 🏗️', lines: [`${CRANES.tower.find(q => q.id === r[1]).name} rejoint ton parc.`, 'Équipe-la au garage pour utiliser son pouvoir.'], yes: 'AU GARAGE', onYes: () => { GA.tab = 'tower'; act('garage'); GA.view.tower = r[1]; }, no: 'PLUS TARD' }), 500);
   return true;
 }
-function passGrantGold() { const p = passS(); if (p.gold) return; try { ppTrack('pass_paid', passTier()); } catch (e) {} p.gold = true; p.xp += 5 * PASS.xp; writeSave(save); CELEB.at = performance.now(); sfx.win(); }
+function passGrantGold(viaCoins) { const p = passS(); if (p.gold) return; try { if (!viaCoins) ppTrack('pass_paid', passTier()); } catch (e) {} p.gold = true; if (viaCoins) p.goldCoins = true; else p.xp += 5 * PASS.xp;   // en euros : +5 paliers et +20 % d'XP ; en pièces : le Pass seul
+  writeSave(save); CELEB.at = performance.now(); sfx.win(); }
 window.passGrantGold = passGrantGold;
 purchaseInfo = (prev => function (id) {
   let m;
-  if (id === 'g2pass_coins') { if (passS().gold) return null; return { name: 'Pass Chantier Or · Saison 1 (+5 paliers)', price: PASS.coinsGold }; }
+  if (id === 'g2pass_coins') { if (passS().gold) return null; return { name: 'Pass Chantier Or · Saison 1 (sans les bonus de l\'achat en euros)', price: PASS.coinsGold }; }
   if ((m = id.match(/^g2r_(\w+)_(\d)$/))) { const R = RENF.find(r => r.id === m[1]); if (!R) return null; const q = PACK_Q[+m[2]]; return { name: `Renfort ${R.n} ×${q}`, price: R.p[+m[2]] }; }
   if ((m = id.match(/^g2gr_(\w+)$/))) { const g = grOf(m[1]); if (save.grutiers.includes(g.id) || !g.price) return null; return { name: `Grutier ${g.n} · ${g.t}`, price: g.price }; }
   if ((m = id.match(/^up_(\w+)_(\w+)$/))) { const cost = upgCost(m[1], m[2]); if (!cost) return null; const md = modelOf(m[1], m[2]); return { name: `Amélioration ${(save.clvl[md.id] || 0) + 1}/${G2_MAX} · ${md.name}`, price: cost }; }
@@ -15989,7 +15990,7 @@ act = (prev => function (id) {
   if (id === 'g2claimall') { const t = passTier(), c0 = save.coins; let n = 0; for (let i = 1; i <= t; i++) { if (passClaim(false, i, 1)) n++; if (passS().gold && passClaim(true, i, 1)) n++; } if (!n) sfx.click(); else { sfx.perfect(); toast(`${n} récompense${n > 1 ? 's' : ''} récupérée${n > 1 ? 's' : ''}${save.coins > c0 ? ` · +${(save.coins - c0).toLocaleString('fr-FR')} pièces` : ''}`, '#ffd447'); } return; }
   if (id.startsWith('g2st_')) { sfx.click(); G2.st = id.slice(5); return; }
   if (SH.confirmed) {
-    if (id === 'g2pass_coins') { if (passS().gold || save.coins < PASS.coinsGold) return; save.coins -= PASS.coinsGold; passGrantGold(); try { ppTrack('pass_coins', passTier()); } catch (e) {} toast('Pass Or activé : +5 paliers !', '#ffd447'); return; }
+    if (id === 'g2pass_coins') { if (passS().gold || save.coins < PASS.coinsGold) return; save.coins -= PASS.coinsGold; passGrantGold(true); try { ppTrack('pass_coins', passTier()); } catch (e) {} toast('Pass Or activé !', '#ffd447'); return; }
     if ((m = id.match(/^g2r_(\w+)_(\d)$/))) { const R = RENF.find(r => r.id === m[1]), pr = R.p[+m[2]]; if (save.coins < pr) return; save.coins -= pr; save.inv[R.id] = (save.inv[R.id] || 0) + PACK_Q[+m[2]]; writeSave(save); sfx.perfect(); toast(`+${PACK_Q[+m[2]]} ${R.n}`, R.col); return; }
     if ((m = id.match(/^g2gr_(\w+)$/))) { const g = grOf(m[1]); if (save.grutiers.includes(g.id) || save.coins < g.price) return; save.coins -= g.price; save.grutiers.push(g.id); save.grutier = g.id; writeSave(save); sfx.perfect(); gaMsg(`${g.n} rejoint ton équipe !`, true); return; }
   }
@@ -16029,9 +16030,10 @@ function drawPass() {
   txt(t >= PASS.tiers ? 'Pass terminé, bravo !' : `${Math.round(into * PASS.xp)} / ${PASS.xp} XP  ·  chantier réussi +40 · Pile Poil +20 · 1er passage +30`, 210, 290, '#9fb7cf', 19, 800);
   // carte Or
   rr(1270, 160, 590, 150, 26); c.fillStyle = lg(1270, 160, 1860, 310, [[0, '#6a35e6'], [1, '#2a1670']]); c.fill();
-  if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt('Toute la ligne dorée est à toi · XP du pass +20 %', 1300, 270, '#e3d9ff', 21, 800); }
+  if (p.gold) { T('PASS OR ACTIVÉ', 1300, 228, '#ffd447', 44); txt(p.goldCoins ? 'Toute la ligne dorée est à toi' : 'Toute la ligne dorée est à toi · XP du pass +20 %', 1300, 270, '#e3d9ff', 21, 800); }
   else { T('PASS OR', 1300, 214, '#fff', 44); txt(t > 0 ? `${t} récompense${t > 1 ? 's' : ''} Or déjà débloquée${t > 1 ? 's' : ''} : à toi tout de suite` : 'Ligne dorée + 5 paliers tout de suite', 1300, 250, t > 0 ? '#ffe27a' : '#e3d9ff', 19, 800); smallBtnF('g2gold', 1300, 262, 270, 40, PASS.euros, 'go', 24);
-    rr(1590, 262, 250, 40, 20); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(1618, 282, 12); txt(PASS.coinsGold.toLocaleString('fr-FR'), 1714, 290, '#ffd447', 22, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 1590, y: 262, w: 250, h: 40 }); }
+    rr(1590, 262, 250, 40, 20); c.fillStyle = 'rgba(255,255,255,.14)'; c.fill(); coinIcon(1618, 282, 12); txt(PASS.coinsGold.toLocaleString('fr-FR'), 1714, 290, '#ffd447', 22, 900, 'center'); G.buttons.push({ id: 'g2pass_coins', x: 1590, y: 262, w: 250, h: 40 });
+    rr(1676, 178, 166, 30, 15); c.fillStyle = '#ffd447'; c.fill(); txt('EN € : +5 PALIERS', 1759, 199, '#2a1a00', 15, 900, 'center'); }
   // piste
   txt('GRATUIT', 60, 470, '#cfe0ff', 22, 900); txt('pour tous', 60, 498, '#8a9bb5', 17, 700);
   txt('PASS OR', 60, 760, '#ffd447', 22, 900); txt('exclusif', 60, 788, '#c9a96a', 17, 700);
@@ -16744,7 +16746,7 @@ drawPass = (prev => function () {
     txt(en ? 'The Gold Pass contains:' : 'Le Pass Or contient :', tx, ty, '#fff', 24, 900); ty += 34;
     c.font = '800 21px Inter'; const ct = passContenu(); const cw2 = ct.split(' · '); let l2 = '', L2 = []; for (const w of cw2) { const t3 = l2 ? l2 + ' · ' + w : w; if (c.measureText(t3).width > tw2) { L2.push(l2); l2 = w; } else l2 = t3; } if (l2) L2.push(l2);
     L2.forEach((l, k) => txt(l, tx, ty + k * 30, '#cfe0ff', 21, 800)); ty += L2.length * 30 + 10;
-    txt(en ? '+ 5 tiers unlocked at once · +20 % pass XP' : '+ 5 paliers débloqués tout de suite · +20 % d\'XP de Pass', tx, ty + 8, '#7cf2b0', 21, 900);
+    txt(en ? `With ${PASS.euros}: +5 tiers at once · +20 % pass XP` : `Avec ${PASS.euros} : +5 paliers tout de suite · +20 % d'XP`, tx, ty + 8, '#7cf2b0', 21, 900);
   } else {
     const need = P.i * PASS.xp - p.xp;
     txt(need > 0 ? (en ? `Tier ${P.i}: ${need.toLocaleString('fr-FR')} XP to go` : `Palier ${P.i} : encore ${need.toLocaleString('fr-FR')} XP`) : (en ? 'Already collected ✓' : 'Déjà récupéré ✓'), tx, ty + 10, '#9fd6ff', 26, 900);
@@ -16757,7 +16759,7 @@ drawPass = (prev => function () {
     withShadow('rgba(255,180,40,.55)', 24, 0, 6, () => { rr(tx, by, tw2, 80, 40); c.fillStyle = lg(0, by, 0, by + 80, [[0, '#ffd66b'], [1, '#f29b0f']]); c.fill(); });
     T((en ? 'UNLOCK THE GOLD PASS · ' : 'DÉBLOQUER LE PASS OR · ') + PASS.euros, tx + tw2 / 2, by + 54, '#2a1600', 34, 'center'); c.restore();
     G.buttons.push({ id: 'g2pv_buy', x: tx, y: by, w: tw2, h: 80 });
-    const cl = (en ? 'or ' : 'ou ') + PASS.coinsGold.toLocaleString('fr-FR') + (en ? ' coins' : ' pièces'); txt(cl, tx + tw2 / 2, by + 118, '#ffd447', 24, 900, 'center'); c.font = '900 24px Inter'; const cw3 = c.measureText(cl).width + 40;
+    const cl = (en ? 'or ' : 'ou ') + PASS.coinsGold.toLocaleString('fr-FR') + (en ? ' coins (no bonus)' : ' pièces (sans les bonus)'); txt(cl, tx + tw2 / 2, by + 118, '#ffd447', 24, 900, 'center'); c.font = '900 24px Inter'; const cw3 = c.measureText(cl).width + 40;
     G.buttons.push({ id: 'g2pv_coins', x: tx + tw2 / 2 - cw3 / 2, y: by + 90, w: cw3, h: 44 });
   }
   c.restore();
