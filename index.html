@@ -4838,7 +4838,7 @@ if (ACC.token) setTimeout(accPull, 600);
 setInterval(() => { if (ACC.token && document.visibilityState === 'visible') accPull(); }, 60000);
 // ---------- mise à jour automatique : plus besoin de supprimer/réinstaller le jeu ----------
 // à chaque publication, APP_VER et version.txt changent ; le jeu le voit et se recharge tout seul hors partie
-const APP_VER = '202612221018';
+const APP_VER = '202612221136';
 const UPD_SAFE = new Set(['title', 'regions', 'levels', 'career', 'hwmap', 'jpmap', 'egmap', 'settings', 'profile', 'board', 'friends', 'defis', 'epreuves', 'ville', 'shop', 'parrain', 'gameover', 'victory']);
 let updNew = null, updT = 0;
 async function updCheck(auto) { if (location.protocol !== 'https:' || Date.now() - updT < 20000) return; updT = Date.now();
@@ -16842,6 +16842,24 @@ function venteStarter() {
 }
 // le Pack Démarrage donne aussi Viseur ×5 et Aimant ×5 (une seule fois, dès que l'achat est crédité)
 setInterval(() => { try { if (save.starterBought && !save.starterRenf) { save.starterRenf = 1; save.inv = save.inv || {}; save.inv.viseur = (save.inv.viseur || 0) + 5; save.inv.aimant = (save.inv.aimant || 0) + 5; writeSave(save); } } catch (e) {} }, 1000);
+
+// =====================================================================
+//  ÉCRAN : appli installée (écran d'accueil) en paysage — iOS donne parfois une hauteur trop petite
+//  à l'ouverture (bande vide en bas, jeu rétréci). En mode appli, l'écran entier est à nous :
+//  on corrige la mesure avec la taille réelle de l'écran.
+// =====================================================================
+(function () {
+  if (!TOUCH || !window.ppVP) return;
+  const SA = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  window.ppVP = (prev => function () {
+    const v = prev(); if (window.PPROT || !SA() || !(v.vw > v.vh)) return v;
+    const a = screen.width || 0, b = screen.height || 0, SW = Math.max(a, b), SH = Math.min(a, b);
+    if (!SH || SW < v.vw - 4 || SH <= v.vh + 6 || SH > v.vh * 1.7) return v;
+    return Object.assign({}, v, { vw: Math.max(v.vw, SW), vh: SH });
+  })(window.ppVP);
+  const again = () => { if (window.ppFit) { ppFit(); setTimeout(ppFit, 300); } };
+  addEventListener('focus', again); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+})();
 
 /* NOEL-FIN */
 </script>
