@@ -166,6 +166,8 @@ P = [
    "  for (let i = TOASTS.length - 1; i >= 0; i--) if (now - TOASTS[i].at > (TOASTS[i].d || 3200)) TOASTS.splice(i, 1);\n  TOASTS.forEach((t, i) => { const age = now - t.at, a = Math.min(1, age / 200, ((t.d || 3200) - age) / 400);"),
   ("const tw = c.measureText(t.t).width + 60, y = 200 + i * 62 - (1 - Math.min(1, age / 200)) * 20;", "const tw = c.measureText(t.t).width + 60, y = (G.screen === 'play' ? 214 + (window.CROP || 0) : 200) + i * 62 - (1 - Math.min(1, age / 200)) * 20;"),
   ("'#ffc21a'] : lvl.vieGust ? [vieEN() ? 'GUSTS!' : 'RAFALES !'", "'#ffc21a'] : lvl.vieGust && Math.abs(lvl.windBase || wind) >= 5 ? [vieEN() ? 'GUSTS!' : 'RAFALES !'"),
+  ("    px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2);   // bords unis (l'ancien reflet flouté du jeu donnait l'impression d'un écran dupliqué)",
+   "    px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2); if (window.ppBands) ppBands(px, W2, H2);   // bords unis (l'ancien reflet flouté du jeu donnait l'impression d'un écran dupliqué)"),
   ("  window.ppTrack = function (e) {\n    try { save.stats", "  window.ppTrack = function (e) {\n    if (!TRK[e] && window.PP_TRK && window.PP_TRK[e]) TRK[e] = window.PP_TRK[e];\n    try { save.stats"),
 ]
 for o, n in P:
