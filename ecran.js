@@ -48,3 +48,5 @@ act = (prev => function (id) {
   if (id === 'shopCoins') { prev('shop'); if (G.screen === 'shop' && typeof G2 !== 'undefined') G2.st = 'pieces'; return; }
   return prev.apply(this, arguments);
 })(act);
+// La pastille « Partager ce PILE POIL » ne doit jamais rester d'un chantier à l'autre (ex. : raté juste après une pose parfaite)
+startLevel = (prev => function () { G.pose = null; return prev.apply(this, arguments); })(startLevel);
