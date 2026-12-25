@@ -168,6 +168,8 @@ P = [
   ("'#ffc21a'] : lvl.vieGust ? [vieEN() ? 'GUSTS!' : 'RAFALES !'", "'#ffc21a'] : lvl.vieGust && Math.abs(lvl.windBase || wind) >= 5 ? [vieEN() ? 'GUSTS!' : 'RAFALES !'"),
   ("    px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2);   // bords unis (l'ancien reflet flouté du jeu donnait l'impression d'un écran dupliqué)",
    "    px.fillStyle = '#0b1020'; px.fillRect(0, 0, W2, H2); if (window.ppBands) ppBands(px, W2, H2);   // bords unis (l'ancien reflet flouté du jeu donnait l'impression d'un écran dupliqué)"),
+  ("yes: inv ? 'INVITER UN POTE' : 'BOUTIQUE', onYes: () => act(inv ? 'parrain' : 'shop'), no: inv && SHOP_OPEN ? 'BOUTIQUE' : 'PLUS TARD', onNo: inv && SHOP_OPEN ? () => act('shop') : null });",
+   "yes: inv ? 'INVITER UN POTE' : 'BOUTIQUE', onYes: () => act(inv ? 'parrain' : 'shopCoins'), no: inv && SHOP_OPEN ? 'BOUTIQUE' : 'PLUS TARD', onNo: inv && SHOP_OPEN ? () => act('shopCoins') : null });"),
   ("  window.ppTrack = function (e) {\n    try { save.stats", "  window.ppTrack = function (e) {\n    if (!TRK[e] && window.PP_TRK && window.PP_TRK[e]) TRK[e] = window.PP_TRK[e];\n    try { save.stats"),
 ]
 for o, n in P:

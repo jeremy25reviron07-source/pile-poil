@@ -4481,7 +4481,7 @@ act = (prev => function (id) {
     if (info.refOnly) return refExclu(info.name, info.refOnly);
     if (info.crateOnly) return modal({ title: 'EXCLUSIVITÉ CAISSE', lines: [`${info.name} se gagne seulement dans la caisse du chantier.`, 'Une caisse gratuite chaque jour sur l\'accueil !'], yes: 'OK', no: null });
     if (info.shopOnly) return modal({ title: 'EXCLUSIVITÉ BOUTIQUE', lines: [`${info.name} n'existe que dans le Pack Démarrage.`], yes: 'VOIR LA BOUTIQUE', onYes: () => act('shop') });
-    if (save.coins < info.price) { const inv = typeof refNudge === 'function' && (SB || REF_DEMO) && refNudge(); return modal({ title: 'PIÈCES INSUFFISANTES', lines: [info.name, `Il te manque ${(info.price - save.coins).toLocaleString('fr-FR')} pièces.`, inv ? 'Astuce : invite un pote, +250 pièces quand il atteint le niveau 10.' : 'Continue à jouer, ou passe par la boutique.'], yes: inv ? 'INVITER UN POTE' : 'BOUTIQUE', onYes: () => act(inv ? 'parrain' : 'shop'), no: inv && SHOP_OPEN ? 'BOUTIQUE' : 'PLUS TARD', onNo: inv && SHOP_OPEN ? () => act('shop') : null }); }
+    if (save.coins < info.price) { const inv = typeof refNudge === 'function' && (SB || REF_DEMO) && refNudge(); return modal({ title: 'PIÈCES INSUFFISANTES', lines: [info.name, `Il te manque ${(info.price - save.coins).toLocaleString('fr-FR')} pièces.`, inv ? 'Astuce : invite un pote, +250 pièces quand il atteint le niveau 10.' : 'Continue à jouer, ou passe par la boutique.'], yes: inv ? 'INVITER UN POTE' : 'BOUTIQUE', onYes: () => act(inv ? 'parrain' : 'shopCoins'), no: inv && SHOP_OPEN ? 'BOUTIQUE' : 'PLUS TARD', onNo: inv && SHOP_OPEN ? () => act('shopCoins') : null }); }
     return modal({ title: 'CONFIRMER L\'ACHAT', lines: [info.name], price: info.price, yes: 'ACHETER', onYes: () => { SH.confirmed = true; try { act(id); } finally { SH.confirmed = false; } } });
   }
   return prev(id);
@@ -4838,7 +4838,7 @@ if (ACC.token) setTimeout(accPull, 600);
 setInterval(() => { if (ACC.token && document.visibilityState === 'visible') accPull(); }, 60000);
 // ---------- mise à jour automatique : plus besoin de supprimer/réinstaller le jeu ----------
 // à chaque publication, APP_VER et version.txt changent ; le jeu le voit et se recharge tout seul hors partie
-const APP_VER = '202612221716';
+const APP_VER = '202612252122';
 const UPD_SAFE = new Set(['title', 'regions', 'levels', 'career', 'hwmap', 'jpmap', 'egmap', 'settings', 'profile', 'board', 'friends', 'defis', 'epreuves', 'ville', 'shop', 'parrain', 'gameover', 'victory']);
 let updNew = null, updT = 0;
 async function updCheck(auto) { if (location.protocol !== 'https:' || Date.now() - updT < 20000) return; updT = Date.now();
@@ -16823,7 +16823,8 @@ function venteAide() {
   });
 }
 // ---------- 3. Pack Démarrage au bon moment ----------
-OFFERS[0].desc = '2 500 pièces + peinture Chrome exclusive + Viseur ×5 + Aimant ×5';
+OFFERS[0].desc = '2 500 pièces + peinture Chrome + Viseur ×5 + Aimant ×5';
+EN['2 500 pièces + peinture Chrome + Viseur ×5 + Aimant ×5'] = '2,500 coins + Chrome paint + Aim ×5 + Magnet ×5';
 finish = (prev => function (lvl, res) {
   const was = lvl && lvl.phase !== 'done'; prev.apply(this, arguments);
   try {
@@ -16876,16 +16877,23 @@ setInterval(() => { try { if (save.starterBought && !save.starterRenf) { save.st
 // =====================================================================
 window.ppBands = function (px, W2, H2) {
   try {
-    if (G.screen !== 'play' || window.PPROT) return;
+    if (window.PPROT) return; const play = G.screen === 'play';
     const pad = px.canvas, pr = pad.getBoundingClientRect(), r = cv.getBoundingClientRect(), s = W2 / pr.width;
     const x = (r.left - pr.left) * s, y = (r.top - pr.top) * s, w = r.width * s, h = r.height * s, cw = cv.width, ch = cv.height;
     const fade = (x0, y0, x1, y1, a) => { const g = px.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(11,16,32,0)'); g.addColorStop(1, `rgba(11,16,32,${a})`); px.fillStyle = g; };
     if (y > 3) { px.drawImage(cv, 0, 0, cw, 2, x, 0, w, y + 1); fade(0, y, 0, 0, .35); px.fillRect(x, 0, w, y); }
     const b = H2 - (y + h); if (b > 3) { px.drawImage(cv, 0, ch - 2, cw, 2, x, y + h - 1, w, b + 1); fade(0, y + h, 0, H2, .55); px.fillRect(x, y + h, w, b); }
-    if (x > 3) { px.drawImage(cv, 0, 0, 2, ch, 0, y, x + 1, h); fade(x, 0, 0, 0, .75); px.fillRect(0, y, x, h); }
-    const rr = W2 - (x + w); if (rr > 3) { px.drawImage(cv, cw - 2, 0, 2, ch, x + w - 1, y, rr + 1, h); fade(x + w, 0, W2, 0, .75); px.fillRect(x + w, y, rr, h); }
+    if (x > 3) { px.drawImage(cv, 0, 0, 2, ch, 0, y, x + 1, h); fade(x, 0, 0, 0, play ? .75 : .55); px.fillRect(0, y, x, h); }
+    const rr = W2 - (x + w); if (rr > 3) { px.drawImage(cv, cw - 2, 0, 2, ch, x + w - 1, y, rr + 1, h); fade(x + w, 0, W2, 0, play ? .75 : .55); px.fillRect(x + w, y, rr, h); }
   } catch (e) {}
 };
+// =====================================================================
+//  PIÈCES INSUFFISANTES → « BOUTIQUE » ouvre directement l'onglet PIÈCES (même depuis la boutique)
+// =====================================================================
+act = (prev => function (id) {
+  if (id === 'shopCoins') { prev('shop'); if (G.screen === 'shop' && typeof G2 !== 'undefined') G2.st = 'pieces'; return; }
+  return prev.apply(this, arguments);
+})(act);
 
 // =====================================================================
 //  ULULE : petite carte sous le Pass Chantier (menu) — « Bientôt sur Ulule · sois prévenu »

@@ -31,13 +31,20 @@
 // =====================================================================
 window.ppBands = function (px, W2, H2) {
   try {
-    if (G.screen !== 'play' || window.PPROT) return;
+    if (window.PPROT) return; const play = G.screen === 'play';
     const pad = px.canvas, pr = pad.getBoundingClientRect(), r = cv.getBoundingClientRect(), s = W2 / pr.width;
     const x = (r.left - pr.left) * s, y = (r.top - pr.top) * s, w = r.width * s, h = r.height * s, cw = cv.width, ch = cv.height;
     const fade = (x0, y0, x1, y1, a) => { const g = px.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(11,16,32,0)'); g.addColorStop(1, `rgba(11,16,32,${a})`); px.fillStyle = g; };
     if (y > 3) { px.drawImage(cv, 0, 0, cw, 2, x, 0, w, y + 1); fade(0, y, 0, 0, .35); px.fillRect(x, 0, w, y); }
     const b = H2 - (y + h); if (b > 3) { px.drawImage(cv, 0, ch - 2, cw, 2, x, y + h - 1, w, b + 1); fade(0, y + h, 0, H2, .55); px.fillRect(x, y + h, w, b); }
-    if (x > 3) { px.drawImage(cv, 0, 0, 2, ch, 0, y, x + 1, h); fade(x, 0, 0, 0, .75); px.fillRect(0, y, x, h); }
-    const rr = W2 - (x + w); if (rr > 3) { px.drawImage(cv, cw - 2, 0, 2, ch, x + w - 1, y, rr + 1, h); fade(x + w, 0, W2, 0, .75); px.fillRect(x + w, y, rr, h); }
+    if (x > 3) { px.drawImage(cv, 0, 0, 2, ch, 0, y, x + 1, h); fade(x, 0, 0, 0, play ? .75 : .55); px.fillRect(0, y, x, h); }
+    const rr = W2 - (x + w); if (rr > 3) { px.drawImage(cv, cw - 2, 0, 2, ch, x + w - 1, y, rr + 1, h); fade(x + w, 0, W2, 0, play ? .75 : .55); px.fillRect(x + w, y, rr, h); }
   } catch (e) {}
 };
+// =====================================================================
+//  PIÈCES INSUFFISANTES → « BOUTIQUE » ouvre directement l'onglet PIÈCES (même depuis la boutique)
+// =====================================================================
+act = (prev => function (id) {
+  if (id === 'shopCoins') { prev('shop'); if (G.screen === 'shop' && typeof G2 !== 'undefined') G2.st = 'pieces'; return; }
+  return prev.apply(this, arguments);
+})(act);

@@ -1176,7 +1176,8 @@ function venteAide() {
   });
 }
 // ---------- 3. Pack Démarrage au bon moment ----------
-OFFERS[0].desc = '2 500 pièces + peinture Chrome exclusive + Viseur ×5 + Aimant ×5';
+OFFERS[0].desc = '2 500 pièces + peinture Chrome + Viseur ×5 + Aimant ×5';
+EN['2 500 pièces + peinture Chrome + Viseur ×5 + Aimant ×5'] = '2,500 coins + Chrome paint + Aim ×5 + Magnet ×5';
 finish = (prev => function (lvl, res) {
   const was = lvl && lvl.phase !== 'done'; prev.apply(this, arguments);
   try {
