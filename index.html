@@ -16877,7 +16877,7 @@ setInterval(() => { try { if (save.starterBought && !save.starterRenf) { save.st
 // =====================================================================
 window.ppBands = function (px, W2, H2) {
   try {
-    if (window.PPROT) return; const play = G.screen === 'play';
+    window.PPB_N = (window.PPB_N || 0) + 1; if (window.PPROT) return; const play = G.screen === 'play';
     const pad = px.canvas, pr = pad.getBoundingClientRect(), r = cv.getBoundingClientRect(), s = W2 / pr.width;
     const x = (r.left - pr.left) * s, y = (r.top - pr.top) * s, w = r.width * s, h = r.height * s, cw = cv.width, ch = cv.height;
     const fade = (x0, y0, x1, y1, a) => { const g = px.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(11,16,32,0)'); g.addColorStop(1, `rgba(11,16,32,${a})`); px.fillStyle = g; };
@@ -16885,7 +16885,7 @@ window.ppBands = function (px, W2, H2) {
     const b = H2 - (y + h); if (b > 3) { px.drawImage(cv, 0, ch - 2, cw, 2, x, y + h - 1, w, b + 1); fade(0, y + h, 0, H2, .55); px.fillRect(x, y + h, w, b); }
     if (x > 3) { px.drawImage(cv, 0, 0, 2, ch, 0, y, x + 1, h); fade(x, 0, 0, 0, play ? .75 : .55); px.fillRect(0, y, x, h); }
     const rr = W2 - (x + w); if (rr > 3) { px.drawImage(cv, cw - 2, 0, 2, ch, x + w - 1, y, rr + 1, h); fade(x + w, 0, W2, 0, play ? .75 : .55); px.fillRect(x + w, y, rr, h); }
-  } catch (e) {}
+  } catch (e) { window.PPB_ERR = String(e && e.message || e); }
 };
 // =====================================================================
 //  PIÈCES INSUFFISANTES → « BOUTIQUE » ouvre directement l'onglet PIÈCES (même depuis la boutique)
@@ -16898,6 +16898,10 @@ act = (prev => function (id) {
 startLevel = (prev => function () { G.pose = null; return prev.apply(this, arguments); })(startLevel);
 // La mise à jour automatique se fait aussi depuis l'écran d'accueil des nouveaux joueurs
 try { UPD_SAFE.add('ppaccueil'); } catch (e) {}
+// Diagnostic d'écran, visible seulement avec ?diag dans l'adresse (pour les tests sur téléphone)
+if (/[?&]diag/.test(location.search)) setInterval(() => { let d = document.getElementById('ppDiag'); if (!d) { d = document.createElement('div'); d.id = 'ppDiag'; d.style.cssText = 'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:999999;background:#000c;color:#0f0;font:11px monospace;padding:3px 6px;border-radius:6px;pointer-events:none;white-space:nowrap'; document.body.appendChild(d); }
+  const r = cv.getBoundingClientRect(), p = document.getElementById('pad'), v = window.ppVP ? ppVP() : {};
+  d.textContent = `v${APP_VER} ${G.screen} vp ${v.vw}x${v.vh} in ${v.il}/${v.ir}/${v.ib} c ${r.left|0},${r.top|0} ${r.width|0}x${r.height|0} pad ${p ? p.width + 'x' + p.height : '-'} b${window.PPB_N || 0} ${window.PPB_ERR || ''}`; }, 500);
 
 // =====================================================================
 //  ULULE : petite carte sous le Pass Chantier (menu) — « Bientôt sur Ulule · sois prévenu »
