@@ -16896,6 +16896,8 @@ act = (prev => function (id) {
 })(act);
 // La pastille « Partager ce PILE POIL » ne doit jamais rester d'un chantier à l'autre (ex. : raté juste après une pose parfaite)
 startLevel = (prev => function () { G.pose = null; return prev.apply(this, arguments); })(startLevel);
+// La mise à jour automatique se fait aussi depuis l'écran d'accueil des nouveaux joueurs
+try { UPD_SAFE.add('ppaccueil'); } catch (e) {}
 
 // =====================================================================
 //  ULULE : petite carte sous le Pass Chantier (menu) — « Bientôt sur Ulule · sois prévenu »
